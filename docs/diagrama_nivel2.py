@@ -121,9 +121,9 @@ line("rf", (1875, 390), (1940, 390)); arrow("rf", 1940, 390, 1, 0)
 
 # Sensores (ADS + AMS)
 board(1470, 690, 420, 550, "PCB Sensores · 44 × 44", "#e8f5e9", "#1b5e20")
-chip(1700, 750, 170, 110, "ICM-20948", "breakout · 0x68")
+chip(1700, 750, 170, 110, "ICM-20948", "1,8 V · 0x68")
 chip(1700, 890, 170, 110, "Conector GPS", "JST PH 6 vías")
-chip(1700, 1080, 170, 110, "BME280", "breakout · 0x76")
+chip(1700, 1080, 170, 110, "BME280", "chip · 0x76")
 for net, y, to in [("3V3", 740, 0), ("GND", 770, 0), ("SCL", 800, 1), ("SDA", 835, 1),
                    ("OBC_TX", 915, 1), ("GPS_TX", 960, 1), ("GPS_EN", 1000, 0)]:
     port(net, y, 1470)

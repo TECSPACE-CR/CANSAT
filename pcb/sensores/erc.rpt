@@ -1,0 +1,29 @@
+ERC report (2026-12-21T23:11:52, Encoding UTF8)
+Report includes: Errors, Warnings, Exclusions
+
+***** Sheet /
+[pin_to_pin]: Pines del tipo Bidirectional y Power output están conectados
+    ; warning
+    @(27.94 mm, 63.50 mm): Symbol U2 Pin 9 [SDO/AD0, Bidirectional, Line]
+    @(40.64 mm, 193.04 mm): Symbol #FLG2 Pin 1 [Power output, Line]
+[lib_symbol_mismatch]: El símbolo 'AP2112K-1.8' no coincide con la copia en la biblioteca 'Regulator_Linear'
+    ; warning
+    @(40.64 mm, 101.60 mm): Symbol U3 [AP2112K-1.8]
+[pin_to_pin]: Pines del tipo Bidirectional y Power output están conectados
+    ; warning
+    @(157.48 mm, 33.02 mm): Symbol U1 Pin 5 [SDO, Bidirectional, Line]
+    @(40.64 mm, 193.04 mm): Symbol #FLG2 Pin 1 [Power output, Line]
+[lib_symbol_mismatch]: El símbolo 'BSS138' no coincide con la copia en la biblioteca 'Transistor_FET'
+    ; warning
+    @(193.04 mm, 101.60 mm): Symbol Q1 [BSS138]
+[lib_symbol_mismatch]: El símbolo 'BSS138' no coincide con la copia en la biblioteca 'Transistor_FET'
+    ; warning
+    @(243.84 mm, 101.60 mm): Symbol Q2 [BSS138]
+
+ ** ERC messages: 5  Errors 0  Warnings 5
+
+ ** Ignored checks:
+    - Global label only appears once in the schematic
+    - Four connection points are joined together
+    - SPICE model issue
+    - Assigned footprint doesn't match footprint filters
