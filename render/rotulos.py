@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 RENDER = os.path.dirname(os.path.abspath(__file__))
 FUENTE = "C:/Windows/Fonts/bahnschrift.ttf"
-BLANCO, GRIS, AMBAR = (244, 245, 247), (162, 168, 178), (244, 170, 62)
+AMBAR = (244, 170, 62)
 TINTA = (14, 16, 20)
 
 # (grupo, lado en explosion.py, texto): los textos de mecanica/explosion.py; el lado lo decide rotular()
@@ -47,17 +47,8 @@ def letra(px, peso="Regular"):
     return f
 
 
-def espaciado(d, xy, texto, f, color, extra):
-    x, y = xy
-    for c in texto:
-        d.text((x, y), c, font=f, fill=color, anchor="ls")
-        x += f.getlength(c) + extra
-    return x - extra
-
-
-def identidad(u, ancho_logo=300, derecha=False, claro=False, titulo_cansat=True):
-    """Bloque de identidad recortado, sobre transparente. u = unidad de tamaño; claro = para fondo claro."""
-    titulo, suave = (TINTA, (66, 71, 80)) if claro else (BLANCO, GRIS)
+def identidad(u, ancho_logo=300, claro=False):
+    """Logo monocolor de TECSPACE sobre transparente. u = unidad de tamaño; claro = para fondo claro (logo negro)."""
     logo = Image.open(os.path.join(RENDER, "recursos", "logo_tecspace_blanco.png")).convert("RGBA")
     w = round(ancho_logo * u)
     logo = logo.resize((w, round(w * logo.height / logo.width)), Image.LANCZOS)     # proporción intacta
@@ -65,26 +56,7 @@ def identidad(u, ancho_logo=300, derecha=False, claro=False, titulo_cansat=True)
         negro = Image.new("RGBA", logo.size, (0, 0, 0, 255))
         negro.putalpha(logo.getchannel("A"))
         logo = negro
-    ft, fb, fs = letra(92 * u, "Bold"), letra(25 * u, "SemiBold"), letra(25 * u)
-    capa = Image.new("RGBA", (round(900 * u), round(520 * u)))
-    d = ImageDraw.Draw(capa)
-    base = capa.width - 20 * u if derecha else 20 * u
-    px = lambda a: base - a if derecha else base
-    capa.alpha_composite(logo, (round(px(w)), round(20 * u)))
-    cy = 20 * u + logo.height + 30 * u
-    if titulo_cansat:
-        cy += 70 * u
-        d.text((px(ft.getlength("CanSat")) - 3 * u, cy), "CanSat", font=ft, fill=titulo, anchor="ls")
-        cy += 22 * u
-    beta, e = "VERSIÓN BETA", 2.2 * u
-    bw = fb.getlength(beta) + e * (len(beta) - 1) + 28 * u
-    bx = px(bw)
-    d.rounded_rectangle([bx, cy, bx + bw, cy + 42 * u], radius=6 * u, fill=AMBAR)
-    espaciado(d, (bx + 14 * u, cy + 30 * u), beta, fb, (22, 18, 12), e)
-    cy += 74 * u
-    nota = "Diseño preliminar, no definitivo"
-    d.text((px(fs.getlength(nota)), cy), nota, font=fs, fill=suave, anchor="ls")
-    return capa.crop(capa.getbbox())
+    return logo.crop(logo.getbbox())
 
 
 def titular(im, nombre):
@@ -103,7 +75,7 @@ def titular(im, nombre):
     for linea in SUBTITULO.split("\n"):
         d.text((x, y), linea, font=chica, fill=TINTA, anchor="la")
         y += 76 * u
-    capa = identidad(u * 1.5, 330, claro=True, titulo_cansat=False)
+    capa = identidad(u * 1.5, 330, claro=True)
     im.alpha_composite(capa, (round(x), round((0.48 if nombre == "post" else 0.445) * H)))
 
 
@@ -158,7 +130,7 @@ def rotular(im, grupos):
     ocupado, bloque = [], None
     for u_id in (1.25, 1.1, 0.95):
         for derecha, abajo in ((False, False), (True, False), (True, True), (False, True)):
-            capa = identidad(u * u_id, 360, derecha, claro=True)
+            capa = identidad(u * u_id, 360, claro=True)
             x = W - capa.width - 80 * u if derecha else 80 * u
             y = H - capa.height - 70 * u if abajo else 70 * u
             c = (x - 90 * u, y - 90 * u, x + capa.width + 90 * u, y + capa.height + 90 * u)
@@ -169,7 +141,7 @@ def rotular(im, grupos):
         if bloque:
             break
     if not bloque:
-        capa = identidad(u, 360, True, claro=True)
+        capa = identidad(u, 360, claro=True)
         bloque = (capa, W - capa.width - 60, 60)
         ocupado.append((bloque[1], 60, W - 60, 60 + capa.height))
         print("AVISO la identidad toca piezas")
@@ -271,7 +243,7 @@ def main():
         elif n == "detalle":
             im.alpha_composite(identidad(W / 3000), (round(W * 0.03), round(W * 0.02)))
         elif n == "explosionada":
-            capa = identidad(W / 2600 * 1.5, claro=True, derecha=True)
+            capa = identidad(W / 2600 * 1.5, claro=True)
             im.alpha_composite(capa, (W - capa.width - round(W * 0.05), round(W * 0.05)))
         else:
             rotular(im, anclas[n])
