@@ -61,7 +61,7 @@ dot("potencia", 1330, 490)
 link("I²C", [(580, 340), (820, 340)], "I²C", (700, 315), start=True)
 link("I²C", [(1080, 530), (1430, 530)], "I²C", (1140, 505), start=True)
 
-link("PWM / digital", [(1080, 575), (1430, 575)], "GPS on/off", (1330, 553))
+link("PWM / digital", [(1080, 575), (1430, 575)], "GPS on/off", (1140, 553))
 link("UART", [(1080, 615), (1430, 615)], "UART", (1140, 590), start=True)
 link("PWM / digital", [(1080, 240), (1430, 240)], "PWM", (1190, 215))
 
