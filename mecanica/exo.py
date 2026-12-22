@@ -7,6 +7,7 @@ Los módulos entran por el frente y se enchufan a la trasera. Ejes de carcasa.py
 import math
 import build123d as b
 import carcasa as c
+from build123d import make_hull
 from carcasa import caja, cil, radial, PISO, MAMP, R_EXT, INS_D, INS_L, T_BASE, W_TRAS, L_TRAS, V_TRAS, ALTO, T_TAPA
 from rack import riel, U_PARED
 
@@ -17,11 +18,15 @@ JUEGO = 0.2
 V_RIEL = 15.2                                # hasta aquí llegan los rieles; más adelante sujeta el peine de la puerta
 W_CIMA = 58.0                                # aquí empieza el bisel que apoya la bahía sobre la puerta
 W_PISO = MAMP + c.T_MAMP
-R_CABEZA = 32.8                              # cara de los tornillos avellanados, hundida 0,2
-LARGO = 6.0                                  # los doce tornillos son M3 x 6
+# Los doce tornillos son M3 x 6 de cabeza cilíndrica (ISO 4762: Ø5,5 x 3). En la puerta la cabeza queda hundida,
+# así que la pared engruesa hacia dentro hasta R_REF y el inserto empieza en R_BOCA.
+LARGO, CAB_D, CAB_K = 6.0, 5.5, 3.0
+R_ASIENTO, R_REF, R_BOCA = 29.8, 27.9, 27.7
+CONECTOR = (14 - 25.25, V_TRAS + c.PCB, W_TRAS + 5.2)     # centro del JST PH en la trasera (J5)
+BATERIA = (4.4, 1.4, 25.0, 40.0, 8.0)        # corrida a la derecha: a su izquierda va el conector de la trasera
 TORN_BAHIA = [(-25.8, -8.0), (25.8, -8.0), (25.8, 7.5)]       # verticales, desde el piso de la bahía al cuerpo
-TORN_ARRIBA, W_ARR = (40, 90, 140), 55.0     # radiales, puerta-bahía
-TORN_ABAJO, W_ABA = (35, 145), 8.5           # radiales, puerta-cuerpo
+TORN_ARRIBA, W_ARR = (40, 90, 140), 54.6     # radiales, puerta-bahía
+TORN_ABAJO, W_ABA = (25, 155), 8.5           # radiales, puerta-cuerpo
 
 
 def tubo(r1, r0, w0, w1):
@@ -55,20 +60,33 @@ def celosia(piezas, w0, w1):
 def agujeros_inserto(angs, w):
     h = None
     for a in angs:
-        q = radial(INS_D / 2, R_DENTRO - INS_L - 0.6, 32, a, w)
+        q = radial(INS_D / 2, R_BOCA - INS_L - 0.4, 32, a, w)
         h = q if h is None else h + q
     return h
+
+def refuerzo(ang, w, juego=0.0):
+    """Taco interior de la puerta bajo la cabeza del tornillo."""
+    return giro(ang, caja(R_REF - juego, 30.1 + juego, -4.5 - juego, 4.5 + juego, w - 3.7 - juego, w + 3.4 + juego))
+
+def paso_refuerzo(ang, w):
+    """Hueco del taco, abierto hacia el frente para que la puerta salga recta (el taco barrido en V+)."""
+    a, t = math.radians(ang), 4.5 + JUEGO
+    pts = [(r * math.cos(a) - s * t * math.sin(a), r * math.sin(a) + s * t * math.cos(a)) for r in (R_BOCA, 34) for s in (-1, 1)]
+    pts += [(x, y + 40) for x, y in pts]
+    caras = b.make_face(make_hull([b.Edge.make_line(p, q) for p, q in zip(pts, pts[1:])]))
+    return b.Pos(0, 0, w - 3.7 - JUEGO) * b.extrude(caras, 7.1 + 2 * JUEGO, dir=(0, 0, 1))
 
 def espaldar():
     alto = W_TRAS + L_TRAS
     s = cil(R_EXT, T_BASE, MAMP) + cil(c.R_AJ, T_BASE, alto)
     s &= caja(-17.6, 17.6, -34, V_TRAS - 0.1, 0, alto) + caja(-17.6, -14.3, -34, -22.3, 0, alto) + caja(14.3, 17.6, -34, -22.3, 0, alto)
     s -= caja(-11.5, 11.5, -34, -22, 15.8, W_TRAS + 57)         # patas soldadas de la trasera
+    s -= caja(-12.6, -8.8, -29, -22, 8, 15)                      # y las del conector de la batería
     return s
 
 def cuerpo():
     p = cil(R_EXT, 0, T_BASE)
-    u, v, a, l, _ = c.BATERIA
+    u, v, a, l, _ = BATERIA
     for su in (-1, 1):
         for sv in (-1, 1):
             cu, cv = u + su * (a / 2 + 0.4), v + sv * (l / 2 - 9)
@@ -90,7 +108,7 @@ def cuerpo():
     p += celosia(fondo, T_BASE, MAMP) & arco(A1, 360 + A0, 0, 60)
     # Tacos de los tornillos: abajo la puerta, arriba la bahía (con apoyo a 45°)
     for ang in TORN_ABAJO:
-        p += giro(ang, caja(24.6, 34, -4.5, 4.5, T_BASE, 13)) & cil(R_DENTRO, T_BASE, 13)
+        p += giro(ang, caja(22.0, 34, -4.5, 4.5, T_BASE, 13)) & cil(R_DENTRO, T_BASE, 13)
     for uu, vv in TORN_BAHIA:
         s = 1 if uu > 0 else -1
         cara = b.make_face(b.Polyline(*[(s * q, vv - 4.2, w) for q, w in ((22.4, MAMP), (29.2, MAMP), (29.2, MAMP - 6), (22.4, MAMP - 12.8))], close=True))
@@ -103,6 +121,8 @@ def cuerpo():
     p -= b.Pos(26, -12.1, PISO["pds"] + 2.9) * b.Rot(0, 90, 0) * b.Cylinder(1.2, 20)  # luz del LED
     for uu, ww in c.TORN_TRAS:
         p -= b.Pos(uu, -30, ww) * b.Rot(90, 0, 0) * b.Cylinder(INS_D / 2, 14)
+    for ang in TORN_ABAJO:
+        p -= paso_refuerzo(ang, W_ABA)
     p -= agujeros_inserto(TORN_ABAJO, W_ABA)
     for uu, vv in TORN_BAHIA:
         p -= cil(INS_D / 2, MAMP - INS_L - 0.6, MAMP + 1, uu, vv)
@@ -127,8 +147,9 @@ def puerta():
         p += peine
     p -= bisel(JUEGO)
     for ang, w in [(a, W_ARR) for a in TORN_ARRIBA] + [(a, W_ABA) for a in TORN_ABAJO]:
+        p += refuerzo(ang, w)
         p -= radial(1.7, 25, 36, ang, w)
-        p -= giro(ang, b.Pos(R_CABEZA - 0.225, 0, w) * b.Rot(0, 90, 0) * b.Cone(1.7, 4.15, 2.45))   # 90°, con 0,15 de juego
+        p -= radial(CAB_D / 2 + 0.25, R_ASIENTO, 36, ang, w)
     return p
 
 def bahia():
@@ -136,6 +157,9 @@ def bahia():
     p -= cil(c.R_INT, W_CIMA + 7, ALTO)                          # bahía
     p -= cil(24.8, W_PISO, W_CIMA + 0.8) + b.Pos(0, 0, W_CIMA + 0.8 + 3.1) * b.Cone(24.8, c.R_INT, 6.2)
     p -= caja(-18, 18, -31.5, -21.9, MAMP - 1, W_TRAS + L_TRAS + 1) & cil(c.R_INT, 0, ALTO)   # trasera y espaldar
+    for ang in TORN_ARRIBA:                                      # taco del inserto y sitio del refuerzo de la puerta
+        p += giro(ang, caja(22.0, 26, -4.5, 4.5, MAMP, W_ARR + 4))
+        p -= paso_refuerzo(ang, W_ARR)
     p -= agujeros_inserto(TORN_ARRIBA, W_ARR)
     for u, v in TORN_BAHIA:
         p -= cil(1.7, MAMP - 1, W_PISO + 1, u, v) + cil(3.4, W_PISO, W_CIMA + 12, u, v)
@@ -145,27 +169,28 @@ def bahia():
     return p
 
 def sitios_tornillos():
-    """(origen, dirección de la punta): asiento de los de botón y cara de los avellanados."""
-    boton = [((u, v, W_PISO), (0, 0, -1)) for u, v in TORN_BAHIA] + [((u, V_TRAS + c.PCB, w), (0, -1, 0)) for u, w in c.TORN_TRAS]
-    avell = []
+    """(origen, dirección de la punta) del asiento de la cabeza: fijos y de la puerta."""
+    fijos = [((u, v, W_PISO), (0, 0, -1)) for u, v in TORN_BAHIA] + [((u, V_TRAS + c.PCB, w), (0, -1, 0)) for u, w in c.TORN_TRAS]
+    puerta_ = []
     for angs, w in ((TORN_ARRIBA, W_ARR), (TORN_ABAJO, W_ABA)):
         for a in angs:
             x, y = math.cos(math.radians(a)), math.sin(math.radians(a))
-            avell.append(((R_CABEZA * x, R_CABEZA * y, w), (-x, -y, 0)))
-    return boton, avell
+            puerta_.append(((R_ASIENTO * x, R_ASIENTO * y, w), (-x, -y, 0)))
+    return fijos, puerta_
+
+def envolventes(sitios):
+    """Tornillo sin rosca, para los choques."""
+    s = b.Pos(0, 0, -CAB_K / 2) * b.Cylinder(CAB_D / 2, CAB_K) + b.Pos(0, 0, LARGO / 2) * b.Cylinder(1.5, LARGO)
+    return [(b.Plane(origin=o, z_dir=d).location * s, (0.25, 0.25, 0.25)) for o, d in sitios]
 
 def tornilleria():
-    negro = (0.25, 0.25, 0.25)
-    h = []
-    for o, d in sitios_tornillos()[0]:                           # envolvente del tornillo de botón, sin rosca
-        s = b.Pos(0, 0, -0.825) * b.Cylinder(2.85, 1.65) + b.Pos(0, 0, LARGO / 2) * b.Cylinder(1.5, LARGO)
-        h.append((b.Plane(origin=o, z_dir=d).location * s, negro))
+    h = envolventes(sitios_tornillos()[0])
     h += [(cil(INS_D / 2, MAMP - INS_L, MAMP, u, v), c.LATON) for u, v in TORN_BAHIA]
     for u, w in c.TORN_TRAS:
         h.append((b.Pos(u, V_TRAS - 0.15 - INS_L / 2, w) * b.Rot(90, 0, 0) * b.Cylinder(INS_D / 2, INS_L), c.LATON))
     for angs, w in ((TORN_ARRIBA, W_ARR), (TORN_ABAJO, W_ABA)):
         for a in angs:
-            h.append((radial(INS_D / 2, R_DENTRO - INS_L, R_DENTRO, a, w), c.LATON))
+            h.append((radial(INS_D / 2, R_BOCA - INS_L, R_BOCA, a, w), c.LATON))
     return h
 
 def sitios_insertos():
@@ -174,13 +199,12 @@ def sitios_insertos():
     for angs, w in ((TORN_ARRIBA, W_ARR), (TORN_ABAJO, W_ABA)):
         for a in angs:
             x, y = math.cos(math.radians(a)), math.sin(math.radians(a))
-            s.append(((R_DENTRO * x, R_DENTRO * y, w), (-x, -y, 0)))
+            s.append(((R_BOCA * x, R_BOCA * y, w), (-x, -y, 0)))
     return s
 
-def avellanados():
-    """Envolvente de los tornillos de la puerta (salen con ella)."""
-    s = b.Pos(0, 0, 0.75) * b.Cone(3.0, 1.5, 1.5) + b.Pos(0, 0, LARGO / 2) * b.Cylinder(1.5, LARGO)
-    return [(b.Plane(origin=o, z_dir=d).location * s, (0.25, 0.25, 0.25)) for o, d in sitios_tornillos()[1]]
+def tornillos_puerta():
+    """Salen con la puerta."""
+    return envolventes(sitios_tornillos()[1])
 
 PIEZAS = {"cuerpo": cuerpo, "puerta": puerta, "bahia": bahia, "tapa": c.tapa}
 GIRO = {"cuerpo": 0, "puerta": 0, "bahia": 0, "tapa": 180}

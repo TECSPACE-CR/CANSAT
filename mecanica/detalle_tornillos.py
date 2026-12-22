@@ -1,4 +1,4 @@
-"""Dibuja los tornillos M3 x 6 y tres uniones del exoesqueleto cortadas por el eje del tornillo (tornillos_M3.png)."""
+"""Dibuja el tornillo M3 x 6 y tres uniones del exoesqueleto cortadas por el eje del tornillo (tornillos_M3.png)."""
 import os
 import build123d as b
 import pyvista as pv
@@ -13,7 +13,7 @@ P["trasera"] = c.caja(-14, 14, c.V_TRAS, c.V_TRAS + c.PCB, c.W_TRAS, c.W_TRAS + 
 for u, w in c.TORN_TRAS:
     P["trasera"] -= b.Pos(u, c.V_TRAS, w) * b.Rot(90, 0, 0) * b.Cylinder(1.6, 6)
 COLOR = dict(cuerpo=OSCURO, puerta=NARANJA, bahia=GRIS, trasera=VERDE)
-BOTON, AVELL = exo.sitios_tornillos()
+FIJOS, PUERTA = exo.sitios_tornillos()
 BOCAS = exo.sitios_insertos()
 cerca = lambda q, l: min(l, key=lambda s: sum((x - y) ** 2 for x, y in zip(s[0], q)))
 
@@ -34,7 +34,7 @@ def panel(solidos, foco, cam, dist):
     p.close()
     return im
 
-def corte(piezas, tornillo, tipo, eje, cam):
+def corte(piezas, tornillo, eje, cam):
     """Quita la mitad que mira a la cámara (salvo el tornillo). eje: 0 = corta en U, 1 = corta en V."""
     o, d = tornillo
     foco = tuple(x + 2.5 * y for x, y in zip(o, d))
@@ -46,14 +46,14 @@ def corte(piezas, tornillo, tipo, eje, cam):
     mitad = b.Pos(*centro) * b.Box(*lados)
     s = [(q, COLOR[n]) for n in piezas for q in (P[n] & mitad).solids()]
     ins = modelos.insertos([cerca(foco, BOCAS)])[0]
-    s += [(q, ins[1]) for q in (ins[0] & mitad).solids()] + [(modelos.tornillos(tipo, [tornillo])[0][0], ACERO)]
+    s += [(q, ins[1]) for q in (ins[0] & mitad).solids()] + [(modelos.tornillos([tornillo])[0][0], ACERO)]
     return panel(s, foco, cam, 7.5)
 
-sueltos = [(modelos.tornillos(t, [((x, 0, z), (0, 0, -1))])[0][0], (0.55, 0.56, 0.6)) for t, x, z in (("boton", -4, 0), ("avellanado", 4, 1.65))]
-paneles = [("M3 x 6: botón (7) y avellanado (5)", panel(sueltos, (0, 0, -2), (0, -0.87, 0.5), 7.5)),
-           ("Puerta con bahía", corte(("puerta", "bahia"), cerca((0, 33, 55), AVELL), "avellanado", 0, (-1, 0, 0))),
-           ("Bahía con cuerpo", corte(("bahia", "cuerpo"), BOTON[1], "boton", 1, (0, 1, 0))),
-           ("Trasera con cuerpo", corte(("trasera", "cuerpo"), BOTON[3], "boton", 0, (1, 0, 0)))]
+sueltos = [(modelos.tornillos([((0, 0, 0), (0, 0, -1))])[0][0], (0.55, 0.56, 0.6))]
+paneles = [("M3 x 6 cilíndrico (12)", panel(sueltos, (0, 0, -1.2), (0, -0.87, 0.5), 6)),
+           ("Puerta con bahía", corte(("puerta", "bahia"), cerca((0, 30, exo.W_ARR), PUERTA), 0, (-1, 0, 0))),
+           ("Bahía con cuerpo", corte(("bahia", "cuerpo"), FIJOS[1], 1, (0, 1, 0))),
+           ("Trasera con cuerpo", corte(("trasera", "cuerpo"), FIJOS[3], 0, (1, 0, 0)))]
 im = Image.new("RGB", (1600, 1740), "white")
 d, f = ImageDraw.Draw(im), ImageFont.truetype("arialbd.ttf", 34)
 for i, (t, q) in enumerate(paneles):
