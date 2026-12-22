@@ -2836,6 +2836,104 @@
 			)
 		)
 		(embedded_fonts no)
+	) (symbol "Mechanical:MountingHole"
+		(pin_names
+			(offset 1.016)
+		)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "H"
+			(at 0 5.08 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MountingHole"
+			(at 0 3.175 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Mounting Hole without connection"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "mounting hole"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "MountingHole*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "MountingHole_0_1"
+			(circle
+				(center 0 0)
+				(radius 1.27)
+				(stroke
+					(width 1.27)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(embedded_fonts no)
 	))
 (symbol (lib_id "Connector_Generic:Conn_02x06_Odd_Even") (at 54.61 62.23 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "3440c0e0-667f-5727-9ae0-de0c9919c4cd")(property "Reference" "J1" (at 54.61 52.15 0) (effects (font (size 1.27 1.27))))(property "Value" "Bus 2x6" (at 54.61 74.85 0) (effects (font (size 1.27 1.27))))(property "Footprint" "Connector_PinSocket_2.00mm:PinSocket_2x06_P2.00mm_Horizontal" (at 54.61 62.23 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "sensores" (path "/ed395fd5-d6c5-5077-9b83-efa10d7d1977" (reference "J1") (unit 1)))))
 (no_connect (at 49.53 57.15) (uuid "b9e43d85-b3f2-54a6-8724-e4de8ddbe420"))
@@ -2972,6 +3070,10 @@
 (global_label "GND" (shape passive) (at 355.6 170.18 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "93790192-6f3b-5b52-9649-bbfccd29b168"))
 (symbol (lib_id "power:PWR_FLAG") (at 379.73 170.18 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "c0698dc7-843c-5b1e-bdaf-1b47d9516175")(property "Reference" "#FLG3" (at 379.73 158.18 0) (effects (font (size 1.27 1.27))))(property "Value" "PWR_FLAG" (at 379.73 182.18 0) (effects (font (size 1.27 1.27))))(property "Footprint" "" (at 379.73 170.18 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "sensores" (path "/ed395fd5-d6c5-5077-9b83-efa10d7d1977" (reference "#FLG3") (unit 1)))))
 (global_label "+5V" (shape passive) (at 379.73 170.18 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "8918c7dd-12c5-57fe-89af-88b1677619ce"))
+(symbol (lib_id "Mechanical:MountingHole") (at 320.04 232.41 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "c5463476-521b-5140-9d33-93d43fa37836")(property "Reference" "H1" (at 320.04 227.41 0) (effects (font (size 1.27 1.27))))(property "Value" "M3" (at 320.04 237.41 0) (effects (font (size 1.27 1.27))))(property "Footprint" "MountingHole:MountingHole_3.2mm_M3" (at 320.04 232.41 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "sensores" (path "/ed395fd5-d6c5-5077-9b83-efa10d7d1977" (reference "H1") (unit 1)))))
+(symbol (lib_id "Mechanical:MountingHole") (at 340.36 232.41 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "2b53ace8-2629-51b0-a4b5-945b94cd5c14")(property "Reference" "H2" (at 340.36 227.41 0) (effects (font (size 1.27 1.27))))(property "Value" "M3" (at 340.36 237.41 0) (effects (font (size 1.27 1.27))))(property "Footprint" "MountingHole:MountingHole_3.2mm_M3" (at 340.36 232.41 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "sensores" (path "/ed395fd5-d6c5-5077-9b83-efa10d7d1977" (reference "H2") (unit 1)))))
+(symbol (lib_id "Mechanical:MountingHole") (at 359.41 232.41 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "4e576dc4-6c95-502b-92fd-d05400badb4e")(property "Reference" "H3" (at 359.41 227.41 0) (effects (font (size 1.27 1.27))))(property "Value" "M3" (at 359.41 237.41 0) (effects (font (size 1.27 1.27))))(property "Footprint" "MountingHole:MountingHole_3.2mm_M3" (at 359.41 232.41 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "sensores" (path "/ed395fd5-d6c5-5077-9b83-efa10d7d1977" (reference "H3") (unit 1)))))
+(symbol (lib_id "Mechanical:MountingHole") (at 379.73 232.41 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "679ffb0c-55da-594f-b95b-e28caca3cea6")(property "Reference" "H4" (at 379.73 227.41 0) (effects (font (size 1.27 1.27))))(property "Value" "M3" (at 379.73 237.41 0) (effects (font (size 1.27 1.27))))(property "Footprint" "MountingHole:MountingHole_3.2mm_M3" (at 379.73 232.41 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "sensores" (path "/ed395fd5-d6c5-5077-9b83-efa10d7d1977" (reference "H4") (unit 1)))))
 (text "Bus a la trasera" (at 25 30 0) (effects (font (size 2.54 2.54) (bold yes)) (justify left bottom)) (uuid "80c4b39e-5caa-5fdc-9cd3-a21810cfcd6f"))
 (text "Regulador 1,8 V" (at 110 30 0) (effects (font (size 2.54 2.54) (bold yes)) (justify left bottom)) (uuid "4f3fe6ac-3ad3-58cf-b6ca-10e6c8414195"))
 (text "Traductor I2C 3V3 / 1V8" (at 212 30 0) (effects (font (size 2.54 2.54) (bold yes)) (justify left bottom)) (uuid "e18091e4-70d8-5dff-bbd2-c22a659d8422"))

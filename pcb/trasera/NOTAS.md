@@ -1,4 +1,4 @@
-# Placa trasera revA
+# Placa trasera revB
 
 100 × 28 mm, 2 capas, plano de GND en ambas. Regenerar y verificar: `sh pcb/verificar.sh trasera`.
 El script es la fuente: los cambios hechos a mano en KiCad se pierden al regenerar.
@@ -15,3 +15,7 @@ El script es la fuente: los cambios hechos a mano en KiCad se pierden al regener
 - Posición de ranuras, agujeros M2 y altura del condensador en el ensamblaje 3D.
 - Servo en J4: señal, +5 V, GND (orden estándar).
 - C1 de 220 µF para los picos del servo: valor supuesto, sin medir.
+
+## revB
+- 65 × 28 mm (el encargo pide 100 × 28), ranuras cada 11,6 mm y cuatro M3 en (4, 9), (4, 19), (61, 9) y (61, 19).
+- Sustituye las medidas anteriores. Plano inferior unido con vías en los bordes.

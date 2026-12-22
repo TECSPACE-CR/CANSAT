@@ -1,6 +1,6 @@
 """Genera un proyecto KiCad (esquemático + PCB) desde una lista de componentes.
 Ejecutar con el Python de KiCad. Autorrutea con Freerouting y agrega planos de GND."""
-import hashlib, json, os, re, shutil, subprocess, uuid
+import hashlib, json, math, os, re, shutil, subprocess, uuid
 import pcbnew
 
 KI = r"C:\Program Files\KiCad\10.0\share\kicad"
@@ -64,8 +64,8 @@ def schematic(path, name, parts, hoja=None):
             sx, sy = (round(round(v / 1.27) * 1.27, 2) for v in hoja["pos"][ref])
             pins = libs[c["sym"]][1].values()
             margen = 12 if any(p[2] in (90, 270) for p in pins) else 5
-            dy_ref = -max(p[1] for p in pins) - margen
-            dy_val = -min(p[1] for p in pins) + margen
+            dy_ref = -max((p[1] for p in pins), default=0) - margen
+            dy_val = -min((p[1] for p in pins), default=0) + margen
         prop = lambda k, v, dy, hide: (
             f'(property "{k}" "{v}" (at {sx} {sy + dy:.2f} 0){" (hide yes)" if hide else ""} '
             f'(effects (font (size 1.27 1.27))))')
@@ -105,7 +105,17 @@ def netclasses(pro, power, pista=0.25, aislamiento=0.22, ancho=1.0):
     json.dump(d, open(pro, "w", encoding="utf-8"), indent=2)
 
 
-def build(folder, name, size, parts, texts, power, radio=0, sin_cobre=(), vias=(), pista=0.25, aislamiento=0.22, hoja=None, rutear=True, pistas=(), ancho=1.0):
+def m3(puntos):
+    """Agujeros pasantes M3 (3,2 mm) para tornillo o separador."""
+    return [dict(ref=f"H{i}", value="M3", sym="Mechanical:MountingHole", fp="MountingHole:MountingHole_3.2mm_M3", at=at, nets={})
+            for i, at in enumerate(puntos, 1)]
+
+
+ESQUINAS = [(4, 4), (40, 4), (4, 40), (40, 40)]  # iguales en los tres módulos: se apilan con separadores
+
+
+def build(folder, name, size, parts, texts, power, radio=0, sin_cobre=(), vias=(), pista=0.25, aislamiento=0.22, hoja=None, rutear=True, pistas=(), ancho=1.0, sin_relleno=()):
+    rutear = rutear and not os.environ.get("SIN_RUTEAR")
     shutil.copy(os.path.join(os.path.dirname(folder), "pcbway.kicad_dru"), os.path.join(folder, name + ".kicad_dru"))
     base = os.path.join(folder, name)
     libs = schematic(base + ".kicad_sch", name, parts, hoja)
@@ -208,21 +218,27 @@ def build(folder, name, size, parts, texts, power, radio=0, sin_cobre=(), vias=(
         t.SetTextSize(pcbnew.VECTOR2I(mm(1), mm(1)))
         t.SetTextThickness(mm(0.15))
         board.Add(t)
-    for x0, y0, x1, y1 in sin_cobre:  # zonas sin pistas, vías ni plano (antena)
+    # (polígono, pistas prohibidas, relleno prohibido): sin_cobre = nada; sin_relleno = pistas sí, plano y vías no;
+    # alrededor de cada M3 pasa el plano pero no pistas ni vías, porque la cabeza del tornillo pisa la máscara.
+    rect = lambda x0, y0, x1, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+    vedas = [(rect(*z), True, True) for z in sin_cobre] + [(rect(*z), False, True) for z in sin_relleno]
+    vedas += [([(c["at"][0] + 3.6 * math.cos(math.pi * k / 8), c["at"][1] + 3.6 * math.sin(math.pi * k / 8)) for k in range(16)], True, False)
+              for c in parts if c["fp"].endswith("_M3")]
+    for poligono, sin_pistas, sin_plano in vedas:
         k0 = pcbnew.ZONE(board)
         k0.SetIsRuleArea(True)
         capas = pcbnew.LSET()
         capas.AddLayer(pcbnew.F_Cu)
         capas.AddLayer(pcbnew.B_Cu)
         k0.SetLayerSet(capas)
-        k0.SetDoNotAllowTracks(True)
+        k0.SetDoNotAllowTracks(sin_pistas)
         k0.SetDoNotAllowVias(True)
-        k0.SetDoNotAllowZoneFills(True)
+        k0.SetDoNotAllowZoneFills(sin_plano)
         k0.SetDoNotAllowPads(False)
         k0.SetDoNotAllowFootprints(False)
         o = k0.Outline()
         o.NewOutline()
-        for q in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)):
+        for q in poligono:
             o.Append(P(*q))
         board.Add(k0)
     def fijos(tabla):
@@ -259,7 +275,7 @@ def build(folder, name, size, parts, texts, power, radio=0, sin_cobre=(), vias=(
 
     board = pcbnew.LoadBoard(base + ".kicad_pcb")
     dsn, ses = base + ".dsn", base + ".ses"
-    clave = hashlib.sha256(json.dumps([size, parts, power, sin_cobre] + ([] if pista == 0.25 else [pista, aislamiento]) + ([] if not pistas else [pistas, vias, ancho]), sort_keys=True).encode()).hexdigest()
+    clave = hashlib.sha256(json.dumps([size, parts, power, sin_cobre] + ([] if pista == 0.25 else [pista, aislamiento]) + ([] if not pistas else [pistas, vias, ancho]) + ([] if not sin_relleno else [sin_relleno, vias]), sort_keys=True).encode()).hexdigest()
     previa = open(ses + ".clave").read() if os.path.exists(ses + ".clave") else ""
     assert pcbnew.ExportSpecctraDSN(board, dsn)
     if pista != 0.25:  # pcbnew conserva en memoria la regla anterior: se fija en el DSN
@@ -299,13 +315,13 @@ def build(folder, name, size, parts, texts, power, radio=0, sin_cobre=(), vias=(
     # vías de costura donde ambas capas tienen cobre de GND con margen
     zones = [z for z in board.Zones() if not z.GetIsRuleArea()]
     ring = [(0, 0)] + [(dx * 0.6, dy * 0.6) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy]
-    holes = [p.GetPosition() for f in board.GetFootprints() for p in f.Pads()]
+    holes = [(p.GetPosition(), mm(4) if p.GetDrillSize().x > mm(3) else mm(2.2)) for f in board.GetFootprints() for p in f.Pads()]
     y = 1.5
     while y < H - 1:
         x = 1.5
         while x < W - 1:
             if all(z.HitTestFilledArea(z.GetLayer(), P(x + dx, y + dy), 0) for z in zones for dx, dy in ring) \
-                    and all((P(x, y) - h).EuclideanNorm() > mm(2.2) for h in holes) \
+                    and all((P(x, y) - h).EuclideanNorm() > d for h, d in holes) \
                     and not any(t.HitTest(P(x, y), mm(0.7)) for t in board.GetTracks()):
                 v = pcbnew.PCB_VIA(board)
                 v.SetPosition(P(x, y))
