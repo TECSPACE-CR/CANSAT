@@ -154,6 +154,15 @@ def tornilleria(puerta_puesta=True):
             h.append((radial(INS_D / 2, R_DENTRO - INS_L, R_DENTRO, a, w), c.LATON))
     return h
 
+def sitios_insertos():
+    """Boca y dirección de cada inserto, para colocar el modelo real."""
+    s = [((u, v, MAMP), (0, 0, -1)) for u, v in TORN_BAHIA] + [((u, V_TRAS - 0.1, w), (0, -1, 0)) for u, w in c.TORN_TRAS]
+    for angs, w in ((TORN_ARRIBA, W_ARR), (TORN_ABAJO, W_ABA)):
+        for a in angs:
+            x, y = math.cos(math.radians(a)), math.sin(math.radians(a))
+            s.append(((R_DENTRO * x, R_DENTRO * y, w), (-x, -y, 0)))
+    return s
+
 def avellanados():
     """Cabezas de los tornillos de la puerta (salen con ella)."""
     return [(giro(a, b.Pos(R_EXT - 0.95, 0, w) * b.Rot(0, 90, 0) * b.Cone(1.6, 3.0, 1.6)), (0.25, 0.25, 0.25))
