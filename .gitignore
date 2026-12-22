@@ -15,4 +15,6 @@ mecanica/ensamble.step
 # entorno de Python
 venv/
 mecanica/carcasa/*.step
+mecanica/rack/*.step
+mecanica/ensamble_rack.step
 mecanica/ensamble_anterior.*

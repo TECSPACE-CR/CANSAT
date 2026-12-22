@@ -7,6 +7,12 @@ import pyvista as pv
 from PIL import Image, ImageDraw, ImageFont
 import carcasa as c
 
+RACK = "--rack" in sys.argv  # variante con rieles (rack.py)
+if RACK:
+    import rack
+    c.PIEZAS, c.tornilleria = rack.PIEZAS, rack.tornilleria
+SALIDA = "ensamble_rack" if RACK else "ensamble"
+
 AQUI = c.AQUI
 
 def hojas(o):
@@ -32,9 +38,11 @@ G["trasera"] = [(s.moved(plano), k) for s, k in lee("trasera")]
 u, v, a, l, h = c.BATERIA
 G["bateria"] = [(c.caja(u - a / 2, u + a / 2, v - l / 2, v + l / 2, c.T_BASE, c.T_BASE + h), (0.75, 0.76, 0.8))]
 G["tornillos"] = c.tornilleria()
+if RACK:
+    G["tuerca"] = [(rack.tuerca_frente(), (0.6, 0.6, 0.6))]
 W2 = c.MAMP + c.T_MAMP
 G["servo"] = [(c.caja(-16, 16, 0, 12, W2, W2 + 23), (0.2, 0.35, 0.75))]  # SG90 acostado, envolvente supuesta
-TONO = {"base": (0.95, 0.55, 0.15), "tubo": (0.55, 0.7, 0.9), "mampara": (0.95, 0.55, 0.15), "tapa": (0.95, 0.55, 0.15)}
+TONO = {"base": (0.95, 0.55, 0.15), "tubo": (0.55, 0.7, 0.9), "mampara": (0.95, 0.55, 0.15), "tapa": (0.95, 0.55, 0.15), "jaula": (0.95, 0.55, 0.15), "frente": (0.85, 0.3, 0.2)}
 for n, f in c.PIEZAS.items():
     G[n] = [(f(), TONO[n])]
 
@@ -48,7 +56,7 @@ print("grupo      radio   alto (W)")
 for g, l in M.items():
     p = [q for m, _ in l for q in m.points]
     r = max(math.hypot(q[0], q[1]) for q in p)
-    lim = c.R_EXT if g in ("tubo", "tapa", "base") else c.R_INT
+    lim = c.R_EXT if g in ("tubo", "tapa", "base", "jaula") else c.R_INT
     mal = r > lim + 0.01 or min(q[2] for q in p) < -0.01 or max(q[2] for q in p) > c.ALTO + 0.01
     fallos += mal
     print(f"  {g:9s} {r:5.1f}  {min(q[2] for q in p):6.1f} a {max(q[2] for q in p):6.1f}{'  FUERA' if mal else ''}")
@@ -70,7 +78,7 @@ def cruza(l1, l2):
     return total, peor
 C = {g: [(s, s.bounding_box()) for s, _ in l] for g, l in G.items()}
 for g1, g2 in itertools.combinations(C, 2):
-    if "tubo" in (g1, g2) and not {g1, g2} <= {"tubo", "base", "tapa", "mampara"}:
+    if "tubo" in (g1, g2) and not {g1, g2} <= {"tubo", "base", "jaula", "tapa", "mampara", "frente"}:
         continue
     t, peor = cruza(C[g1], C[g2])
     if t:
@@ -84,6 +92,26 @@ for n, (uu, ww) in c.VENTANAS.items():
         if t:
             fallos += 1
             print(f"CABLE {n} toca {g}: {t:.1f} mm3 en {peor[1]}..{peor[2]}")
+
+# Rack: cada módulo debe poder salir por el frente con la jaula, la trasera y los demás módulos puestos
+if RACK:
+    for n in c.PISO:
+        for dv in (4, 8, 12, 16, 20, 25, 30, 36, 42, 48):
+            mov = [(q, q.bounding_box()) for q in (b.Pos(0, dv, 0) * s for s, _ in G[n])]
+            for g in ("jaula", "mampara", "trasera", "bateria", "tornillos", *(x for x in c.PISO if x != n)):
+                t, peor = cruza(mov, C[g])
+                if t:
+                    fallos += 1
+                    print(f"NO DESLIZA {n} a {dv} mm: toca {g}, {t:.1f} mm3 en {peor[1]}..{peor[2]}")
+
+if RACK:  # el marco frontal también debe salir hacia adelante, sin su tornillo
+    for dv in (1, 2, 4, 8, 14):
+        mov = [(q, q.bounding_box()) for q in (b.Pos(0, dv, 0) * s for s, _ in G["frente"] + G["tuerca"])]
+        for g in ("jaula", "mampara"):
+            t, peor = cruza(mov, C[g])
+            if t:
+                fallos += 1
+                print(f"NO SALE frente a {dv} mm: toca {g}, {t:.1f} mm3 en {peor[1]}..{peor[2]}")
 
 # Masa: carcasa calculada (PETG macizo); el resto son los supuestos de docs/arquitectura.md
 imp = sum(s.volume for n in c.PIEZAS for s, _ in G[n]) * 1.27e-3
@@ -115,16 +143,26 @@ def vista(nombre, direccion, grupos=None, quita=(), corte=False, explota=None, f
 
 vista("v1.png", (0.55, 0.85, 0.3))
 vista("v2.png", (0.75, 0.65, 0.3), quita=("tubo", "tapa"), dist=260, foco=38)
+if RACK:  # módulos a medio sacar
+    for n, dv in (("pds", 42), ("obcc", 30), ("sensores", 18)):
+        for m, _ in M[n]:
+            m.translate((0, dv, 0), inplace=True)
+    vista("v5.png", (0.75, 0.65, 0.3), quita=("tubo", "tapa", "frente", "servo"), dist=300, foco=35)
+    for n, dv in (("pds", 42), ("obcc", 30), ("sensores", 18)):
+        for m, _ in M[n]:
+            m.translate((0, -dv, 0), inplace=True)
 vista("v3.png", (1, 0.12, 0.12), corte=True)
 vista("v4.png", (0.6, 0.8, 0.25), dist=620, foco=100, explota=dict(tapa=130, tubo=85, servo=45, mampara=38, sensores=24, obcc=12, base=-30, bateria=-14, trasera=0))
+if RACK:
+    os.replace(f"{AQUI}/v5.png", f"{AQUI}/v4.png")
 im = Image.new("RGB", (3600, 1270), "white")
 d, f = ImageDraw.Draw(im), ImageFont.truetype("arialbd.ttf", 36)
-for i, t in enumerate(("Cerrado (Ø66 x 122 mm)", "Sin tubo ni tapa", "Corte", "Explosionada")):
+for i, t in enumerate(("Cerrado (Ø66 x 122 mm)", "Sin tubo ni tapa", "Corte", "Módulos saliendo" if RACK else "Explosionada")):
     n = f"{AQUI}/v{i + 1}.png"
     im.paste(Image.open(n), (i * 900, 70))
     d.text((i * 900 + 450, 35), t, font=f, fill="black", anchor="mm")
     os.remove(n)
-im.save(f"{AQUI}/ensamble.png")
+im.save(f"{AQUI}/{SALIDA}.png")
 if "--step" in sys.argv:
     grupos = []
     for g, l in G.items():
@@ -134,4 +172,4 @@ if "--step" in sys.argv:
             q.color = b.Color(*k)
             hijos.append(q)
         grupos.append(b.Compound(children=hijos, label=g))
-    b.export_step(b.Compound(children=grupos, label="CanSat"), f"{AQUI}/ensamble.step")
+    b.export_step(b.Compound(children=grupos, label="CanSat"), f"{AQUI}/{SALIDA}.step")
