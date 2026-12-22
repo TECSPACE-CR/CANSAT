@@ -20,3 +20,5 @@ mecanica/ensamble_rack.step
 mecanica/exo/*.step
 mecanica/ensamble_exo.step
 mecanica/ensamble_anterior.*
+
+render/build/
