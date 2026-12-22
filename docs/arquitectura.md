@@ -6,6 +6,7 @@ Marcas: **[L]** leído en las fuentes · **[C]** calculado · **[S]** supuesto (
 
 | Tema | Decisión | Motivo |
 |---|---|---|
+| Partición | 3 módulos (potencia, cómputo y radio, sensores) y placa trasera | Pedido del usuario: menos placas; ADS y AMS se unen en Sensores |
 | MCU | XIAO ESP32-S3 (módulo) | [L] BOM; trae USB, U.FL |
 | Radio | RFM95W-915 (SX1276) por SPI, en la OBCC | [S] RFM96W es de 433/470 MHz |
 | Antena | Monopolo 81,4 mm, con huella U.FL alternativa | [L] requisito |
@@ -14,24 +15,25 @@ Marcas: **[L]** leído en las fuentes · **[C]** calculado · **[S]** supuesto (
 | GPS | Módulo UBX-G7020 externo con antena | [L] BOM |
 | Potencia | INA219, cargador USB-C, 3V3 y 5 V integrados en la PDS | [S] PCBWay monta esta placa (PCBA) |
 | Batería | Li-Ion 1S1P 802540 con protección, conectada a la PDS | [L] requisito y BOM |
+| Encendido | Interruptor ON/OFF en la PDS (propuesto) | No estaba en las fuentes; evita que la batería se descargue guardado |
 | PCB | 2 capas, 1,6 mm, plano de tierra en ambas, reglas PCBWay | Encargo |
 
 Reglas de diseño propias: pista de señal 0,25 mm, potencia ≥ 1,0 mm, vía 0,6/0,3 mm, aislamiento 0,2 mm (holgadas frente a PCBWay). Las reglas CNC de `PCB_General_Rules.md` no se usan.
 
 ## 2. Conector de placa trasera (2×6, 2 mm)
 
-| Pin | Señal | Tipo | OBCC | PDS | ADS | AMS |
-|---|---|---|---|---|---|---|
-| 1 | 3V3 | potencia | usa | **fuente** | usa | usa |
-| 2, 11 | GND | potencia | x | x | x | x |
-| 3 | 5V | potencia | XIAO 5V | **fuente** | — | — |
-| 4 | SCL | I²C | maestro | INA219 | ICM | BME |
-| 6 | SDA | I²C | maestro | INA219 | ICM | BME |
-| 7 | PDM_FB | digital | entrada | — | — | — |
-| 8 | PWM | PWM 50 Hz | salida | — | — | — |
-| 9 | OBC_TX → GPS_RX | UART 3V3 | salida | — | entrada | — |
-| 10 | GPS_TX → OBC_RX | UART 3V3 | entrada | — | salida | — |
-| 5, 12 | libre | — | — | — | — | — |
+| Pin | Señal | Tipo | OBCC | PDS | Sensores |
+|---|---|---|---|---|---|
+| 1 | 3V3 | potencia | usa | **fuente** | usa |
+| 2, 11 | GND | potencia | x | x | x |
+| 3 | 5V | potencia | XIAO 5V | **fuente** | — |
+| 4 | SCL | I²C | maestro | INA219 | ICM, BME |
+| 6 | SDA | I²C | maestro | INA219 | ICM, BME |
+| 7 | PDM_FB | digital | entrada | — | — |
+| 8 | PWM | PWM 50 Hz | salida | — | — |
+| 9 | OBC_TX → GPS_RX | UART 3V3 | salida | — | entrada |
+| 10 | GPS_TX → OBC_RX | UART 3V3 | entrada | — | salida |
+| 5, 12 | libre | — | — | — | — |
 
 Cambios respecto a las placas actuales:
 - **Sin cruce en la placa trasera**: TX y RX van rectos y cada módulo nombra el pin según este cuadro. Cualquier ranura sirve para cualquier módulo (bus paralelo).
@@ -73,13 +75,20 @@ TX +17 dBm, antenas 0 dBi, pérdida en espacio libre 85,7 dB, sensibilidad −12
 
 ## 7. Masa [S]
 
-PCB 31 g · componentes 32 g · batería 17 g · GPS 15 g · conectores 12 g · servo 9 g · estructura 100 g · tornillos 8 g · paracaídas 10 g = **≈ 234 g** (límite 350 g).
+PCB 25 g · componentes 32 g · batería 17 g · GPS 15 g · conectores 12 g · servo 9 g · estructura 100 g · tornillos 8 g · paracaídas 10 g = **≈ 228 g** (límite 350 g).
 
-Consumo y masa por módulo (placa más componentes): OBCC 79 mA y 14 g · PDS 3 mA y 18 g (sin batería) · ADS 48 mA y 25 g (con GPS) · AMS 1 mA y 10 g.
+Consumo y masa por módulo (placa más componentes): OBCC 79 mA y 14 g · PDS 3 mA y 18 g (sin batería) · Sensores 49 mA y 32 g (con GPS).
 
 ## 8. Mecánica
 
 - Módulos 44 × 44 mm con esquinas achaflanadas 3 mm. La diagonal sin chaflán es 62,2 mm, casi el diámetro interior.
-- Placa trasera 100 × 28 mm, 4 ranuras a 20 mm de paso, sin posición fija por módulo.
+- Placa trasera 100 × 28 mm, 3 ranuras a unos 25 mm de paso [S], sin posición fija por módulo.
 - `PCB_General_Rules.md` dice 42 × 48 mm; manda el requisito de S&A (44 × 44).
+- En Sensores, el BME280 va en el borde, ventilado y lejos del ICM y del conector.
 - Todo por validar en 3D: apilado, batería, antena y compartimento del paracaídas.
+
+## 9. Diagramas
+
+- `bloques_contexto.png`: CanSat como caja única.
+- `bloques_nivel1.png`: placas e interfaces.
+- `bloques_nivel2.png`: señales y pines por PCB.
