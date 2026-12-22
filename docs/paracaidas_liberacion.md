@@ -39,9 +39,8 @@ Idea del equipo: dos medios cilindros de distinto radio; al girar, uno se escond
 
 - La cuna fija abarca 184° y guarda el paracaídas. La puerta abarca 180° y gira 178° por fuera, con 2° (1,1 mm) de traslape por lado; así, el borde no arrastra la tela.
 - La boca queda de 176° y 57,6 mm de ancho, abierta por el frente y por parte del techo.
-- Cámara: 29 mm de alto, 75 cm³, ningún tornillo entra en ella. Las argollas y sus nervios sobresalen menos de 9 mm del piso.
-- El cordón se amarra en el fondo de la cámara, en dos argollas del piso a 14,6 mm a cada lado del eje. Sale recto hacia arriba sin rozar el techo, y unos nervios llevan el tirón a la pared y a los M3 de la cuna. El servo no lo carga.
-- Los dos ramales deben unirse a 10 cm o más por encima del CanSat, para que no rocen el centro del techo.
+- Cámara: 28 mm de alto, 72 cm³. Ningún tornillo entra en ella; solo sobresale el domo del amarre.
+- El cordón se amarra en el fondo de la cámara, en un solo punto a 11,5 mm del eje: pasa por un túnel curvo de 2,4 mm dentro del piso, bajo un domo de 1,6 mm. Sale recto hacia arriba sin rozar el techo. El servo no carga el tirón.
 - Descubre el paracaídas, pero no lo empuja: depende del aire o de un resorte pequeño que lo saque hacia el frente.
 
 ### Eje de rotación
