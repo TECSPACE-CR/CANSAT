@@ -18,3 +18,5 @@
   915 MHz; alcance sin medir. El modelo 3D viene del módulo de 433 MHz del diseño anterior.
 - El firmware actual habla por UART con comandos AT: hay que portarlo a SPI.
 - Sin revisión independiente.
+- Red π de antena (0603): R3 = puente 0 Ω; R4 (lado antena) y R5 (lado radio) sin montar. Calcular valores tras medir la
+  antena montada con un VNA; usar condensadores C0G e inductores de RF.

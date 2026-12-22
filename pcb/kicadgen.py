@@ -61,7 +61,7 @@ def schematic(path, name, parts):
             f'(property "{k}" "{v}" (at {sx} {sy + dy:.2f} 0){" (hide yes)" if hide else ""} '
             f'(effects (font (size 1.27 1.27))))')
         body.append(
-            f'(symbol (lib_id "{c["sym"]}") (at {sx} {sy} 0) (unit 1) (in_bom {"no" if c["ref"].startswith(("TP", "H")) else "yes"}) (on_board yes) (dnp no)'
+            f'(symbol (lib_id "{c["sym"]}") (at {sx} {sy} 0) (unit 1) (in_bom {"no" if c["ref"].startswith(("TP", "H")) else "yes"}) (on_board yes) (dnp {"yes" if c.get("dnp") else "no"})'
             f' (uuid "{uid(name, ref)}")' + prop("Reference", ref, -12.7, False) + prop("Value", c["value"], 12.7, False)
             + prop("Footprint", c["fp"], 0, True)
             + f'(instances (project "{name}" (path "/{root}" (reference "{ref}") (unit 1)))))')
@@ -91,7 +91,7 @@ def netclasses(pro, power):
     json.dump(d, open(pro, "w", encoding="utf-8"), indent=2)
 
 
-def build(folder, name, size, parts, texts, power, radio=0, sin_cobre=()):
+def build(folder, name, size, parts, texts, power, radio=0, sin_cobre=(), vias=()):
     shutil.copy(os.path.join(os.path.dirname(folder), "pcbway.kicad_dru"), os.path.join(folder, name + ".kicad_dru"))
     base = os.path.join(folder, name)
     libs = schematic(base + ".kicad_sch", name, parts)
@@ -121,6 +121,8 @@ def build(folder, name, size, parts, texts, power, radio=0, sin_cobre=()):
         fp.SetFPID(pcbnew.LIB_ID(lib, fpn))
         fp.SetReference(c["ref"])
         fp.SetValue(c["value"])
+        if c.get("dnp"):
+            fp.SetDNP(True)
         if "modelo" in c:  # (archivo en lib/3d, desplazamiento, giro)
             archivo, off, rot = c["modelo"]
             m = pcbnew.FP_3DMODEL()
@@ -247,6 +249,13 @@ def build(folder, name, size, parts, texts, power, radio=0, sin_cobre=()):
                 board.Add(v)
             x += 3
         y += 3
+    for x, y in vias:  # vías a tierra puestas a mano (retorno corto de la red de antena)
+        v = pcbnew.PCB_VIA(board)
+        v.SetPosition(P(x, y))
+        v.SetDrill(mm(0.3))
+        v.SetWidth(mm(0.6))
+        v.SetNet(gnd)
+        board.Add(v)
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     pcbnew.SaveBoard(base + ".kicad_pcb", board)
     netclasses(base + ".kicad_pro", power)
