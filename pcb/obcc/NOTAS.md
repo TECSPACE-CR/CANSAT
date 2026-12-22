@@ -14,6 +14,7 @@
   El radio va en la cara inferior, detrás del XIAO.
 - RFM95W: huella de KiCad contra el módulo que se compre (versión de 915 MHz).
 - No tiene agujeros de fijación: depende de la estructura, aún sin diseñar.
-- Antena: alambre de 81,4 mm en el punto "ANT". Sin medir.
+- Antena helicoidal de resorte en el punto "ANT" (cara inferior), con zona sin cobre debajo. Confirmar que sea de
+  915 MHz; alcance sin medir. El modelo 3D viene del módulo de 433 MHz del diseño anterior.
 - El firmware actual habla por UART con comandos AT: hay que portarlo a SPI.
 - Sin revisión independiente.

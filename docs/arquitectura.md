@@ -9,7 +9,7 @@ Marcas: **[L]** leído en las fuentes · **[C]** calculado · **[S]** supuesto (
 | Partición | 3 módulos (potencia, cómputo y radio, sensores) y placa trasera | Pedido del usuario: menos placas; ADS y AMS se unen en Sensores |
 | MCU | XIAO ESP32-S3 (módulo) | [L] BOM; trae USB, U.FL |
 | Radio | RFM95W-915 (SX1276) por SPI, en la OBCC | [S] RFM96W es de 433/470 MHz |
-| Antena | Monopolo 81,4 mm, con huella U.FL alternativa | [L] requisito |
+| Antena | Helicoidal de resorte de 915 MHz en la OBCC | Pedido del usuario; rinde menos que el monopolo: probar el alcance |
 | IMU | ICM-20948 en breakout | [L]; [S] VDDIO de 1,8 V: integrar el chip exige traductores |
 | Presión/temp. | BME280 en breakout | [L]; soldable en el taller |
 | GPS | Módulo UBX-G7020 externo con antena | [L] BOM |
