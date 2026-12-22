@@ -9,6 +9,8 @@ import exo
 import modelos
 
 AQUI = c.AQUI
+# Las pruebas van en procesos aparte: --prueba choques | puerta | pds | obcc | sensores
+PRUEBA = sys.argv[sys.argv.index("--prueba") + 1] if "--prueba" in sys.argv else None
 NARANJA, GRIS = (0.95, 0.5, 0.12), (0.30, 0.32, 0.35)
 
 def hojas(o):
@@ -28,7 +30,8 @@ G = {n: [(b.Pos(-22, 22.4, w) * s, k) for s, k in lee(n)] for n, w in c.PISO.ite
 plano = b.Plane(origin=(14, c.V_TRAS, c.W_TRAS), x_dir=(0, 0, 1), z_dir=(0, 1, 0)).location
 G["trasera"] = [(s.moved(plano), k) for s, k in lee("trasera")]
 G["bateria"] = modelos.bateria()
-G["servo"] = modelos.servo(exo.W_PISO)
+if PRUEBA in (None, "choques"):
+    G["servo"] = modelos.servo(exo.W_PISO)
 G["fijos"] = exo.tornilleria()
 G["cabezas"] = exo.avellanados()
 for n, col in (("cuerpo", GRIS), ("puerta", NARANJA), ("bahia", GRIS)):
@@ -36,10 +39,10 @@ for n, col in (("cuerpo", GRIS), ("puerta", NARANJA), ("bahia", GRIS)):
 G["tapa"] = [(c.tapa(), NARANJA)]
 EXO = ("cuerpo", "puerta", "bahia", "tapa")
 
-def malla(s):
-    p, t = s.tessellate(0.1)
+def malla(s, fino=0.1):
+    p, t = s.tessellate(fino)
     return pv.PolyData([[q.X, q.Y, q.Z] for q in p], [i for f in t for i in (3, *f)])
-M = {g: [(malla(s), k) for s, k in l] for g, l in G.items()}
+M = {} if PRUEBA else {g: [(malla(s), k) for s, k in l] for g, l in G.items()}
 fallos = 0
 def falla(texto):
     global fallos
@@ -47,7 +50,7 @@ def falla(texto):
     print("FALLA", texto)
 
 # (sólido, caja, malla) por grupo; `lejos` descarta por geometría lo que no puede tocar cada pieza impresa
-C = {g: [(s, s.bounding_box(), m) for (s, _), (m, _) in zip(G[g], M[g])] for g in G}
+C = {g: [(s, s.bounding_box(), None) for s, _ in G[g]] for g in G}
 def lejos(g, k, dv=0):
     if g == "puerta":
         return max(math.hypot(x, y + dv) for x in (k.min.X, k.max.X) for y in (k.min.Y, k.max.Y)) < 26.5
@@ -82,14 +85,23 @@ def prueba(texto, l1, g2, dv=0):
     if t:
         falla(f"{texto} toca {g2}: {t:.1f} mm3, mayor en {peor[1]}..{peor[2]}")
 
-# Las pruebas largas van en procesos aparte: --prueba puerta | pds | obcc | sensores
-PRUEBA = sys.argv[sys.argv.index("--prueba") + 1] if "--prueba" in sys.argv else None
 if PRUEBA == "puerta":
     for dv in (1, 3, 6, 10, 18, 30):              # la puerta sale de frente, sin sus cinco tornillos
         for g in ("cuerpo", "bahia", "pds", "obcc", "sensores", "fijos"):
             for s, k, m in C[g]:                  # equivale a mover el grupo al revés contra la puerta
                 if k.max.Y - dv > -6:
                     prueba(f"puerta a {dv} mm, {g}", [(s, k, m)], "puerta", -dv)
+elif PRUEBA == "choques":
+    for g1, g2 in itertools.combinations(C, 2):
+        if (g1, g2) != ("fijos", "cabezas"):      # la rosca va dentro del inserto
+            prueba(g1, C[g1], g2)
+    for n, (uu, ww) in c.VENTANAS.items():        # cuerpo de cable 12,4 x 6,6 mm, supuesto
+        s = c.caja(uu - 6.2, uu + 6.2, 23.6, 45, ww - 3.3, ww + 3.3)
+        for g in C:
+            prueba(f"cable {n}", [(s, s.bounding_box(), None)], g)
+    s = c.caja(23.2, 40, 6.4, 11.4, c.PISO["pds"] + 1.2, c.PISO["pds"] + 4)   # punta para mover el interruptor
+    for g in ("cuerpo", "puerta"):
+        prueba("acceso al interruptor", [(s, s.bounding_box(), None)], g)
 elif PRUEBA:
     for n in (PRUEBA,):                              # cada módulo sale con todo lo demás montado, menos la puerta
         for dv in (3, 8, 13, 18, 24, 30, 38, 46):
@@ -99,7 +111,7 @@ if PRUEBA:
     print("FALLOS", PRUEBA, fallos)
     sys.exit()
 hijos = [subprocess.Popen([sys.executable, __file__, "--prueba", x], stdout=subprocess.PIPE, text=True, encoding="utf-8",
-                          env={**os.environ, "PYTHONIOENCODING": "utf-8"}) for x in ("puerta", *c.PISO)]
+                          env={**os.environ, "PYTHONIOENCODING": "utf-8"}) for x in ("choques", "puerta", *c.PISO)]
 for g, l in M.items():
     p = [q for m, _ in l for q in m.points]
     r = max(math.hypot(q[0], q[1]) for q in p)
@@ -107,31 +119,17 @@ for g, l in M.items():
     if r > 33.02 or min(q[2] for q in p) < -0.02 or max(q[2] for q in p) > c.ALTO + 0.02:
         falla(f"{g} fuera de la envolvente")
 
-for g1, g2 in itertools.combinations([g for g in C if g != "cabezas"], 2):
-    prueba(g1, C[g1], g2)
-for n, (uu, ww) in c.VENTANAS.items():        # cuerpo de cable 12,4 x 6,6 mm, supuesto
-    s = c.caja(uu - 6.2, uu + 6.2, 23.6, 45, ww - 3.3, ww + 3.3)
-    for g in C:
-        prueba(f"cable {n}", [(s, s.bounding_box(), None)], g)
-s = c.caja(23.2, 40, 6.4, 11.4, c.PISO["pds"] + 1.2, c.PISO["pds"] + 4)   # punta para mover el interruptor
-for g in ("cuerpo", "puerta"):
-    prueba("acceso al interruptor", [(s, s.bounding_box(), None)], g)
-for q in hijos:
-    salida = q.communicate()[0]
-    print(salida.strip())
-    if q.returncode or not salida.strip().endswith(" 0"):
-        fallos += 1
-
 vol = {n: sum(s.volume for s, _ in G[n]) for n in EXO}
 imp, otros = sum(vol.values()) * 1.27e-3, dict(pcb=22, componentes=32, bateria=17, gps=15, conectores=12, servo=9, paracaidas=10, tornillos_e_insertos=12)
 print("piezas (PETG macizo):", ", ".join(f"{n} {x * 1.27e-3:.0f} g" for n, x in vol.items()))
 print(f"masa: impreso {imp:.0f} g + resto supuesto {sum(otros.values())} g = {imp + sum(otros.values()):.0f} g (límite 350)")
-print("FALLOS:", fallos)
 
-# En las vistas y el STEP va el inserto real; en los choques, su agujero (el moleteado se clava en el plástico a propósito)
-G["fijos"] = [(s, k) for s, k in G["fijos"] if k != c.LATON]
+# En las vistas y el STEP van el inserto y la rosca reales; en los choques, su agujero (el moleteado se clava en el plástico a propósito)
+BOTON, AVELL = exo.sitios_tornillos()
+G["fijos"], G["cabezas"] = modelos.tornillos("boton", BOTON), modelos.tornillos("avellanado", AVELL)
 G["insertos"] = modelos.insertos(exo.sitios_insertos())
-M["fijos"], M["insertos"] = ([(malla(s), k) for s, k in G[g]] for g in ("fijos", "insertos"))
+for g in ("fijos", "cabezas", "insertos"):
+    M[g] = [(malla(s, 0.03), k) for s, k in G[g]]
 
 def vista(nombre, direccion, quita=(), mueve=None, corte=False, foco=60, dist=330):
     p = pv.Plotter(off_screen=True, window_size=(900, 1200))
@@ -177,3 +175,10 @@ if "--step" in sys.argv:
             hijos.append(q)
         return b.Compound(children=hijos, label=g)
     b.export_step(b.Compound(children=[grupo(g) for g in G], label="CanSat"), f"{AQUI}/ensamble_exo.step")
+
+for q in hijos:
+    salida = q.communicate()[0]
+    print(salida.strip())
+    if q.returncode or not salida.strip().endswith(" 0"):
+        fallos += 1
+print("FALLOS:", fallos)

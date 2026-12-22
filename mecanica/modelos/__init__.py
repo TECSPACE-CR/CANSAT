@@ -34,6 +34,11 @@ def insertos(sitios):
     s = b.Rot(90, 0, 0) * s                                     # eje a Z, de 0 a 3
     return [(b.Plane(origin=o, z_dir=d).location * s, LATON) for o, d in sitios]
 
+def tornillos(tipo, sitios):
+    """tipo = boton | avellanado (ver tornillos.py); sitios = [(origen, dirección de la punta)]."""
+    s = b.Rot(180, 0, 0) * _solidos(f"tornillo_M3x6_{tipo}.step")[0][1]
+    return [(b.Plane(origin=o, z_dir=d).location * s, (0.22, 0.22, 0.24)) for o, d in sitios]
+
 def bateria():
     """LiPo 802540 modelada a su medida nominal (no hay STEP publicado): bolsa, pliegue de terminales y cables."""
     u, v, a, l, h = c.BATERIA
