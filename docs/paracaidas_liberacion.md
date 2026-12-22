@@ -39,8 +39,8 @@ Idea del equipo: dos medios cilindros de distinto radio; al girar, uno se escond
 
 - La cuna fija abarca 184° y guarda el paracaídas. La puerta abarca 180° y gira 178° por fuera, con 2° (1,1 mm) de traslape por lado; así, el borde no arrastra la tela.
 - La boca queda de 176° y 57,6 mm de ancho, abierta por el frente y por parte del techo.
-- Cámara: 29 mm de alto, 75 cm³. Ningún tornillo entra en ella; la argolla y su nervio sobresalen menos de 9 mm del piso.
-- El cordón se amarra en el fondo de la cámara, en una argolla de 5 mm de grueso con nervio hasta la pared, a 10 mm del eje hacia adentro y sobre el M3 trasero de la cuna. Sale guiado por un labio redondeado del techo fijo y no toca la puerta. El servo no carga el tirón.
+- Cámara: 29 mm de alto, 75 cm³. Ningún tornillo entra en ella; la argolla sobresale menos de 9 mm del piso y el nervio sube unos 20 mm junto a la pared.
+- El cordón se amarra en el fondo de la cámara, en una argolla de 5 mm de grueso con un nervio triangular de 3,5 mm que sube por la pared del fondo, a 10 mm del eje hacia adentro y sobre el M3 trasero de la cuna. Al salir se apoya en el canto redondeado del disco central del techo, sin guía, y no toca la puerta. El servo no carga el tirón.
 - Descubre el paracaídas, pero no lo empuja: depende del aire o de un resorte pequeño que lo saque hacia el frente.
 
 ### Eje de rotación

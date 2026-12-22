@@ -3,8 +3,12 @@ La cuna fija guarda el paracaídas; la puerta gira por fuera, movida por un serv
 
 Eje de rotación: abajo, un cojinete impreso de 21 mm entre la cubierta y el cubo de la puerta; arriba, un perno impreso de
 10 mm sobre el techo fijo. El servo solo pone el par, con su palanca de fábrica encajada en el brazo. Ningún tornillo entra
-en la cámara. Dibuja compuerta.png y comprueba choques, montaje y retención."""
+en la cámara. Dibuja compuerta.png y comprueba choques, montaje y retención.
+
+Uso: compuerta.py            lo hace todo, repartido en procesos paralelos"""
 import math
+import subprocess
+import sys
 import build123d as b
 import pyvista as pv
 from PIL import Image, ImageDraw, ImageFont
@@ -12,6 +16,23 @@ import carcasa as c
 import exo
 import modelos
 from ensamble_hojas import hojas
+
+PARTES = 3                                   # las comprobaciones se reparten en tres procesos y el dibujo va en otro
+if len(sys.argv) == 1:
+    pr = [subprocess.Popen([sys.executable, __file__, x], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8")
+          for x in [*map(str, range(PARTES)), "dibujo"]]
+    sal = [q.communicate()[0] for q in pr]
+    print("".join(sal), end="")
+    hechas = sum(int(l.split()[1]) for t in sal for l in t.splitlines() if l.startswith("PRUEBAS "))
+    mal = sum("FALLA" in l or l.endswith(": NO") for t in sal for l in t.splitlines()) + sum(q.returncode != 0 for q in pr)
+    print(f"comprobaciones: {hechas}\nFALLOS: {mal}")
+    sys.exit(mal > 0)
+PARTE = sys.argv[1]
+turno = 0
+def me_toca():
+    global turno
+    turno += 1
+    return PARTE != "dibujo" and turno % PARTES == int(PARTE)
 
 GIRO = 178.0                                 # giro del servo entre cerrado y abierto
 P0, P1 = 0, 180                              # la puerta cerrada (90 = frente)
@@ -33,7 +54,7 @@ ANG_CUB, W_RAD = (90, 210, 330), 72.3        # M3 radiales, desde afuera, que fi
 ANG_CUNA, R_TC = (235, 270, 305), 25.4       # M3 desde abajo de la cubierta que fijan la cuna
 T_PISO = 1.8                                 # grueso del piso de la cámara
 V_ARG, W_ARG = -10.0, 86.5 + T_PISO + 4.6    # argolla del cordón, sobre el M3 trasero de la cuna: centro del agujero
-V_LAB, R_ANI = 10.3, 8.0                     # labio redondeado del techo fijo que guía el cordón; radio del anillo de la puerta
+R_DIS, R_ANI = 8.2, 7.5                     # disco central del techo fijo, de canto redondo; anillo de la puerta, más chico para no tocar el cordón
 V_OREJA, W_OREJA = (-8.78, 19.02), (Y0 + 21.97, Y0 + 24.47)
 
 def en(a, r):
@@ -79,13 +100,13 @@ def cubierta():
 def cuna():
     alto = c.cil(R_CUNA, W_PISO, W_TECHO) - c.cil(R_CAM, W_PISO + T_PISO, W_TECHO - 2.4)
     p = alto & (exo.arco(C0, C1, W_PISO, W_TECHO) + c.cil(R_CUNA, W_PISO, W_PISO + T_PISO))
-    p += c.cil(R_ANI, W_TECHO - 2.4, W_TECHO) + c.caja(-5.5, 5.5, 0, V_LAB - 1.2, W_TECHO - 2.4, W_TECHO)
-    p += b.Pos(0, V_LAB - 1.2, W_TECHO - 1.2) * b.Rot(0, 90, 0) * b.Cylinder(1.2, 11)         # labio de canto redondo
-    for u in (-4.7, 4.7):                                                                     # topes para que el cordón no se salga del labio
-        p += c.caja(u - 0.8, u + 0.8, 6, V_LAB + 1.8, W_TECHO - 2.4, W_TECHO)
+    disco = c.cil(R_DIS, W_TECHO - 2.4, W_TECHO)
+    p += b.fillet(disco.edges().filter_by(b.GeomType.CIRCLE), 1.1)
     p += exo.giro(90 + G_MONTA, c.caja(-R_PER, R_PER, -3.5, 3.5, W_TECHO - 1, W_TECHO + 2.4)) & c.cil(R_PER, 0, 200)    # perno de caras planas
     eje = b.Pos(0, V_ARG, W_ARG) * b.Rot(0, 90, 0)                                            # argolla, y nervio hasta la pared del fondo
     nervio = c.caja(-2.5, 2.5, -31, V_ARG, W_PISO + 1, W_PISO + 6.3) + c.caja(-2.5, 2.5, V_ARG - 4.2, V_ARG + 4.2, W_PISO + 1, W_ARG)
+    pts = [(-1.75, v, w) for v, w in ((V_ARG - 2.5, W_PISO + 1), (V_ARG - 2.5, W_ARG + 3.0), (-31, W_ARG + 17), (-31, W_PISO + 1))]
+    nervio += b.extrude(b.make_face(b.Polyline(*pts, close=True)), 3.5, dir=(1, 0, 0))        # triángulo que sube por la pared
     p += (nervio & c.cil(R_CAM + 0.5, 0, 200)) + eje * b.Cylinder(4.2, 5)
     p -= eje * (b.Cylinder(1.9, 7) + b.Pos(0, 0, 2.5) * b.Cone(1.9, 3.1, 1.2) + b.Pos(0, 0, -2.5) * b.Cone(3.1, 1.9, 1.2))
     libre = exo.arco(A_BRAZO + GIRO + M_BRAZO + 5, 360 + A_BRAZO - M_BRAZO - 5, W_SUB, W_PISO + 1)    # donde nunca pasa el brazo
@@ -154,9 +175,12 @@ def choque(l1, l2):
                     peor = v, [[round(x, 1) for x in k.min], [round(x, 1) for x in k.max]]
     return peor
 
-fallos = 0
+fallos = hechas = 0
 def prueba(texto, l1, l2):
-    global fallos
+    global fallos, hechas
+    if not me_toca():
+        return
+    hechas += 1
     v, donde = choque(l1, l2)
     if v:
         fallos += 1
@@ -183,11 +207,11 @@ for g in (30, 60, 90, 120, 150, GIRO):
             prueba(f"palanca a {g}° toca {n}", [(abre(g, HORN), NAR)], G[n])
 camara = [(c.cil(R_CAM - 0.05, W_PISO + T_PISO + 0.05, W_TECHO - 2.45), NAR)]
 for n in nombres:                            # de la cuna solo asoman la argolla y su nervio
-    prueba(f"{n} invade la cámara", [(camara[0][0] & c.cil(40, W_ARG + 4.3, 200), NAR)] if n == "cuna" else camara, G[n])
-A, B = b.Vector(0, V_ARG, W_ARG), b.Vector(0, V_LAB + 1.05, W_TECHO - 2.1)                    # cordón tirante, tangente al canto redondo del labio
+    prueba(f"{n} invade la cámara", [((camara[0][0] & c.cil(40, W_ARG + 4.3, 200)) - c.caja(-1.8, 1.8, -31, V_ARG, 80, W_ARG + 17.5), NAR)] if n == "cuna" else camara, G[n])
+A, B = b.Vector(0, V_ARG, W_ARG), b.Vector(0, R_DIS + 1.05, W_TECHO - 2.0)                    # cordón tirante, tangente al canto redondo del disco
 A1 = A + (B - A).normalized() * 5.6
 CORDON = [(b.Plane(origin=(A1 + B) / 2, z_dir=B - A1).location * b.Cylinder(1.0, (B - A1).length), (0.1, 0.1, 0.1)),
-          (c.cil(1.0, W_TECHO - 2.1, 140, 0, V_LAB + 1.05), (0.1, 0.1, 0.1))]
+          (c.cil(1.0, W_TECHO - 2.0, 140, 0, R_DIS + 1.05), (0.1, 0.1, 0.1))]
 for n, l in (("puerta abierta", [(abre(GIRO, PTA), NAR)]), ("cuna", G["cuna"])):
     prueba(f"el cordón tirante toca {n}", CORDON, l)
 fuera = lambda g, d, s: [(b.Pos(*en(270 + g, d), 0) * s, NAR)]
@@ -199,7 +223,10 @@ for d in (1, 5, 15, 30):                     # todo armado baja a la bahía
     prueba(f"montaje: el conjunto a {d} mm toca la bahía", [(b.Pos(0, 0, d) * s, k) for s, k in fijas], G["bahia"] + G["trasera"])
 prueba("destornillador del eje toca la puerta", [(c.cil(3, Y0 + 38.3, 140), GRIS)], [(PTA, NAR)])
 def traba(texto, l1, l2):
-    global fallos
+    global fallos, hechas
+    if not me_toca():
+        return
+    hechas += 1
     v = choque(l1, l2)[0]
     fallos += not v
     print(f"{texto}: {'sí' if v else 'NO'}")
@@ -207,11 +234,13 @@ for g in (0, GIRO):
     traba(f"a {g:.0f}° el perno traba la puerta", [(b.Pos(*en(90 + g, 1.5), 0) * abre(g, PTA), NAR)], G["cuna"])
 traba("el cojinete recibe la carga lateral a 0,5 mm", [(b.Pos(0, 0.5, 0) * PTA, NAR)], G["cubierta"])
 traba("la palanca arrastra la puerta (5° de desfase)", [(abre(5, HORN), NAR)], G["puerta"])
-print("FALLOS:", fallos)
+if PARTE != "dibujo":
+    print("PRUEBAS", hechas)
+    sys.exit()
 
 h = W_TECHO - 2.4 - W_PISO - T_PISO
 print(f"cámara {h:.1f} mm de alto, {math.pi * R_CAM**2 * h / 1000:.0f} cm3; boca de {C0 + 360 - C1}°, {2 * R_CAM * math.sin(math.radians((C0 + 360 - C1) / 2)):.1f} mm de ancho; alto total {W_TECHO + 2.4:.1f}")
-print(f"amarre: con un tirón supuesto de 50 N, el nervio trabaja a {6 * 50 * (V_ARG + R_TC - 3.9) / (5 * 6.3**2):.0f} MPa; el cordón se dobla {math.degrees(math.atan2(B.Y - A.Y, B.Z - A.Z)):.0f}° en el labio")
+print(f"amarre: con un tirón supuesto de 50 N, el nervio trabaja a menos de {6 * 50 * (V_ARG + R_TC - 3.9) / (5 * 6.3**2):.0f} MPa; el cordón se dobla {math.degrees(math.atan2(B.Y - A.Y, B.Z - A.Z)):.0f}° en el canto del techo")
 print("piezas:", ", ".join(f"{n} {G[n][0][0].volume * 1.27e-3:.0f} g" for n in ("cuna", "cubierta", "puerta")))
 print(f"giro {GIRO:.0f}°: {GIRO / 600:.2f} s sin carga; la tela empujando la puerta con 4 N pide {0.3 * 4 * 0.031 / 0.0981:.2f} kg·cm (roce 0,3)")
 
@@ -250,7 +279,7 @@ P = [("Abierta", panel(ver + gira(GIRO, movil) + [("cordón", s, k) for s, k in 
      ("Montaje, de abajo hacia arriba", panel(sube(-22, una("M2 de las orejas", "M3 de la cuna")) + una("servo") + sube(12, una("cubierta", "insertos radiales")) +
        sube(32, gira(170, una("puerta"))) + sube(32 + 9, gira(170, una("palanca"))) + sube(32 + 17, una("M2 del eje")) + [(n, b.Pos(-68, 0, 32) * s, k) for n, s, k in una("cuna", "insertos de la cuna")],
        (-34, 0, 102), (0, 0.9, 0.42), 84)),
-     ("Argolla y labio, de cerca", panel(una("cuna") + [("cordón", s, k) for s, k in CORDON], (0, 0, 104), (0.75, 0.75, 0.25), 27)),
+     ("Argolla y nervio, de cerca", panel(una("cuna") + [("cordón", s, k) for s, k in CORDON], (0, 0, 104), (0.75, 0.75, 0.25), 27)),
      ("Servo atornillado, desde abajo", panel(una("cubierta", "servo", "M2 de las orejas", "M3 de la cuna", "insertos radiales"), (0, 0, 72), (0.5, 0.6, -0.8), 36))]
 im = Image.new("RGB", (2700, 2360), "white")
 dd, ff = ImageDraw.Draw(im), ImageFont.truetype("arialbd.ttf", 38)
