@@ -1,4 +1,4 @@
-"""OBCC 44 x 44 mm: XIAO ESP32-S3 en zócalos, RFM95W-915, antena de alambre y zócalo acodado al bus."""
+"""OBCC 44 x 44 mm: XIAO ESP32-S3 soldado en la cara F, RFM95W-915 en la B, antena de alambre y zócalo acodado al bus."""
 import os
 from kicadgen import build
 
@@ -20,26 +20,25 @@ parts = [
     part("J1", "Bus 2x6", "Connector_Generic:Conn_02x06_Odd_Even",
          "Connector_PinSocket_2.00mm:PinSocket_2x06_P2.00mm_Horizontal", (17, 33.9), socket, 90,
          sin_plano=("11", "2")),
-    part("J2", "XIAO D0-D6", "Connector_Generic:Conn_01x07", XIAO, (5, 5),
-         {"1": "PWM", "2": "GPS_EN", "3": "DIO0", "4": "NSS", "5": "SDA", "6": "SCL", "7": "OBC_TX"}),
-    part("J3", "XIAO 5V-D7", "Connector_Generic:Conn_01x07", XIAO, (20.24, 5),
-         {"1": "XIAO_5V", "2": "GND", "4": "MOSI", "5": "MISO", "6": "SCK", "7": "GPS_TX"}),
-    part("U1", "RFM95W-915S2", "RF_Module:RFM95W-915S2", "RF_Module:HOPERF_RFM9XW_SMD", (32.5, 13),
+    part("A1", "XIAO ESP32-S3", "Connector_Generic:Conn_01x14", "XIAO:XIAO-ESP32-S3-SMD", (13.08, 23.5),
+         {"1": "PWM", "2": "GPS_EN", "3": "DIO0", "4": "NSS", "5": "SDA", "6": "SCL", "7": "OBC_TX",
+          "8": "GPS_TX", "9": "SCK", "10": "MISO", "11": "MOSI", "13": "GND", "14": "XIAO_5V"}),
+    part("U1", "RFM95W-915S2", "RF_Module:RFM95W-915S2", "RF_Module:HOPERF_RFM9XW_SMD", (22, 14),
          {"1": "GND", "2": "MISO", "3": "MOSI", "4": "SCK", "5": "NSS", "6": "RESET", "8": "GND",
-          "9": "ANT", "10": "GND", "13": "+3V3", "14": "DIO0"}),
-    part("TP1", "ANT 81,4 mm", "Connector:TestPoint", TP, (40.5, 25), {"1": "ANT"}),
-    part("TP2", "RESET", "Connector:TestPoint", TP, (24, 25), {"1": "RESET"}),
-    part("TP3", "DIO0", "Connector:TestPoint", TP, (24, 29.5), {"1": "DIO0"}),
-    part("D1", "SS14", "Device:D_Schottky", "Diode_SMD:D_SMA", (8, 26), {"1": "XIAO_5V", "2": "+5V"}),
-    part("C3", "10u", "Device:C", C, (13.5, 26), {"1": "XIAO_5V", "2": "GND"}, 90),
-    part("C1", "10u", "Device:C", C, (37, 25), {"1": "+3V3", "2": "GND"}, 90),
-    part("C2", "100n", "Device:C", C, (34, 25), {"1": "+3V3", "2": "GND"}, 90),
-    part("R1", "4k7", "Device:R", R, (8, 31), {"1": "+3V3", "2": "SCL"}),
-    part("R2", "4k7", "Device:R", R, (8, 34), {"1": "+3V3", "2": "SDA"}),
+          "9": "ANT", "10": "GND", "13": "+3V3", "14": "DIO0"}, atras=True),
+    part("TP1", "ANT 81,4 mm", "Connector:TestPoint", TP, (6, 21), {"1": "ANT"}),
+    part("TP2", "RESET", "Connector:TestPoint", TP, (33, 27), {"1": "RESET"}),
+    part("TP3", "DIO0", "Connector:TestPoint", TP, (33, 31), {"1": "DIO0"}),
+    part("D1", "SS14", "Device:D_Schottky", "Diode_SMD:D_SMA", (37, 8), {"1": "XIAO_5V", "2": "+5V"}, 90),
+    part("C3", "10u", "Device:C", C, (37, 15), {"1": "XIAO_5V", "2": "GND"}, 90),
+    part("C1", "10u", "Device:C", C, (9.5, 11), {"1": "+3V3", "2": "GND"}, atras=True),
+    part("C2", "100n", "Device:C", C, (9.5, 14), {"1": "+3V3", "2": "GND"}, atras=True),
+    part("R1", "4k7", "Device:R", R, (8, 29), {"1": "+3V3", "2": "SCL"}),
+    part("R2", "4k7", "Device:R", R, (8, 32), {"1": "+3V3", "2": "SDA"}),
 ]
 parts += [part(f"#FLG{i}", "PWR_FLAG", "power:PWR_FLAG", "", (0, 0), {"1": n}) for i, n in enumerate(("+3V3", "GND"), 1)]
-texts = [("USB", 12.6, 2), ("TECSPACE", 36.5, 34), ("OBCC revA", 36.5, 36), ("ANT", 40.5, 28),
-         ("RST", 27.5, 25), ("DIO0", 27.8, 29.5), ("915 MHz", 32.5, 2.8)]
+texts = [("USB", 22, 1.3), ("TECSPACE", 36.5, 35), ("OBCC revA", 36.5, 37), ("ANT", 6, 24),
+         ("RST", 36.6, 27), ("DIO0", 36.9, 31)]
 
 build(os.path.join(os.path.dirname(os.path.abspath(__file__)), "obcc"), "obcc", (44, 44),
       parts, texts, ["+3V3", "+5V", "XIAO_5V", "GND", "ANT"], radio=4)

@@ -1,10 +1,10 @@
-ERC report (2026-12-21T22:32:09, Encoding UTF8)
+ERC report (2026-12-21T22:34:37, Encoding UTF8)
 Report includes: Errors, Warnings, Exclusions
 
 ***** Sheet /
 [lib_symbol_mismatch]: El símbolo 'RFM95W-915S2' no coincide con la copia en la biblioteca 'RF_Module'
     ; warning
-    @(193.04 mm, 40.64 mm): Symbol U1 [RFM95W-915S2]
+    @(142.24 mm, 40.64 mm): Symbol U1 [RFM95W-915S2]
 
  ** ERC messages: 1  Errors 0  Warnings 1
 

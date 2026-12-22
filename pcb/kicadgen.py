@@ -5,6 +5,7 @@ import pcbnew
 
 KI = r"C:\Program Files\KiCad\10.0\share\kicad"
 os.environ.setdefault("KICAD10_FOOTPRINT_DIR", KI + r"\footprints")
+PROPIAS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib")  # huellas fuera de KiCad
 FREE = os.path.expandvars(r"%LOCALAPPDATA%\freerouting\freerouting.exe")
 mm = pcbnew.FromMM
 uid = lambda *k: str(uuid.uuid5(uuid.NAMESPACE_URL, "/".join(map(str, k))))
@@ -97,6 +98,9 @@ def build(folder, name, size, parts, texts, power, radio=0):
     for table, key, items, ext in (("sym-lib-table", "sym_lib_table", {c["sym"].split(":")[0] for c in parts}, ("symbols", ".kicad_sym")),
                                    ("fp-lib-table", "fp_lib_table", {c["fp"].split(":")[0] for c in parts if c["fp"]}, ("footprints", ".pretty"))):
         rows = "".join(f'(lib (name "{n}")(type "KiCad")(uri "${{KICAD10_{ext[0][:-1].upper()}_DIR}}/{n}{ext[1]}")(options "")(descr ""))' for n in sorted(items))
+        for n in items:
+            if table == "fp-lib-table" and os.path.isdir(os.path.join(PROPIAS, n + ".pretty")):
+                rows = rows.replace(f"${{KICAD10_FOOTPRINT_DIR}}/{n}.pretty", f"${{KIPRJMOD}}/../lib/{n}.pretty")
         open(os.path.join(folder, table), "w", encoding="utf-8").write(f"({key} (version 7){rows})\n")
     W, H = size
     X0, Y0 = 50, 50
@@ -112,7 +116,8 @@ def build(folder, name, size, parts, texts, power, radio=0):
 
     for c in (c for c in parts if c["fp"]):
         lib, fpn = c["fp"].split(":")
-        fp = pcbnew.FootprintLoad(f"{KI}/footprints/{lib}.pretty", fpn)
+        propia = os.path.join(PROPIAS, lib + ".pretty")
+        fp = pcbnew.FootprintLoad(propia if os.path.isdir(propia) else f"{KI}/footprints/{lib}.pretty", fpn)
         fp.SetFPID(pcbnew.LIB_ID(lib, fpn))
         fp.SetReference(c["ref"])
         fp.SetValue(c["value"])
@@ -121,6 +126,8 @@ def build(folder, name, size, parts, texts, power, radio=0):
         board.Add(fp)
         fp.SetPosition(P(*c["at"]))
         fp.SetOrientationDegrees(c.get("rot", 0))
+        if c.get("atras"):
+            fp.Flip(P(*c["at"]), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
         for pad in fp.Pads():
             num = pad.GetNumber()
             if pad.GetAttribute() == pcbnew.PAD_ATTRIB_PTH:

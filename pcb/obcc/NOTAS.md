@@ -10,9 +10,9 @@
 - **Zócalo J1:** se supuso que la fila de contactos cercana a la placa sale en los pads más próximos al cuerpo,
   y que la cara superior del módulo mira hacia +x de la placa trasera (pad n de la huella = pin 13 − n del bus).
   Si fuera al revés, el bus queda cruzado. Probar continuidad con un zócalo y una cabecera reales.
-- XIAO: 15,24 mm entre filas; USB hacia el borde marcado "USB".
+- XIAO soldado por sus pads laterales (footprint oficial de Seeed, `pcb/lib`), cara superior; USB hacia "USB".
+  El radio va en la cara inferior, detrás del XIAO.
 - RFM95W: huella de KiCad contra el módulo que se compre (versión de 915 MHz).
-- Los condensadores del radio quedan a unos 13 mm de su pin de 3,3 V.
 - No tiene agujeros de fijación: depende de la estructura, aún sin diseñar.
 - Antena: alambre de 81,4 mm en el punto "ANT". Sin medir.
 - El firmware actual habla por UART con comandos AT: hay que portarlo a SPI.
