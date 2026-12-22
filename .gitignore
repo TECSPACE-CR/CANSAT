@@ -22,3 +22,4 @@ mecanica/ensamble_exo.step
 mecanica/ensamble_anterior.*
 
 render/build/
+simulacion/campo_lora.npz
