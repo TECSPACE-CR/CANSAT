@@ -37,17 +37,40 @@
 
 Idea del equipo: dos medios cilindros de distinto radio; al girar, uno se esconde detrás del otro.
 
-- La cuna fija abarca 210° y guarda el paracaídas. La puerta abarca 160° y gira 155° por fuera, así su borde no arrastra la tela.
-- La boca queda de 150° y 55,6 mm de ancho, abierta por el frente y por parte del techo.
-- Un SG90 de pie en el eje mueve la puerta con un brazo por debajo del piso de la cámara. Arriba, la puerta gira sobre la cabeza de un tornillo M3 × 6.
-- El tirón del paracaídas va a la cuna fija, con el cordón amarrado a 8,6 mm del eje. El servo no lo carga.
-- Cámara: 28 mm de alto, 73 cm³.
+- La cuna fija abarca 184° y guarda el paracaídas. La puerta abarca 180° y gira 178° por fuera, con 2° (1,1 mm) de traslape por lado; así, el borde no arrastra la tela.
+- La boca queda de 176° y 57,6 mm de ancho, abierta por el frente y por parte del techo.
+- Cámara: 29 mm de alto, 75 cm³, con piso y techo planos: ningún tornillo entra en ella.
+- El tirón del paracaídas va a la cuna fija, con el cordón amarrado a 11,5 mm del eje. El servo no lo carga.
 - Descubre el paracaídas, pero no lo empuja: depende del aire o de un resorte pequeño que lo saque hacia el frente.
+
+### Eje de rotación
+
+- Abajo: el cubo de la puerta gira dentro de un aro de la cubierta (cojinete impreso de 21,2 mm, 0,25 mm de juego radial).
+- Arriba: la puerta gira en un perno impreso de 10 mm sobre el techo fijo.
+- El servo solo pone el giro: su palanca de fábrica encaja en el brazo de la puerta y queda fija con su tornillo.
+
+### Sujeción del servo
+
+| Pieza | Cantidad | Dónde |
+|---|---|---|
+| M2 × 8 autorroscante, de la bolsa del servo | 2 | Orejas, desde abajo hacia los colgantes de la cubierta |
+| M2 × 4, de la bolsa del servo | 1 | Palanca al eje |
+| M3 × 6 cilíndrico con inserto | 3 | Cubierta a cuna, desde abajo |
+| M3 × 6 cilíndrico con inserto | 3 | Bahía a cubierta, desde afuera, con la cabeza hundida |
+
+Las medidas M2 salen del modelo 3D del SG90; hay que medir los tornillos reales, porque cambian entre lotes.
+
+### Montaje
+
+1. Atornillar el servo a la cubierta y ponerlo en la posición de cerrado.
+2. Encajar la palanca en la puerta, bajar la puerta sobre el eje y poner el M2 × 4 por el agujero del techo de la puerta.
+3. Girar la puerta 60° y meter la cuna de lado: solo en ese ángulo las caras planas del perno la dejan pasar.
+4. Atornillar la cuna desde abajo, bajar el conjunto a la bahía y poner los tres M3 desde afuera.
 
 ### Falta para integrar el concepto B
 
 - Probar con una caída si el aire saca el paracaídas; si no, sumar el resorte.
-- Comprobar que el servo real gira 155° y mantiene la puerta cerrada con vibración.
+- Medir el giro del servo real: la boca abre ese giro menos 2° (con 170° quedaría en 168°). Comprobar que mantiene la puerta cerrada con vibración.
 - Al ir por fuera, la puerta no puede girar mientras el CanSat esté dentro de un tubo o contenedor ajustado.
 - Dividir la cuna para imprimirla sin soportes difíciles, y sumar los apoyos de la cubierta a la bahía.
 - Pasar J4 a JST PH.
