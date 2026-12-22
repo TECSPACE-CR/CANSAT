@@ -53,14 +53,14 @@ def board(x, y, w, h, title, fill, edge):
 text(W / 2, 34, "CanSat v2 · arquitectura por PCB", 32, True)
 
 # Placa trasera: rieles verticales = nets del conector 2×6
-RAILS = [("5V", "3", "pot"), ("3V3", "1", "pot"), ("GND", "2·11", "gnd"), ("SCL", "4", "i2c"),
+RAILS = [("BAT", "5·12", "pot"), ("5V", "3", "pot"), ("3V3", "1", "pot"), ("GND", "2·11", "gnd"), ("SCL", "4", "i2c"),
          ("SDA", "6", "i2c"), ("OBC_TX", "9", "uart"), ("GPS_TX", "10", "uart"),
          ("PWM", "8", "dig"), ("GPS_EN", "7", "dig")]
-X = {name: 790 + i * 70 for i, (name, _, _) in enumerate(RAILS)}
+X = {name: 772 + i * 66 for i, (name, _, _) in enumerate(RAILS)}
 K = {name: k for name, _, k in RAILS}
-board(740, 80, 660, 1150, "PCB trasera · 100 × 28 mm · conectores 2×6, paso 2 mm", "#eeeeee", "#424242")
+board(740, 80, 660, 1150, "PCB trasera · 65 × 28 mm · conectores 2×6, paso 2 mm", "#eeeeee", "#424242")
 for name, pin, k in RAILS:
-    text(X[name], 134, name, 16, True, C[k])
+    text(X[name], 134, name, 14, True, C[k])
     text(X[name], 155, "pin " + pin, 14, fill="#555555")
     line(k, (X[name], 172), (X[name], 1205))
 
@@ -79,10 +79,11 @@ chip(270, 240, 190, 70, "USB-C + cargador")
 chip(270, 360, 190, 80, "INA219", "0x40 · V, I, P")
 chip(270, 500, 190, 70, "3V3 buck-boost", "TPS631000")
 chip(270, 610, 190, 70, "5 V elevador", "TPS61023")
-line("pot", (365, 310), (365, 338), (110, 338), (110, 365)); arrow("pot", 110, 365, 0, 1)
-text(378, 328, "carga", 15, fill=C["pot"], anchor="lm")
+# La batería llega por la trasera; el cargador y el INA219 comparten ese nodo
+line("pot", (365, 310), (365, 360)); arrow("pot", 365, 360, 0, 1)
+port("BAT", 335, 670); line("pot", (365, 335), (600, 335)); dot("pot", 365, 335)
 line("pot", (365, 440), (365, 500)); arrow("pot", 365, 500, 0, 1)
-text(378, 470, "VBAT", 15, fill=C["pot"], anchor="lm")
+text(378, 470, "VSYS", 15, fill=C["pot"], anchor="lm")
 line("pot", (365, 470), (250, 470), (250, 645), (270, 645)); arrow("pot", 270, 645, 1, 0)
 dot("pot", 365, 470)
 line("pot", (460, 645), (500, 645), (500, 600)); line("pot", (460, 535), (500, 535))
@@ -92,9 +93,10 @@ port("GND", 705, 670)
 port("SCL", 385, 670); line("i2c", (460, 385), (600, 385))
 port("SDA", 420, 670); line("i2c", (460, 420), (600, 420))
 chip(20, 240, 180, 70, "USB (externo)", "5 V de carga")
-chip(20, 365, 180, 70, "Batería 1S1P", "802540 protegida")
+chip(20, 760, 180, 70, "Batería 1S1P", "802540 protegida")
 line("pot", (200, 275), (270, 275)); arrow("pot", 270, 275, 1, 0)
-line("pot", (200, 400), (270, 400)); arrow("pot", 270, 400, 1, 0)
+line("pot", (200, 795), (X["BAT"], 795)); dot("pot", X["BAT"], 795)
+text(470, 780, "conector JST PH en la trasera; BAT va solo a la ranura 1", 15, fill=C["pot"])
 
 # PDM (en el conector de servo de la placa trasera)
 board(250, 850, 420, 300, "PDM · conector en la trasera", "#fff3e0", "#e65100")

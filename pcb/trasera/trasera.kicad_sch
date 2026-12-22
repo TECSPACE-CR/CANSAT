@@ -446,6 +446,163 @@
 			)
 		)
 		(embedded_fonts no)
+	) (symbol "Connector_Generic:Conn_01x02"
+		(pin_names
+			(offset 1.016)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "J"
+			(at 0 2.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "Conn_01x02"
+			(at 0 -5.08 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "connector"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "Connector*:*_1x??_*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "Conn_01x02_1_1"
+			(rectangle
+				(start -1.27 1.27)
+				(end 1.27 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.27 0.127)
+				(end 0 -0.127)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -1.27 -2.413)
+				(end 0 -2.667)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at -5.08 0 0)
+				(length 3.81)
+				(name "Pin_1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -2.54 0)
+				(length 3.81)
+				(name "Pin_2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
 	) (symbol "Connector_Generic:Conn_01x03"
 		(pin_names
 			(offset 1.016)
@@ -1034,14 +1191,14 @@
 (global_label "GND" (shape passive) (at 48.26 35.56 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "5c87846b-fef5-5bc4-b577-378f88d9839f"))
 (global_label "+5V" (shape passive) (at 35.56 38.1 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "849a37ea-4629-5fc3-97d4-5e1c010b4129"))
 (global_label "SCL" (shape passive) (at 48.26 38.1 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "228321df-1d4a-5914-ae6b-cba581369015"))
-(no_connect (at 35.56 40.64) (uuid "a42d0536-df27-5fd4-8283-76874c1aadf8"))
+(global_label "BAT" (shape passive) (at 35.56 40.64 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "a42d0536-df27-5fd4-8283-76874c1aadf8"))
 (global_label "SDA" (shape passive) (at 48.26 40.64 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "2bbd6440-4e38-50be-acff-2bb7428e8b32"))
 (global_label "GPS_EN" (shape passive) (at 35.56 43.18 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "07779df1-2158-50c5-b531-eeeaa2a605b7"))
 (global_label "PWM" (shape passive) (at 48.26 43.18 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "56710103-7a64-5879-abf9-7121f8aff95c"))
 (global_label "OBC_TX" (shape passive) (at 35.56 45.72 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "86908ba7-2e35-5aaf-ac67-68d4aeeb3b07"))
 (global_label "GPS_TX" (shape passive) (at 48.26 45.72 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "9c009d54-12b2-5edd-9fc4-c41049075aad"))
 (global_label "GND" (shape passive) (at 35.56 48.26 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "9bbd5eef-f304-59ac-a0d2-076e6abafd52"))
-(no_connect (at 48.26 48.26) (uuid "42ea7636-dde9-5832-bd68-0511d7bed6f2"))
+(global_label "BAT" (shape passive) (at 48.26 48.26 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "42ea7636-dde9-5832-bd68-0511d7bed6f2"))
 (symbol (lib_id "Connector_Generic:Conn_02x06_Odd_Even") (at 91.44 40.64 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "1dd541e0-c903-512c-9e5c-f6a8c336fc43")(property "Reference" "J2" (at 91.44 27.94 0) (effects (font (size 1.27 1.27))))(property "Value" "Ranura 2" (at 91.44 53.34 0) (effects (font (size 1.27 1.27))))(property "Footprint" "Connector_PinHeader_2.00mm:PinHeader_2x06_P2.00mm_Vertical" (at 91.44 40.64 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "trasera" (path "/5a0b4485-dc21-5bbf-b46a-c962dde17795" (reference "J2") (unit 1)))))
 (global_label "+3V3" (shape passive) (at 86.36 35.56 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "dafa7471-9e33-5bad-9b18-65c64b3b5d74"))
 (global_label "GND" (shape passive) (at 99.06 35.56 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "4e091520-7e73-52a8-97eb-c049f975e6e6"))
@@ -1068,33 +1225,36 @@
 (global_label "GPS_TX" (shape passive) (at 149.86 45.72 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "cb09ed09-f56f-59a3-8c33-4c76f18011ae"))
 (global_label "GND" (shape passive) (at 137.16 48.26 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "bfbeffd6-d897-5ac0-a384-e8a4bf849acc"))
 (no_connect (at 149.86 48.26) (uuid "589e8370-3c50-52a7-81b9-90a84fe75b45"))
-(symbol (lib_id "Connector_Generic:Conn_01x03") (at 193.03999999999996 40.64 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "ebcbc463-735a-5a29-be73-7f8cc180ae26")(property "Reference" "J4" (at 193.03999999999996 27.94 0) (effects (font (size 1.27 1.27))))(property "Value" "Servo" (at 193.03999999999996 53.34 0) (effects (font (size 1.27 1.27))))(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical" (at 193.03999999999996 40.64 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "trasera" (path "/5a0b4485-dc21-5bbf-b46a-c962dde17795" (reference "J4") (unit 1)))))
-(global_label "PWM" (shape passive) (at 187.96 38.1 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "a93c977a-af3d-5c7c-a94a-498fd8e5f90f"))
-(global_label "+5V" (shape passive) (at 187.96 40.64 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "4dc46bbd-dfdb-5ba6-8ddd-6a446d1dc352"))
-(global_label "GND" (shape passive) (at 187.96 43.18 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "b4fc336e-8e74-5ac0-a655-a2ad81ba9a81"))
-(symbol (lib_id "Device:C_Polarized") (at 243.83999999999997 40.64 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "9447656c-e9f3-50d5-9934-d8469746a5e6")(property "Reference" "C1" (at 243.83999999999997 27.94 0) (effects (font (size 1.27 1.27))))(property "Value" "220u 10V" (at 243.83999999999997 53.34 0) (effects (font (size 1.27 1.27))))(property "Footprint" "Capacitor_THT:CP_Radial_D6.3mm_P2.50mm" (at 243.83999999999997 40.64 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "trasera" (path "/5a0b4485-dc21-5bbf-b46a-c962dde17795" (reference "C1") (unit 1)))))
-(global_label "+5V" (shape passive) (at 243.84 36.83 90) (effects (font (size 1.27 1.27)) (justify left)) (uuid "d0a5c425-2893-5dc5-83a1-cd191bafab36"))
-(global_label "GND" (shape passive) (at 243.84 44.45 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "a6748cf6-aefa-5e64-a967-fc29ff07840f"))
-(symbol (lib_id "Connector:TestPoint") (at 40.64 71.12 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "f206fce7-4504-5643-afc0-ed560b0af04b")(property "Reference" "TP1" (at 40.64 58.42 0) (effects (font (size 1.27 1.27))))(property "Value" "+3V3" (at 40.64 83.82 0) (effects (font (size 1.27 1.27))))(property "Footprint" "TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm" (at 40.64 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "trasera" (path "/5a0b4485-dc21-5bbf-b46a-c962dde17795" (reference "TP1") (unit 1)))))
-(global_label "+3V3" (shape passive) (at 40.64 71.12 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "ae008b10-c920-5860-97ba-f187b40e322f"))
-(symbol (lib_id "Connector:TestPoint") (at 91.44 71.12 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "19e95648-eefe-545d-be42-5deae8b81b13")(property "Reference" "TP2" (at 91.44 58.42 0) (effects (font (size 1.27 1.27))))(property "Value" "+5V" (at 91.44 83.82 0) (effects (font (size 1.27 1.27))))(property "Footprint" "TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm" (at 91.44 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "trasera" (path "/5a0b4485-dc21-5bbf-b46a-c962dde17795" (reference "TP2") (unit 1)))))
-(global_label "+5V" (shape passive) (at 91.44 71.12 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "cbfc419f-edaf-5e5f-9e36-703fc618bf1a"))
-(symbol (lib_id "Connector:TestPoint") (at 142.24 71.12 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "095f7948-fd17-5142-8e7c-e055c21205c1")(property "Reference" "TP3" (at 142.24 58.42 0) (effects (font (size 1.27 1.27))))(property "Value" "GND" (at 142.24 83.82 0) (effects (font (size 1.27 1.27))))(property "Footprint" "TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm" (at 142.24 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "trasera" (path "/5a0b4485-dc21-5bbf-b46a-c962dde17795" (reference "TP3") (unit 1)))))
-(global_label "GND" (shape passive) (at 142.24 71.12 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "86ff39ec-101b-5858-bfd1-b4825f672f6e"))
-(symbol (lib_id "Connector:TestPoint") (at 193.03999999999996 71.12 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "f8db3383-ba5a-561c-8a32-d33e3d36a398")(property "Reference" "TP4" (at 193.03999999999996 58.42 0) (effects (font (size 1.27 1.27))))(property "Value" "SCL" (at 193.03999999999996 83.82 0) (effects (font (size 1.27 1.27))))(property "Footprint" "TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm" (at 193.03999999999996 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "trasera" (path "/5a0b4485-dc21-5bbf-b46a-c962dde17795" (reference "TP4") (unit 1)))))
-(global_label "SCL" (shape passive) (at 193.04 71.12 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "a531feb9-e681-58e2-909d-9dec96c686f9"))
-(symbol (lib_id "Connector:TestPoint") (at 243.83999999999997 71.12 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "f93176ba-7691-546e-9450-89a67f099eac")(property "Reference" "TP5" (at 243.83999999999997 58.42 0) (effects (font (size 1.27 1.27))))(property "Value" "SDA" (at 243.83999999999997 83.82 0) (effects (font (size 1.27 1.27))))(property "Footprint" "TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm" (at 243.83999999999997 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "trasera" (path "/5a0b4485-dc21-5bbf-b46a-c962dde17795" (reference "TP5") (unit 1)))))
-(global_label "SDA" (shape passive) (at 243.84 71.12 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "7e091307-0d1f-5c83-9acf-3d95609edf81"))
-(symbol (lib_id "Connector:TestPoint") (at 40.64 101.6 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "fdf7f8f2-dc9a-583b-b453-72909b3f1613")(property "Reference" "TP6" (at 40.64 88.90 0) (effects (font (size 1.27 1.27))))(property "Value" "OBC_TX" (at 40.64 114.30 0) (effects (font (size 1.27 1.27))))(property "Footprint" "TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm" (at 40.64 101.60 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "trasera" (path "/5a0b4485-dc21-5bbf-b46a-c962dde17795" (reference "TP6") (unit 1)))))
-(global_label "OBC_TX" (shape passive) (at 40.64 101.6 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "7bdce0a5-5c7c-5374-84d5-dc9f7d6bff80"))
-(symbol (lib_id "Connector:TestPoint") (at 91.44 101.6 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "b2aca361-5c8f-5667-9999-38407b2208cf")(property "Reference" "TP7" (at 91.44 88.90 0) (effects (font (size 1.27 1.27))))(property "Value" "GPS_TX" (at 91.44 114.30 0) (effects (font (size 1.27 1.27))))(property "Footprint" "TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm" (at 91.44 101.60 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "trasera" (path "/5a0b4485-dc21-5bbf-b46a-c962dde17795" (reference "TP7") (unit 1)))))
-(global_label "GPS_TX" (shape passive) (at 91.44 101.6 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "801ae624-fa42-51e0-b64a-e38a48a2da9c"))
-(symbol (lib_id "Connector:TestPoint") (at 142.24 101.6 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "fdf404f2-4f22-5fea-aee0-c417079643dc")(property "Reference" "TP8" (at 142.24 88.90 0) (effects (font (size 1.27 1.27))))(property "Value" "PWM" (at 142.24 114.30 0) (effects (font (size 1.27 1.27))))(property "Footprint" "TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm" (at 142.24 101.60 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "trasera" (path "/5a0b4485-dc21-5bbf-b46a-c962dde17795" (reference "TP8") (unit 1)))))
-(global_label "PWM" (shape passive) (at 142.24 101.6 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "efcac5e9-39bf-5782-b4ba-523b044cdd83"))
-(symbol (lib_id "Connector:TestPoint") (at 193.03999999999996 101.6 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "c22bfa67-b906-55b1-81bc-ee4fff1278aa")(property "Reference" "TP9" (at 193.03999999999996 88.90 0) (effects (font (size 1.27 1.27))))(property "Value" "GPS_EN" (at 193.03999999999996 114.30 0) (effects (font (size 1.27 1.27))))(property "Footprint" "TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm" (at 193.03999999999996 101.60 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "trasera" (path "/5a0b4485-dc21-5bbf-b46a-c962dde17795" (reference "TP9") (unit 1)))))
-(global_label "GPS_EN" (shape passive) (at 193.04 101.6 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "963b95c6-7cb1-5ce9-9240-4a6fdfe95d0a"))
-(symbol (lib_id "Mechanical:MountingHole") (at 243.83999999999997 101.6 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "27f4853f-015b-5641-b9d6-004cbfccbd5a")(property "Reference" "H1" (at 243.83999999999997 88.90 0) (effects (font (size 1.27 1.27))))(property "Value" "M3" (at 243.83999999999997 114.30 0) (effects (font (size 1.27 1.27))))(property "Footprint" "MountingHole:MountingHole_3.2mm_M3" (at 243.83999999999997 101.60 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "trasera" (path "/5a0b4485-dc21-5bbf-b46a-c962dde17795" (reference "H1") (unit 1)))))
-(symbol (lib_id "Mechanical:MountingHole") (at 40.64 132.07999999999998 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "8633a2f8-5f26-5301-b169-35916fa4e3e3")(property "Reference" "H2" (at 40.64 119.38 0) (effects (font (size 1.27 1.27))))(property "Value" "M3" (at 40.64 144.78 0) (effects (font (size 1.27 1.27))))(property "Footprint" "MountingHole:MountingHole_3.2mm_M3" (at 40.64 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "trasera" (path "/5a0b4485-dc21-5bbf-b46a-c962dde17795" (reference "H2") (unit 1)))))
-(symbol (lib_id "Mechanical:MountingHole") (at 91.44 132.07999999999998 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "bfc6520d-013e-5ee8-8bd2-f2f502b2a9fd")(property "Reference" "H3" (at 91.44 119.38 0) (effects (font (size 1.27 1.27))))(property "Value" "M3" (at 91.44 144.78 0) (effects (font (size 1.27 1.27))))(property "Footprint" "MountingHole:MountingHole_3.2mm_M3" (at 91.44 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "trasera" (path "/5a0b4485-dc21-5bbf-b46a-c962dde17795" (reference "H3") (unit 1)))))
-(symbol (lib_id "Mechanical:MountingHole") (at 142.24 132.07999999999998 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "321516b6-1cc0-50cb-92f6-e9490a0cb6fb")(property "Reference" "H4" (at 142.24 119.38 0) (effects (font (size 1.27 1.27))))(property "Value" "M3" (at 142.24 144.78 0) (effects (font (size 1.27 1.27))))(property "Footprint" "MountingHole:MountingHole_3.2mm_M3" (at 142.24 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "trasera" (path "/5a0b4485-dc21-5bbf-b46a-c962dde17795" (reference "H4") (unit 1)))))
+(symbol (lib_id "Connector_Generic:Conn_01x02") (at 193.03999999999996 40.64 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "d2df76ba-62df-5365-8b31-1ab6c28ff936")(property "Reference" "J5" (at 193.03999999999996 27.94 0) (effects (font (size 1.27 1.27))))(property "Value" "Batería 1S JST PH" (at 193.03999999999996 53.34 0) (effects (font (size 1.27 1.27))))(property "Footprint" "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical" (at 193.03999999999996 40.64 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "trasera" (path "/5a0b4485-dc21-5bbf-b46a-c962dde17795" (reference "J5") (unit 1)))))
+(global_label "BAT" (shape passive) (at 187.96 40.64 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "d9af392b-9868-538f-b183-277ef3466617"))
+(global_label "GND" (shape passive) (at 187.96 43.18 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "ba22cfa8-55c6-5bf7-a1ac-a8dfd0ea151c"))
+(symbol (lib_id "Connector_Generic:Conn_01x03") (at 243.83999999999997 40.64 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "ebcbc463-735a-5a29-be73-7f8cc180ae26")(property "Reference" "J4" (at 243.83999999999997 27.94 0) (effects (font (size 1.27 1.27))))(property "Value" "Servo" (at 243.83999999999997 53.34 0) (effects (font (size 1.27 1.27))))(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical" (at 243.83999999999997 40.64 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "trasera" (path "/5a0b4485-dc21-5bbf-b46a-c962dde17795" (reference "J4") (unit 1)))))
+(global_label "PWM" (shape passive) (at 238.76 38.1 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "a93c977a-af3d-5c7c-a94a-498fd8e5f90f"))
+(global_label "+5V" (shape passive) (at 238.76 40.64 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "4dc46bbd-dfdb-5ba6-8ddd-6a446d1dc352"))
+(global_label "GND" (shape passive) (at 238.76 43.18 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "b4fc336e-8e74-5ac0-a655-a2ad81ba9a81"))
+(symbol (lib_id "Device:C_Polarized") (at 40.64 71.12 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "9447656c-e9f3-50d5-9934-d8469746a5e6")(property "Reference" "C1" (at 40.64 58.42 0) (effects (font (size 1.27 1.27))))(property "Value" "220u 10V" (at 40.64 83.82 0) (effects (font (size 1.27 1.27))))(property "Footprint" "Capacitor_THT:CP_Radial_D6.3mm_P2.50mm" (at 40.64 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "trasera" (path "/5a0b4485-dc21-5bbf-b46a-c962dde17795" (reference "C1") (unit 1)))))
+(global_label "+5V" (shape passive) (at 40.64 67.31 90) (effects (font (size 1.27 1.27)) (justify left)) (uuid "d0a5c425-2893-5dc5-83a1-cd191bafab36"))
+(global_label "GND" (shape passive) (at 40.64 74.93 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "a6748cf6-aefa-5e64-a967-fc29ff07840f"))
+(symbol (lib_id "Connector:TestPoint") (at 91.44 71.12 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "f206fce7-4504-5643-afc0-ed560b0af04b")(property "Reference" "TP1" (at 91.44 58.42 0) (effects (font (size 1.27 1.27))))(property "Value" "+3V3" (at 91.44 83.82 0) (effects (font (size 1.27 1.27))))(property "Footprint" "TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm" (at 91.44 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "trasera" (path "/5a0b4485-dc21-5bbf-b46a-c962dde17795" (reference "TP1") (unit 1)))))
+(global_label "+3V3" (shape passive) (at 91.44 71.12 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "ae008b10-c920-5860-97ba-f187b40e322f"))
+(symbol (lib_id "Connector:TestPoint") (at 142.24 71.12 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "19e95648-eefe-545d-be42-5deae8b81b13")(property "Reference" "TP2" (at 142.24 58.42 0) (effects (font (size 1.27 1.27))))(property "Value" "+5V" (at 142.24 83.82 0) (effects (font (size 1.27 1.27))))(property "Footprint" "TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm" (at 142.24 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "trasera" (path "/5a0b4485-dc21-5bbf-b46a-c962dde17795" (reference "TP2") (unit 1)))))
+(global_label "+5V" (shape passive) (at 142.24 71.12 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "cbfc419f-edaf-5e5f-9e36-703fc618bf1a"))
+(symbol (lib_id "Connector:TestPoint") (at 193.03999999999996 71.12 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "095f7948-fd17-5142-8e7c-e055c21205c1")(property "Reference" "TP3" (at 193.03999999999996 58.42 0) (effects (font (size 1.27 1.27))))(property "Value" "GND" (at 193.03999999999996 83.82 0) (effects (font (size 1.27 1.27))))(property "Footprint" "TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm" (at 193.03999999999996 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "trasera" (path "/5a0b4485-dc21-5bbf-b46a-c962dde17795" (reference "TP3") (unit 1)))))
+(global_label "GND" (shape passive) (at 193.04 71.12 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "86ff39ec-101b-5858-bfd1-b4825f672f6e"))
+(symbol (lib_id "Connector:TestPoint") (at 243.83999999999997 71.12 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "f8db3383-ba5a-561c-8a32-d33e3d36a398")(property "Reference" "TP4" (at 243.83999999999997 58.42 0) (effects (font (size 1.27 1.27))))(property "Value" "SCL" (at 243.83999999999997 83.82 0) (effects (font (size 1.27 1.27))))(property "Footprint" "TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm" (at 243.83999999999997 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "trasera" (path "/5a0b4485-dc21-5bbf-b46a-c962dde17795" (reference "TP4") (unit 1)))))
+(global_label "SCL" (shape passive) (at 243.84 71.12 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "a531feb9-e681-58e2-909d-9dec96c686f9"))
+(symbol (lib_id "Connector:TestPoint") (at 40.64 101.6 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "f93176ba-7691-546e-9450-89a67f099eac")(property "Reference" "TP5" (at 40.64 88.90 0) (effects (font (size 1.27 1.27))))(property "Value" "SDA" (at 40.64 114.30 0) (effects (font (size 1.27 1.27))))(property "Footprint" "TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm" (at 40.64 101.60 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "trasera" (path "/5a0b4485-dc21-5bbf-b46a-c962dde17795" (reference "TP5") (unit 1)))))
+(global_label "SDA" (shape passive) (at 40.64 101.6 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "7e091307-0d1f-5c83-9acf-3d95609edf81"))
+(symbol (lib_id "Connector:TestPoint") (at 91.44 101.6 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "fdf7f8f2-dc9a-583b-b453-72909b3f1613")(property "Reference" "TP6" (at 91.44 88.90 0) (effects (font (size 1.27 1.27))))(property "Value" "OBC_TX" (at 91.44 114.30 0) (effects (font (size 1.27 1.27))))(property "Footprint" "TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm" (at 91.44 101.60 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "trasera" (path "/5a0b4485-dc21-5bbf-b46a-c962dde17795" (reference "TP6") (unit 1)))))
+(global_label "OBC_TX" (shape passive) (at 91.44 101.6 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "7bdce0a5-5c7c-5374-84d5-dc9f7d6bff80"))
+(symbol (lib_id "Connector:TestPoint") (at 142.24 101.6 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "b2aca361-5c8f-5667-9999-38407b2208cf")(property "Reference" "TP7" (at 142.24 88.90 0) (effects (font (size 1.27 1.27))))(property "Value" "GPS_TX" (at 142.24 114.30 0) (effects (font (size 1.27 1.27))))(property "Footprint" "TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm" (at 142.24 101.60 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "trasera" (path "/5a0b4485-dc21-5bbf-b46a-c962dde17795" (reference "TP7") (unit 1)))))
+(global_label "GPS_TX" (shape passive) (at 142.24 101.6 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "801ae624-fa42-51e0-b64a-e38a48a2da9c"))
+(symbol (lib_id "Connector:TestPoint") (at 193.03999999999996 101.6 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "fdf404f2-4f22-5fea-aee0-c417079643dc")(property "Reference" "TP8" (at 193.03999999999996 88.90 0) (effects (font (size 1.27 1.27))))(property "Value" "PWM" (at 193.03999999999996 114.30 0) (effects (font (size 1.27 1.27))))(property "Footprint" "TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm" (at 193.03999999999996 101.60 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "trasera" (path "/5a0b4485-dc21-5bbf-b46a-c962dde17795" (reference "TP8") (unit 1)))))
+(global_label "PWM" (shape passive) (at 193.04 101.6 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "efcac5e9-39bf-5782-b4ba-523b044cdd83"))
+(symbol (lib_id "Connector:TestPoint") (at 243.83999999999997 101.6 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "c22bfa67-b906-55b1-81bc-ee4fff1278aa")(property "Reference" "TP9" (at 243.83999999999997 88.90 0) (effects (font (size 1.27 1.27))))(property "Value" "GPS_EN" (at 243.83999999999997 114.30 0) (effects (font (size 1.27 1.27))))(property "Footprint" "TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm" (at 243.83999999999997 101.60 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "trasera" (path "/5a0b4485-dc21-5bbf-b46a-c962dde17795" (reference "TP9") (unit 1)))))
+(global_label "GPS_EN" (shape passive) (at 243.84 101.6 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "963b95c6-7cb1-5ce9-9240-4a6fdfe95d0a"))
+(symbol (lib_id "Mechanical:MountingHole") (at 40.64 132.07999999999998 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "27f4853f-015b-5641-b9d6-004cbfccbd5a")(property "Reference" "H1" (at 40.64 119.38 0) (effects (font (size 1.27 1.27))))(property "Value" "M3" (at 40.64 144.78 0) (effects (font (size 1.27 1.27))))(property "Footprint" "MountingHole:MountingHole_3.2mm_M3" (at 40.64 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "trasera" (path "/5a0b4485-dc21-5bbf-b46a-c962dde17795" (reference "H1") (unit 1)))))
+(symbol (lib_id "Mechanical:MountingHole") (at 91.44 132.07999999999998 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "8633a2f8-5f26-5301-b169-35916fa4e3e3")(property "Reference" "H2" (at 91.44 119.38 0) (effects (font (size 1.27 1.27))))(property "Value" "M3" (at 91.44 144.78 0) (effects (font (size 1.27 1.27))))(property "Footprint" "MountingHole:MountingHole_3.2mm_M3" (at 91.44 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "trasera" (path "/5a0b4485-dc21-5bbf-b46a-c962dde17795" (reference "H2") (unit 1)))))
+(symbol (lib_id "Mechanical:MountingHole") (at 142.24 132.07999999999998 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "bfc6520d-013e-5ee8-8bd2-f2f502b2a9fd")(property "Reference" "H3" (at 142.24 119.38 0) (effects (font (size 1.27 1.27))))(property "Value" "M3" (at 142.24 144.78 0) (effects (font (size 1.27 1.27))))(property "Footprint" "MountingHole:MountingHole_3.2mm_M3" (at 142.24 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "trasera" (path "/5a0b4485-dc21-5bbf-b46a-c962dde17795" (reference "H3") (unit 1)))))
+(symbol (lib_id "Mechanical:MountingHole") (at 193.03999999999996 132.07999999999998 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "321516b6-1cc0-50cb-92f6-e9490a0cb6fb")(property "Reference" "H4" (at 193.03999999999996 119.38 0) (effects (font (size 1.27 1.27))))(property "Value" "M3" (at 193.03999999999996 144.78 0) (effects (font (size 1.27 1.27))))(property "Footprint" "MountingHole:MountingHole_3.2mm_M3" (at 193.03999999999996 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "trasera" (path "/5a0b4485-dc21-5bbf-b46a-c962dde17795" (reference "H4") (unit 1)))))
 (sheet_instances (path "/" (page "1"))))

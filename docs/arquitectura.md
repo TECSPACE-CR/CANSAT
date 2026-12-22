@@ -14,7 +14,7 @@ Marcas: **[L]** leído en las fuentes · **[C]** calculado · **[S]** supuesto (
 | Presión/temp. | BME280 como chip | Pedido del usuario; ya no se suelda a mano |
 | GPS | Beitian BE-180 (M10) externo, 5 V conmutado por GPS_EN | Módulo oficial del proyecto según el usuario |
 | Potencia | INA219, cargador USB-C, 3V3 y 5 V integrados en la PDS | [S] PCBWay monta esta placa (PCBA) |
-| Batería | Li-Ion 1S1P 802540 con protección, conectada a la PDS | [L] requisito y BOM |
+| Batería | Li-Ion 1S1P 802540 con protección, conectada a la trasera | [L] requisito y BOM |
 | Encendido | Interruptor ON/OFF en la PDS (propuesto) | No estaba en las fuentes; evita que la batería se descargue guardado |
 | PCB | 2 capas, 1,6 mm, plano de tierra en ambas, reglas PCBWay | Encargo |
 
@@ -33,11 +33,12 @@ Reglas de diseño propias: pista de señal 0,25 mm, potencia ≥ 1,0 mm, vía 0,
 | 8 | PWM | PWM 50 Hz | salida | — | — |
 | 9 | OBC_TX → GPS_RX | UART 3V3 | salida | — | entrada |
 | 10 | GPS_TX → OBC_RX | UART 3V3 | entrada | — | salida |
-| 5, 12 | libre | — | — | — | — |
+| 5, 12 | BAT (batería cruda, solo en la ranura 1) | potencia | — | usa y carga | — |
 
 Cambios respecto a las placas actuales:
-- **Sin cruce en la placa trasera**: TX y RX van rectos y cada módulo nombra el pin según este cuadro. Cualquier ranura sirve para cualquier módulo (bus paralelo).
-- **Pin 12 (batería cruda) desaparece**: la batería y el INA219 quedan en la PDS.
+- **Sin cruce en la placa trasera**: TX y RX van rectos y cada módulo nombra el pin según este cuadro. La PDS va siempre en la ranura 1, la única con batería; OBCC y Sensores sirven en cualquiera.
+- **La batería se conecta a la trasera** (JST PH, J5) y llega a la PDS por los pines 5 y 12 en paralelo. Protección contra inversión, cargador e INA219 siguen en la PDS.
+- Con la batería enchufada, los pines 5 y 12 de la ranura 1 tienen tensión aunque la PDS esté fuera o el interruptor en OFF. El 12 está junto a GND (11): desconectar la batería antes de sacar la PDS.
 - Servo: cabecera de 3 pines (señal, 5V, GND). En la placa trasera. Sin final de carrera: la apertura no se confirma (el estado queda en `COMMAND_SENT`).
 
 ## 3. Pines del XIAO ESP32-S3
@@ -93,6 +94,8 @@ Consumo y masa por módulo (placa más componentes): OBCC 79 mA y 14 g · PDS 3 
 - `mecanica/ensamble.py` comprueba choques, envolvente, paso de los cables USB y masa (249 g, con supuestos).
 - Resistencia al golpe, ajuste de las piezas impresas y alcance de la antena: sin probar.
 
+> La torre y la variante rack quedaron con la batería enchufada a la PDS (revB): no se actualizaron a la trasera revC.
+
 ### Exoesqueleto con rack: estructura elegida (`mecanica/exo.py`, `ensamble_exo.py`)
 
 ![Exoesqueleto](../mecanica/ensamble_exo.png)
@@ -100,7 +103,7 @@ Consumo y masa por módulo (placa más componentes): OBCC 79 mA y 14 g · PDS 3 
 - Sin tubo: cuerpo, puerta, bahía y tapa. Mismas placas que las otras variantes. Conceptos previos en `docs/estructura_conceptos/`.
 - Los módulos entran por el frente. Rieles en C abrazan 1,2 mm de sus bordes laterales y dos peines de la puerta muerden las esquinas delanteras.
 - Riel completo (32 mm por lado) en la PDS, salvo el labio superior derecho junto al interruptor. En la OBCC falta el labio superior izquierdo por la antena. En Sensores solo hay 14 mm por lado, por la antena y el conector del GPS; el resto lo sujetan los peines y el zócalo.
-- 12 tornillos M3 × 6 (cinco avellanados y siete de botón, cortes en `mecanica/tornillos_M3.png`) con insertos de 3 o 4 mm de largo (modelos y origen en `mecanica/modelos/FUENTES.md`): cinco en la puerta, tres del piso de la bahía al cuerpo y cuatro en la trasera.
+- 12 tornillos iguales, M3 × 6 de cabeza cilíndrica ISO 4762, hundidos en la puerta (cortes en `mecanica/tornillos_M3.png`) con insertos de 3 o 4 mm de largo (modelos y origen en `mecanica/modelos/FUENTES.md`): cinco en la puerta, tres del piso de la bahía al cuerpo y cuatro en la trasera.
 - El GPS va pegado a la placa con espuma. El cordón del paracaídas se ata a terminales bajo los tornillos del piso de la bahía.
 - Sin probar: ajuste impreso, golpe y mecanismo de la tapa.
 

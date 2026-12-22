@@ -29,11 +29,11 @@ lee = lambda n: hojas(b.import_step(f"{AQUI}/pasos/{n}.step"))
 G = {n: [(b.Pos(-22, 22.4, w) * s, k) for s, k in lee(n)] for n, w in c.PISO.items()}
 plano = b.Plane(origin=(14, c.V_TRAS, c.W_TRAS), x_dir=(0, 0, 1), z_dir=(0, 1, 0)).location
 G["trasera"] = [(s.moved(plano), k) for s, k in lee("trasera")]
-G["bateria"] = modelos.bateria()
+G["bateria"] = modelos.bateria(exo.BATERIA, exo.CONECTOR)
 if PRUEBA in (None, "choques"):
     G["servo"] = modelos.servo(exo.W_PISO)
 G["fijos"] = exo.tornilleria()
-G["cabezas"] = exo.avellanados()
+G["cabezas"] = exo.tornillos_puerta()
 for n, col in (("cuerpo", GRIS), ("puerta", NARANJA), ("bahia", GRIS)):
     G[n] = [(q, col) for q in b.import_step(f"{AQUI}/exo/{n}.step").solids()]
 G["tapa"] = [(c.tapa(), NARANJA)]
@@ -125,8 +125,8 @@ print("piezas (PETG macizo):", ", ".join(f"{n} {x * 1.27e-3:.0f} g" for n, x in 
 print(f"masa: impreso {imp:.0f} g + resto supuesto {sum(otros.values())} g = {imp + sum(otros.values()):.0f} g (límite 350)")
 
 # En las vistas y el STEP van el inserto y la rosca reales; en los choques, su agujero (el moleteado se clava en el plástico a propósito)
-BOTON, AVELL = exo.sitios_tornillos()
-G["fijos"], G["cabezas"] = modelos.tornillos("boton", BOTON), modelos.tornillos("avellanado", AVELL)
+FIJOS, PUERTA = exo.sitios_tornillos()
+G["fijos"], G["cabezas"] = modelos.tornillos(FIJOS), modelos.tornillos(PUERTA)
 G["insertos"] = modelos.insertos(exo.sitios_insertos())
 for g in ("fijos", "cabezas", "insertos"):
     M[g] = [(malla(s, 0.03), k) for s, k in G[g]]
@@ -156,11 +156,11 @@ vista("e2.png", (0.6, -0.8, 0.3))
 vista("e3.png", (0.55, 0.85, 0.35), quita=("puerta", "cabezas", "tapa", "bahia", "servo"), foco=36, dist=235,
       mueve=dict(pds=(0, 34, 0), obcc=(0, 22, 0), sensores=(0, 10, 0)))
 vista("e4.png", (0.6, 0.8, 0.28), foco=88, dist=560, mueve=dict(tapa=(0, 0, 75), bahia=(0, 0, 45), servo=(0, 0, 45), puerta=(0, 62, 0), cabezas=(0, 80, 0)))
-vista("e5.png", (0.12, 0.9, 0.45), quita=("puerta", "cabezas", "tapa", "bahia", "servo", "pds", "obcc", "sensores", "bateria"), foco=30, dist=215)
+vista("e5.png", (0.12, 0.8, 0.62), quita=("puerta", "cabezas", "tapa", "bahia", "servo", "pds", "obcc", "sensores"), foco=30, dist=215)
 vista("e6.png", (1, 0.12, 0.12), corte=True)
 im = Image.new("RGB", (2700, 2540), "white")
 d, f = ImageDraw.Draw(im), ImageFont.truetype("arialbd.ttf", 36)
-for i, t in enumerate(("Cerrado, por delante", "Cerrado, por detrás", "Módulos saliendo", "Despiece", "Rieles (cuerpo vacío)", "Corte")):
+for i, t in enumerate(("Cerrado, por delante", "Cerrado, por detrás", "Módulos saliendo", "Despiece", "Rieles y batería en la trasera", "Corte")):
     x, y, n = i % 3 * 900, i // 3 * 1270, f"{AQUI}/e{i + 1}.png"
     im.paste(Image.open(n), (x, y + 70))
     d.text((x + 450, y + 35), t, font=f, fill="black", anchor="mm")

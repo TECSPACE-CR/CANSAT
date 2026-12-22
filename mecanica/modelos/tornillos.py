@@ -1,11 +1,10 @@
-"""Genera los tornillos M3 x 6 con rosca real (paso 0,5) en STEP. Eje Z: la punta queda hacia Z-.
-- boton:      ISO 7380, cabeza Ø5,7 x 1,65; Z = 0 es el asiento bajo la cabeza.
-- avellanado: ISO 10642, cono de 90° hasta Ø6; Z = 0 es la cara de la cabeza (el largo la incluye)."""
+"""Genera el tornillo M3 x 6 de cabeza cilíndrica (ISO 4762: Ø5,5 x 3, llave de 2,5) con rosca real en STEP.
+Eje Z: Z = 0 es el asiento de la cabeza y la punta queda en Z = -6."""
 import os
 import build123d as b
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-PASO, R, R_FONDO, LARGO, LLAVE = 0.5, 1.5, 1.193, 6.0, 2.0
+PASO, R, R_FONDO, LARGO, LLAVE = 0.5, 1.5, 1.193, 6.0, 2.5
 
 def rosca(z0, z1):
     """Núcleo y filete de perfil ISO de z0 a z1, con la punta achaflanada."""
@@ -22,19 +21,14 @@ def rosca(z0, z1):
 def hueco(z, hondo):
     return b.extrude(b.Plane(origin=(0, 0, z)) * b.RegularPolygon(LLAVE / 2, 6, major_radius=False), -hondo)
 
-def boton():
-    k = 1.65
-    cabeza = b.Pos(0, 0, k / 2) * b.Cylinder(2.85, k)
-    cabeza = b.fillet(cabeza.edges().sort_by(b.Axis.Z)[-1], 1.25)
-    return (cabeza - hueco(k, 1.04)) + rosca(-LARGO, 0.05)
-
-def avellanado():
-    cabeza = b.Pos(0, 0, -0.9) * b.Cone(1.2, 3.0, 1.8)
-    return (cabeza - hueco(0, 1.1)) + rosca(-LARGO, -1.4)
+def cilindrico():
+    k = 3.0
+    cabeza = b.Pos(0, 0, k / 2) * b.Cylinder(2.75, k)
+    cabeza = b.fillet(cabeza.edges().sort_by(b.Axis.Z)[-1], 0.3)
+    return (cabeza - hueco(k, 1.3)) + rosca(-LARGO, 0.05)
 
 if __name__ == "__main__":
-    for f in (boton, avellanado):
-        p = f()
-        k = p.bounding_box()
-        print(f.__name__, "sólidos", len(p.solids()), "válido", p.is_valid, f"Ø{k.size.X:.2f} Z {k.min.Z:.2f} a {k.max.Z:.2f} volumen {p.volume:.1f} mm3")
-        b.export_step(b.Compound(p.solids()), f"{AQUI}/tornillo_M3x6_{f.__name__}.step")
+    p = cilindrico()
+    k = p.bounding_box()
+    print("sólidos", len(p.solids()), "válido", p.is_valid, f"Ø{k.size.X:.2f} Z {k.min.Z:.2f} a {k.max.Z:.2f} volumen {p.volume:.1f} mm3")
+    b.export_step(b.Compound(p.solids()), f"{AQUI}/tornillo_M3x6_cilindrico.step")

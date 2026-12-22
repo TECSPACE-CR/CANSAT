@@ -1,10 +1,10 @@
-ERC report (2026-12-22T07:54:53, Encoding UTF8)
+ERC report (2026-12-22T09:25:52, Encoding UTF8)
 Report includes: Errors, Warnings, Exclusions
 
 ***** Sheet /
 [lib_symbol_mismatch]: El símbolo 'AO3401A' no coincide con la copia en la biblioteca 'Transistor_FET'
     ; warning
-    @(80.01 mm, 139.70 mm): Symbol Q1 [AO3401A]
+    @(59.69 mm, 139.70 mm): Symbol Q1 [AO3401A]
 
  ** ERC messages: 1  Errors 0  Warnings 1
 

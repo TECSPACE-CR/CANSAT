@@ -34,18 +34,23 @@ def insertos(sitios):
     s = b.Rot(90, 0, 0) * s                                     # eje a Z, de 0 a 3
     return [(b.Plane(origin=o, z_dir=d).location * s, LATON) for o, d in sitios]
 
-def tornillos(tipo, sitios):
-    """tipo = boton | avellanado (ver tornillos.py); sitios = [(origen, dirección de la punta)]."""
-    s = b.Rot(180, 0, 0) * _solidos(f"tornillo_M3x6_{tipo}.step")[0][1]
+def tornillos(sitios):
+    """sitios = [(asiento de la cabeza, dirección de la punta)]."""
+    s = b.Rot(180, 0, 0) * _solidos("tornillo_M3x6_cilindrico.step")[0][1]
     return [(b.Plane(origin=o, z_dir=d).location * s, (0.22, 0.22, 0.24)) for o, d in sitios]
 
-def bateria():
-    """LiPo 802540 modelada a su medida nominal (no hay STEP publicado): bolsa, pliegue de terminales y cables."""
-    u, v, a, l, h = c.BATERIA
+def bateria(datos, conector):
+    """LiPo 802540 modelada a su medida nominal (no hay STEP publicado), con los terminales hacia la trasera,
+    y su enchufe JST PH puesto. conector = (U, V, W) del centro del macho en la cara de la trasera."""
+    u, v, a, l, h = datos
     w = c.T_BASE + h / 2
-    bolsa = b.Pos(u, v - 1.75, w) * b.Box(a, l - 3.5, h)
+    bolsa = b.Pos(u, v + 1.75, w) * b.Box(a, l - 3.5, h)
     bolsa = b.fillet(bolsa.edges().filter_by(b.Axis.Y), 2.2)
-    r = [(bolsa, METAL), (b.Pos(u, v + l / 2 - 1.75, w) * b.Box(a - 1, 3.5, h - 2.5), (0.95, 0.75, 0.15))]
-    for du, color in ((-4, (0.80, 0.10, 0.10)), (-6.5, (0.08, 0.08, 0.08))):
-        r.append((b.Pos(u + du, v + l / 2 + 2, w) * b.Rot(90, 0, 0) * b.Cylinder(0.65, 4), color))
+    r = [(bolsa, METAL), (b.Pos(u, v - l / 2 + 1.75, w) * b.Box(a - 1, 3.5, h - 2.5), (0.95, 0.75, 0.15))]
+    cu, cv, cw = conector
+    r.append((b.Pos(cu, cv + 7.0, cw) * b.Box(4.5, 2.0, 5.8), BLANCO))        # parte del enchufe que asoma del macho
+    atras = v - l / 2
+    for dw, du, color in ((-1, -7.4, (0.80, 0.10, 0.10)), (1, -5.6, (0.08, 0.08, 0.08))):
+        eje = b.Spline((u + du, atras, 6), (u + du - 2.2, atras - 1.6, 5.4), (cu - 1.5, atras + 1, 5.4 ), (cu, cv + 11.5, cw + dw - 1.5), (cu, cv + 8, cw + dw))
+        r.append((b.sweep(b.Plane(origin=eje @ 0, z_dir=eje % 0) * b.Circle(0.6), path=eje), color))
     return r
