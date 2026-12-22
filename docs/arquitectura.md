@@ -10,8 +10,8 @@ Marcas: **[L]** leído en las fuentes · **[C]** calculado · **[S]** supuesto (
 | MCU | XIAO ESP32-S3 (módulo) | [L] BOM; trae USB, U.FL |
 | Radio | RFM95W-915 (SX1276) por SPI, en la OBCC | [S] RFM96W es de 433/470 MHz |
 | Antena | Helicoidal de resorte de 915 MHz en la OBCC | Pedido del usuario; rinde menos que el monopolo: probar el alcance |
-| IMU | ICM-20948 en breakout | [L]; [S] VDDIO de 1,8 V: integrar el chip exige traductores |
-| Presión/temp. | BME280 en breakout | [L]; soldable en el taller |
+| IMU | ICM-20948 como chip, a 1,8 V con traductor I²C | Pedido del usuario: chips directos; montaje en PCBWay |
+| Presión/temp. | BME280 como chip | Pedido del usuario; ya no se suelda a mano |
 | GPS | Módulo UBX-G7020 externo con antena | [L] BOM |
 | Potencia | INA219, cargador USB-C, 3V3 y 5 V integrados en la PDS | [S] PCBWay monta esta placa (PCBA) |
 | Batería | Li-Ion 1S1P 802540 con protección, conectada a la PDS | [L] requisito y BOM |

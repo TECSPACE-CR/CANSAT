@@ -82,16 +82,16 @@ def schematic(path, name, parts):
     return libs
 
 
-def netclasses(pro, power):
+def netclasses(pro, power, pista=0.25, aislamiento=0.22):
     d = json.load(open(pro, encoding="utf-8"))
     base = d["net_settings"]["classes"][0]
-    base.update(track_width=0.25, clearance=0.22, via_diameter=0.6, via_drill=0.3)
+    base.update(track_width=pista, clearance=aislamiento, via_diameter=0.6, via_drill=0.3)
     d["net_settings"]["classes"] = [base, {**base, "name": "Potencia", "track_width": 1.0, "priority": 0}]
     d["net_settings"]["netclass_patterns"] = [{"netclass": "Potencia", "pattern": p} for p in power]
     json.dump(d, open(pro, "w", encoding="utf-8"), indent=2)
 
 
-def build(folder, name, size, parts, texts, power, radio=0, sin_cobre=(), vias=()):
+def build(folder, name, size, parts, texts, power, radio=0, sin_cobre=(), vias=(), pista=0.25, aislamiento=0.22):
     shutil.copy(os.path.join(os.path.dirname(folder), "pcbway.kicad_dru"), os.path.join(folder, name + ".kicad_dru"))
     base = os.path.join(folder, name)
     libs = schematic(base + ".kicad_sch", name, parts)
@@ -200,11 +200,11 @@ def build(folder, name, size, parts, texts, power, radio=0, sin_cobre=(), vias=(
             o.Append(P(*q))
         board.Add(k0)
     pcbnew.SaveBoard(base + ".kicad_pcb", board)
-    netclasses(base + ".kicad_pro", power)
+    netclasses(base + ".kicad_pro", power, pista, aislamiento)
 
     board = pcbnew.LoadBoard(base + ".kicad_pcb")
     dsn, ses = base + ".dsn", base + ".ses"
-    clave = hashlib.sha256(json.dumps([size, parts, power, sin_cobre], sort_keys=True).encode()).hexdigest()
+    clave = hashlib.sha256(json.dumps([size, parts, power, sin_cobre] + ([] if pista == 0.25 else [pista, aislamiento]), sort_keys=True).encode()).hexdigest()
     previa = open(ses + ".clave").read() if os.path.exists(ses + ".clave") else ""
     assert pcbnew.ExportSpecctraDSN(board, dsn)
     if clave != previa or not os.path.exists(ses):  # solo rerutea si la placa cambió
@@ -214,8 +214,8 @@ def build(folder, name, size, parts, texts, power, radio=0, sin_cobre=(), vias=(
     os.remove(dsn)
     assert pcbnew.ImportSpecctraSES(board, base + ".ses")
     for t in board.GetTracks():  # Freerouting estrecha tramos junto a pads
-        if t.GetClass() == "PCB_TRACK" and t.GetWidth() < mm(0.2):
-            t.SetWidth(mm(0.2))
+        if t.GetClass() == "PCB_TRACK" and t.GetWidth() < mm(min(pista, 0.2)):
+            t.SetWidth(mm(min(pista, 0.2)))
     gnd = board.FindNet("GND")
     for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
         z = pcbnew.ZONE(board)
@@ -258,4 +258,4 @@ def build(folder, name, size, parts, texts, power, radio=0, sin_cobre=(), vias=(
         board.Add(v)
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     pcbnew.SaveBoard(base + ".kicad_pcb", board)
-    netclasses(base + ".kicad_pro", power)
+    netclasses(base + ".kicad_pro", power, pista, aislamiento)
