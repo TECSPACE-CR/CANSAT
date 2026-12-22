@@ -12,3 +12,7 @@ mecanica/fusion_step/
 # ensamble: STEP generados
 mecanica/pasos/
 mecanica/ensamble.step
+# entorno de Python
+venv/
+mecanica/carcasa/*.step
+mecanica/ensamble_anterior.*

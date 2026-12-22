@@ -1,5 +1,5 @@
 ** Drc report for obcc.kicad_pcb **
-** Created on 2026-12-22T07:45:13 **
+** Created on 2026-12-22T07:54:49 **
 ** Report includes: Errors, Warnings, Exclusions **
 
 ** Found 49 DRC violations **
@@ -110,6 +110,14 @@
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; warning
     @(63.0800 mm, 71.5130 mm): Segment of A1 on F.Silkscreen
+    @(63.9150 mm, 55.3800 mm): Pad 1 [PWM] of A1 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(63.0800 mm, 71.5130 mm): Segment of A1 on F.Silkscreen
+    @(63.9150 mm, 60.4600 mm): Pad 3 [DIO0] of A1 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(63.0800 mm, 71.5130 mm): Segment of A1 on F.Silkscreen
     @(63.9150 mm, 63.0000 mm): Pad 4 [NSS] of A1 on F.Cu
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; warning
@@ -126,23 +134,11 @@
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; warning
     @(63.0800 mm, 71.5130 mm): Segment of A1 on F.Silkscreen
-    @(63.9150 mm, 55.3800 mm): Pad 1 [PWM] of A1 on F.Cu
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; warning
-    @(63.0800 mm, 71.5130 mm): Segment of A1 on F.Silkscreen
     @(63.9150 mm, 57.9200 mm): Pad 2 [GPS_EN] of A1 on F.Cu
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; warning
-    @(63.0800 mm, 71.5130 mm): Segment of A1 on F.Silkscreen
-    @(63.9150 mm, 60.4600 mm): Pad 3 [DIO0] of A1 on F.Cu
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; warning
     @(64.9850 mm, 54.3640 mm): Arc of A1 on F.Silkscreen
     @(63.9150 mm, 55.3800 mm): Pad 1 [PWM] of A1 on F.Cu
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; warning
-    @(78.9550 mm, 54.3680 mm): Arc of A1 on F.Silkscreen
-    @(80.0800 mm, 55.3800 mm): Pad 14 [XIAO_5V] of A1 on F.Cu
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; warning
     @(78.9550 mm, 71.5130 mm): Arc of A1 on F.Silkscreen
@@ -158,14 +154,6 @@
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; warning
     @(80.8600 mm, 71.5130 mm): Segment of A1 on F.Silkscreen
-    @(80.0800 mm, 65.5400 mm): Pad 10 [MISO] of A1 on F.Cu
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; warning
-    @(80.8600 mm, 71.5130 mm): Segment of A1 on F.Silkscreen
-    @(80.0800 mm, 63.0000 mm): Pad 11 [MOSI] of A1 on F.Cu
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; warning
-    @(80.8600 mm, 71.5130 mm): Segment of A1 on F.Silkscreen
     @(80.0800 mm, 60.4600 mm): Pad 12 [unconnected-(A1-Pin_12-Pad12)] of A1 on F.Cu
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; warning
@@ -174,6 +162,18 @@
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; warning
     @(80.8600 mm, 71.5130 mm): Segment of A1 on F.Silkscreen
+    @(80.0800 mm, 55.3800 mm): Pad 14 [XIAO_5V] of A1 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(80.8600 mm, 71.5130 mm): Segment of A1 on F.Silkscreen
+    @(80.0800 mm, 65.5400 mm): Pad 10 [MISO] of A1 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(80.8600 mm, 71.5130 mm): Segment of A1 on F.Silkscreen
+    @(80.0800 mm, 63.0000 mm): Pad 11 [MOSI] of A1 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(78.9550 mm, 54.3680 mm): Arc of A1 on F.Silkscreen
     @(80.0800 mm, 55.3800 mm): Pad 14 [XIAO_5V] of A1 on F.Cu
 [silk_overlap]: Margen de serigrafía (regla 'Pad to Silkscreen' margen 0,1500 mm; real 0,1400 mm)
     Rule: Pad to Silkscreen; warning

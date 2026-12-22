@@ -1,5 +1,5 @@
 ** Drc report for sensores.kicad_pcb **
-** Created on 2026-12-22T07:45:16 **
+** Created on 2026-12-22T07:54:54 **
 ** Report includes: Errors, Warnings, Exclusions **
 
 ** Found 35 DRC violations **
@@ -116,8 +116,24 @@
     @(60.9750 mm, 56.5250 mm): Pad 8 [+3V3] of U1 on B.Cu
 [silk_overlap]: Margen de serigrafía (regla 'Pad to Silkscreen' margen 0,1500 mm; real 0,1400 mm)
     Rule: Pad to Silkscreen; warning
+    @(64.0000 mm, 89.5000 mm): Circle of TP1 on B.Silkscreen
+    @(64.0000 mm, 89.5000 mm): Pad 1 [GND] of TP1 on B.Cu
+[silk_overlap]: Margen de serigrafía (regla 'Pad to Silkscreen' margen 0,1500 mm; real 0,1400 mm)
+    Rule: Pad to Silkscreen; warning
+    @(60.0000 mm, 89.5000 mm): Circle of TP0 on B.Silkscreen
+    @(60.0000 mm, 89.5000 mm): Pad 1 [+3V3] of TP0 on B.Cu
+[silk_overlap]: Margen de serigrafía (regla 'Pad to Silkscreen' margen 0,1500 mm; real 0,1400 mm)
+    Rule: Pad to Silkscreen; warning
+    @(68.0000 mm, 89.5000 mm): Circle of TP2 on B.Silkscreen
+    @(68.0000 mm, 89.5000 mm): Pad 1 [+1V8] of TP2 on B.Cu
+[silk_overlap]: Margen de serigrafía (regla 'Pad to Silkscreen' margen 0,1500 mm; real 0,1400 mm)
+    Rule: Pad to Silkscreen; warning
     @(80.0000 mm, 89.5000 mm): Circle of TP5 on B.Silkscreen
     @(80.0000 mm, 89.5000 mm): Pad 1 [PPS] of TP5 on B.Cu
+[silk_overlap]: Margen de serigrafía (regla 'Pad to Silkscreen' margen 0,1500 mm; real 0,1400 mm)
+    Rule: Pad to Silkscreen; warning
+    @(72.0000 mm, 89.5000 mm): Circle of TP3 on B.Silkscreen
+    @(72.0000 mm, 89.5000 mm): Pad 1 [SCL] of TP3 on B.Cu
 [silk_overlap]: Margen de serigrafía (regla 'Pad to Silkscreen' margen 0,1500 mm; real 0,1400 mm)
     Rule: Pad to Silkscreen; warning
     @(84.0000 mm, 89.5000 mm): Circle of TP6 on B.Silkscreen
@@ -126,22 +142,6 @@
     Rule: Pad to Silkscreen; warning
     @(76.0000 mm, 89.5000 mm): Circle of TP4 on B.Silkscreen
     @(76.0000 mm, 89.5000 mm): Pad 1 [SDA] of TP4 on B.Cu
-[silk_overlap]: Margen de serigrafía (regla 'Pad to Silkscreen' margen 0,1500 mm; real 0,1400 mm)
-    Rule: Pad to Silkscreen; warning
-    @(64.0000 mm, 89.5000 mm): Circle of TP1 on B.Silkscreen
-    @(64.0000 mm, 89.5000 mm): Pad 1 [GND] of TP1 on B.Cu
-[silk_overlap]: Margen de serigrafía (regla 'Pad to Silkscreen' margen 0,1500 mm; real 0,1400 mm)
-    Rule: Pad to Silkscreen; warning
-    @(68.0000 mm, 89.5000 mm): Circle of TP2 on B.Silkscreen
-    @(68.0000 mm, 89.5000 mm): Pad 1 [+1V8] of TP2 on B.Cu
-[silk_overlap]: Margen de serigrafía (regla 'Pad to Silkscreen' margen 0,1500 mm; real 0,1400 mm)
-    Rule: Pad to Silkscreen; warning
-    @(72.0000 mm, 89.5000 mm): Circle of TP3 on B.Silkscreen
-    @(72.0000 mm, 89.5000 mm): Pad 1 [SCL] of TP3 on B.Cu
-[silk_overlap]: Margen de serigrafía (regla 'Pad to Silkscreen' margen 0,1500 mm; real 0,1400 mm)
-    Rule: Pad to Silkscreen; warning
-    @(60.0000 mm, 89.5000 mm): Circle of TP0 on B.Silkscreen
-    @(60.0000 mm, 89.5000 mm): Pad 1 [+3V3] of TP0 on B.Cu
 
 ** Found 0 unconnected pads **
 

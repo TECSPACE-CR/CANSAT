@@ -80,14 +80,17 @@ Consumo y masa por módulo (placa más componentes): OBCC 79 mA y 14 g · PDS 3 
 
 ## 8. Mecánica
 
-- Módulos 44 × 44 mm con esquinas redondeadas de 4 mm de radio. La diagonal sin chaflán es 62,2 mm, casi el diámetro interior.
-- Placa trasera 100 × 28 mm, 3 ranuras a unos 25 mm de paso [S], sin posición fija por módulo.
-- `PCB_General_Rules.md` dice 42 × 48 mm; manda el requisito de S&A (44 × 44).
-- En Sensores, el BME280 va en el borde, ventilado y lejos del ICM y del conector.
-- Ensamble (`mecanica/ensamble.py`): PDS abajo, OBCC en medio, Sensores arriba; radio 29,7 mm (cilindro 33), alto 100 de 122 mm.
-- El zócalo de cada módulo sobresale 1 mm del borde para librar el plástico del macho de la trasera (J1 en y = 35,4).
-- Batería plana debajo de la PDS (ranura más baja), enchufada desde abajo: centro de masa bajo.
-- Todo por validar en 3D: apilado, batería, antena y compartimento del paracaídas.
+- Módulos 44 × 44 mm, esquinas de 4 mm de radio y cuatro M3 en (4, 4), (40, 4), (4, 40) y (40, 40).
+- Apilado con separadores M3: 12 mm bajo la PDS (batería) y 10 mm entre módulos; paso de 11,6 mm. Orden: batería, PDS, OBCC, Sensores.
+- Separadores de nailon del lado de la antena y de latón en el otro.
+- Placa trasera 65 × 28 mm (el encargo pide 100 × 28; se acortó para ganar espacio), atornillada al espaldar de la base.
+- El zócalo de cada módulo sobresale 1 mm del borde para librar el plástico del macho de la trasera.
+- Antena vertical, por fuera del borde izquierdo de la OBCC.
+- Carcasa Ø66 × 122 mm (`mecanica/carcasa.py`): base, tubo de 2 mm, mampara y tapa, en PETG sin fibra de carbono.
+- Compartimento del paracaídas: unos 61 mm sobre la mampara, menos el servo y la punta de la trasera. El cordón va a terminales de ojal bajo tornillos M3 del lado de latón.
+- Tapa sujeta con liga que suelta el servo: mecanismo por detallar.
+- `mecanica/ensamble.py` comprueba choques, envolvente, paso de los cables USB y masa (249 g, con supuestos).
+- Resistencia al golpe, ajuste de las piezas impresas y alcance de la antena: sin probar.
 
 ## 9. Diagramas
 
