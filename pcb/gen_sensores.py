@@ -21,10 +21,10 @@ parts = [
          "Connector_PinSocket_2.00mm:PinSocket_2x06_P2.00mm_Horizontal", (17, 33.9), socket, 90,
          sin_plano=("11", "2")),
     # GPS: 1 EN, 2 GND, 3 RX, 4 TX, 5 VCC, 6 PPS (hoja de datos VK2828U7G5LF v1.0)
-    # Acodado THT en la cara F, boca hacia el borde derecho; el GPS (solo 3D) va centrado en (19, 17).
+    # Acodado THT en la cara F, boca hacia el GPS (solo 3D), centrado en (16, 17).
     part("J2", "GPS JST PH 6", "Connector_Generic:Conn_01x06", "Connector_JST:JST_PH_S6B-PH-K_1x06_P2.00mm_Horizontal",
-         (37.3, 22), sin_plano=("2",), nets={"1": "GPS_EN", "2": "GND", "3": "OBC_TX", "4": "GPS_TX", "5": "+3V3", "6": "PPS"}, rot=90,
-         modelos_extra=[("GPS_28x28.step", (5, 18.3, 3.9), (180, 0, 0))]),
+         (42.2, 12), sin_plano=("2",), nets={"1": "GPS_EN", "2": "GND", "3": "OBC_TX", "4": "GPS_TX", "5": "+3V3", "6": "PPS"}, rot=270,
+         modelos_extra=[("GPS_28x28.step", (5, -26.2, 3.9), (180, 0, 0))]),
     b("U1", "BME280", "Sensor:BME280", "Package_LGA:Bosch_LGA-8_2.5x2.5mm_P0.65mm_ClockwisePinNumbering", (7, 8),
       {"1": "GND", "2": "+3V3", "3": "SDA", "4": "SCL", "5": "GND", "6": "+3V3", "7": "GND", "8": "+3V3"}),
     b("C1", "100n", "Device:C", C, (7, 4.8), {"1": "+3V3", "2": "GND"}),
@@ -49,7 +49,7 @@ next(p for p in parts if p["ref"] == "U2")["modelo"] = ("ICM-20948.step", (0, 0,
 parts += [b(f"TP{i}", n, "Connector:TestPoint", TP, (7 + 5 * i if i else 7, 39.5), {"1": n})
           for i, n in enumerate(("+3V3", "GND", "+1V8", "SCL", "SDA", "PPS", "INT"))]
 parts += [part(f"#FLG{i}", "PWR_FLAG", "power:PWR_FLAG", "", (0, 0), {"1": n}) for i, n in enumerate(("+3V3", "GND"), 1)]
-texts = [("GPS ARRIBA (28x28)", 22, 16), ("TECSPACE", 22, 21), ("SENSORES revA", 22, 24)]
+texts = [("GPS ARRIBA (28x28)", 16, 16), ("TECSPACE", 16, 21), ("SENSORES revA", 16, 24)]
 
 build(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sensores"), "sensores", (44, 44),
-      parts, texts, [], radio=4, pista=0.15, aislamiento=0.205)
+      parts, texts, [], radio=4, vias=[(3, 3), (41, 3), (3, 34), (41, 34)], pista=0.15, aislamiento=0.205)

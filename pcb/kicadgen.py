@@ -240,6 +240,13 @@ def build(folder, name, size, parts, texts, power, radio=0, sin_cobre=(), vias=(
         for c in corners:
             o.Append(P(*c))
         board.Add(z)
+    for x, y in vias:  # vías a tierra puestas a mano (retorno corto de la red de antena)
+        v = pcbnew.PCB_VIA(board)
+        v.SetPosition(P(x, y))
+        v.SetDrill(mm(0.3))
+        v.SetWidth(mm(0.6))
+        v.SetNet(gnd)
+        board.Add(v)
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     # vías de costura donde ambas capas tienen cobre de GND con margen
     zones = [z for z in board.Zones() if not z.GetIsRuleArea()]
@@ -260,13 +267,6 @@ def build(folder, name, size, parts, texts, power, radio=0, sin_cobre=(), vias=(
                 board.Add(v)
             x += 3
         y += 3
-    for x, y in vias:  # vías a tierra puestas a mano (retorno corto de la red de antena)
-        v = pcbnew.PCB_VIA(board)
-        v.SetPosition(P(x, y))
-        v.SetDrill(mm(0.3))
-        v.SetWidth(mm(0.6))
-        v.SetNet(gnd)
-        board.Add(v)
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     pcbnew.SaveBoard(base + ".kicad_pcb", board)
     netclasses(base + ".kicad_pro", power, pista, aislamiento)
