@@ -23,3 +23,4 @@ mecanica/ensamble_anterior.*
 
 render/build/
 simulacion/campo_lora.npz
+simulacion/campo3d.npz

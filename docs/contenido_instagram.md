@@ -15,7 +15,42 @@ Reglas: una idea por reel; el objeto en pantalla antes del segundo 1; cada térm
 | Colegio, por graduarse | Imaginarse en una carrera | «No hace falta saber: hace falta curiosidad» | Reel de 20–30 s, asombro y comparaciones | Seguir, venir a una feria |
 | Primer ingreso | Pertenecer, miedo a no saber lo suficiente | «Nadie llegó sabiendo» | Reel de 20–30 s con caras del equipo | Venir a la primera reunión |
 
-## Universitarios: «Nuestra antena perdía el 99 %» (38 s)
+## Universitarios, video principal: «Una misión de principio a fin» (80 s, 9:16)
+
+Cada parte del CanSat aparece cuando le toca trabajar. En tierra siempre hay una laptop que recibe los datos.
+
+| # | Tiempo | Imagen | Voz | Texto |
+|---|---|---|---|---|
+| 1 | 0–5 | El dron suelta el CanSat; corte a negro | «En cinco segundos, esto tiene que abrir un paracaídas. O se estrella.» | 5 segundos |
+| 2 | 5–12 | Retrocede: CanSat en la mano, junto a una lata | «Es un CanSat: un satélite de práctica del tamaño de una lata. Esta es su misión.» | CanSat |
+| 3 | 12–23 | Potencia. Rayos X: la corriente sale de la batería y se divide en dos | «Todo empieza con la energía. Una batería, dos voltajes: 3,3 para pensar y 5 para mover. Y un sensor vigila cuánto se gasta.» | 3,3 V · 5 V · consumo |
+| 4 | 23–29 | El dron sube; el suelo se aleja; la laptop espera | «El dron lo sube. En tierra, una antena espera.» | Estación en tierra |
+| 5 | 29–40 | Se suelta y gira; ejes de inclinación sobre el cuerpo y el horizonte artificial en la laptop | «Se suelta. ¿Cómo sabe hacia dónde está inclinado? Un chip de 3 milímetros mide cada giro, como el de tu teléfono.» | Inclinación |
+| 6 | 40–48 | Macro del BME280; el aire pasa y se dibujan dos curvas | «Otro mide temperatura y presión. Con la presión calcula a qué altura va.» | Temperatura · Presión → altura |
+| 7 | 48–60 | La onda 3D roja y azul sale de la antena y llega a tierra; aparece un dato en la laptop | «Y todo eso viaja por radio, sin internet. La onda sale hacia todos lados: aunque gire, en tierra lo escuchan.» | LoRa · 915 MHz · simulación |
+| 8 | 60–71 | Cámara lenta: gira el servo, se abre la puerta, sale la tela, se tensan los cordones, se infla | «Ahora sí. Un motor gira la puerta. El paracaídas sale. Y frena.» (silencio en el tirón) | ¡Abierto! |
+| 9 | 71–76 | Cae con el paracaídas; toca tierra; la laptop sigue recibiendo | «Una lata, tres placas y una sola oportunidad.» | |
+| 10 | 76–80 | Logo | «Todavía no ha volado. ¿Qué parte harías vos?» | Contanos tu carrera |
+
+### Cómo se hace cada escena
+
+| Escena | Método | Dificultad |
+|---|---|---|
+| Potencia, sensores | Modelo actual con rayos X y recorridos de luz | Baja |
+| Onda 3D | `simulacion/` (hecha), llevada al render | Media |
+| Caída y giro | Animación con claves; ejes y horizonte ligados al mismo giro | Baja |
+| Dron, laptop y paisaje | Modelos nuevos y sencillos, fondo desenfocado | Media |
+| Paracaídas | Tela simulada en Blender; formas clave si falla | Alta |
+
+### Límites que hay que respetar
+
+- La puerta gira en el diseño, pero nada empuja todavía el paracaídas hacia fuera.
+- Falta definir qué ordena la apertura (altura, tiempo u orden desde tierra). El guion no lo dice.
+- En caída libre el acelerómetro casi no siente la gravedad: la inclinación se sigue con el giroscopio.
+- «En tierra lo escuchan» es la meta. La forma de la onda es calculada; el alcance no se ha medido y la antena sigue desafinada.
+- Las gráficas llevan la etiqueta «datos de ejemplo».
+
+## Universitarios, alternativa: «Nuestra antena perdía el 99 %» (38 s)
 
 Cuenta un error verdadero. Enseña ingeniería sin presumir y deja ver que hay sitio para varias carreras.
 
