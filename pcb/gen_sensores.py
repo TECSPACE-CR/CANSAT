@@ -18,7 +18,7 @@ def b(ref, value, sym, fp, at, nets, rot=0):
 
 parts = [
     part("J1", "Bus 2x6", "Connector_Generic:Conn_02x06_Odd_Even",
-         "Connector_PinSocket_2.00mm:PinSocket_2x06_P2.00mm_Horizontal", (17, 33.9), socket, 90,
+         "Connector_PinSocket_2.00mm:PinSocket_2x06_P2.00mm_Horizontal", (17, 35.4), socket, 90,
          sin_plano=("11", "2")),
     # GPS: 1 EN, 2 GND, 3 RX, 4 TX, 5 VCC, 6 PPS (hoja de datos VK2828U7G5LF v1.0)
     # Acodado THT en la cara F, boca hacia el GPS (solo 3D), centrado en (18, 16).

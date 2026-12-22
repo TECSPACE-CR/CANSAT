@@ -9,3 +9,6 @@ _autosave-*
 fp-info-cache
 # modelos exportados de Fusion (59 MB)
 mecanica/fusion_step/
+# ensamble: STEP generados
+mecanica/pasos/
+mecanica/ensamble.step
