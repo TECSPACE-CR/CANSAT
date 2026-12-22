@@ -44,5 +44,5 @@ if __name__ == "__main__":
     if "bpy" in sys.modules or "--" in sys.argv:
         dentro()
     else:
-        with open("reel.log", "w") as log:
+        with open(os.environ.get("LOG", "reel.log"), "w") as log:
             sys.exit(subprocess.call([os.environ.get("BLENDER", "blender"), "-b", "--factory-startup", "--python-exit-code", "1", "--python", __file__, "--", *sys.argv[1:]], stdout=log, stderr=log))
