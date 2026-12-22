@@ -1,4 +1,4 @@
-# OBCC revA
+# OBCC revB
 
 44 × 44 mm con esquinas redondeadas de 4 mm de radio, 2 capas, GND en ambas. Regenerar: `sh pcb/verificar.sh obcc`.
 
@@ -20,3 +20,9 @@
 - Sin revisión independiente.
 - Red π de antena (0603): R3 = puente 0 Ω; R4 (lado antena) y R5 (lado radio) sin montar. Calcular valores tras medir la
   antena montada con un VNA; usar condensadores C0G e inductores de RF.
+
+## revB
+- Cuatro agujeros M3 en (4, 4), (40, 4), (4, 40) y (40, 40), sin pistas bajo la cabeza. Separadores de 10 mm (12 mm bajo la PDS).
+- Antena vertical por fuera del borde izquierdo; sus medidas (Ø5,4 × 17 mm) son supuestas. Usar separadores de nailon de ese lado.
+- Alcance sin medir; ajustar la red pi con VNA dentro de la carcasa.
+- Sustituye lo dicho arriba sobre fijación y posición de la antena.

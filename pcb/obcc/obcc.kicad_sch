@@ -2035,6 +2035,104 @@
 			)
 		)
 		(embedded_fonts no)
+	) (symbol "Mechanical:MountingHole"
+		(pin_names
+			(offset 1.016)
+		)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "H"
+			(at 0 5.08 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MountingHole"
+			(at 0 3.175 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Mounting Hole without connection"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "mounting hole"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "MountingHole*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "MountingHole_0_1"
+			(circle
+				(center 0 0)
+				(radius 1.27)
+				(stroke
+					(width 1.27)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(embedded_fonts no)
 	))
 (symbol (lib_id "Connector_Generic:Conn_02x06_Odd_Even") (at 40.64 40.64 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "fbb81a8d-9ca7-5427-abdd-4939960963e8")(property "Reference" "J1" (at 40.64 27.94 0) (effects (font (size 1.27 1.27))))(property "Value" "Bus 2x6" (at 40.64 53.34 0) (effects (font (size 1.27 1.27))))(property "Footprint" "Connector_PinSocket_2.00mm:PinSocket_2x06_P2.00mm_Horizontal" (at 40.64 40.64 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "obcc" (path "/017bfcbb-908b-596b-9146-a94e6cd25316" (reference "J1") (unit 1)))))
 (no_connect (at 35.56 35.56) (uuid "bd6055d0-03d0-5903-b76b-a667792459e0"))
@@ -2118,4 +2216,8 @@
 (global_label "+3V3" (shape passive) (at 40.64 132.08 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "817c8612-0288-508d-910a-a03ff6554f2d"))
 (symbol (lib_id "power:PWR_FLAG") (at 91.44 132.07999999999998 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "2bb55414-e422-5b03-bdb8-31104147644b")(property "Reference" "#FLG2" (at 91.44 119.38 0) (effects (font (size 1.27 1.27))))(property "Value" "PWR_FLAG" (at 91.44 144.78 0) (effects (font (size 1.27 1.27))))(property "Footprint" "" (at 91.44 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "obcc" (path "/017bfcbb-908b-596b-9146-a94e6cd25316" (reference "#FLG2") (unit 1)))))
 (global_label "GND" (shape passive) (at 91.44 132.08 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "cf156665-f931-5755-b13f-92274cea9e49"))
+(symbol (lib_id "Mechanical:MountingHole") (at 142.24 132.07999999999998 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "6b6b2a3c-1140-5aee-9055-d24e12279bd9")(property "Reference" "H1" (at 142.24 119.38 0) (effects (font (size 1.27 1.27))))(property "Value" "M3" (at 142.24 144.78 0) (effects (font (size 1.27 1.27))))(property "Footprint" "MountingHole:MountingHole_3.2mm_M3" (at 142.24 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "obcc" (path "/017bfcbb-908b-596b-9146-a94e6cd25316" (reference "H1") (unit 1)))))
+(symbol (lib_id "Mechanical:MountingHole") (at 193.03999999999996 132.07999999999998 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "ed4bf7d9-93b9-5b81-ae14-21d0e671ba56")(property "Reference" "H2" (at 193.03999999999996 119.38 0) (effects (font (size 1.27 1.27))))(property "Value" "M3" (at 193.03999999999996 144.78 0) (effects (font (size 1.27 1.27))))(property "Footprint" "MountingHole:MountingHole_3.2mm_M3" (at 193.03999999999996 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "obcc" (path "/017bfcbb-908b-596b-9146-a94e6cd25316" (reference "H2") (unit 1)))))
+(symbol (lib_id "Mechanical:MountingHole") (at 243.83999999999997 132.07999999999998 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "8589fdf1-351a-5423-bc25-8de3f000238b")(property "Reference" "H3" (at 243.83999999999997 119.38 0) (effects (font (size 1.27 1.27))))(property "Value" "M3" (at 243.83999999999997 144.78 0) (effects (font (size 1.27 1.27))))(property "Footprint" "MountingHole:MountingHole_3.2mm_M3" (at 243.83999999999997 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "obcc" (path "/017bfcbb-908b-596b-9146-a94e6cd25316" (reference "H3") (unit 1)))))
+(symbol (lib_id "Mechanical:MountingHole") (at 40.64 162.56 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "92b20819-c9c1-5526-8cec-4f6a0dce140e")(property "Reference" "H4" (at 40.64 149.86 0) (effects (font (size 1.27 1.27))))(property "Value" "M3" (at 40.64 175.26 0) (effects (font (size 1.27 1.27))))(property "Footprint" "MountingHole:MountingHole_3.2mm_M3" (at 40.64 162.56 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "obcc" (path "/017bfcbb-908b-596b-9146-a94e6cd25316" (reference "H4") (unit 1)))))
 (sheet_instances (path "/" (page "1"))))

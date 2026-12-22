@@ -1,4 +1,4 @@
-# Sensores revA · 44 × 44 mm, 2 capas
+# Sensores revB · 44 × 44 mm, 2 capas
 
 - BME280 (0x76) e ICM-20948 (0x68) como chips. El ICM va a 1,8 V (AP2112K-1.8) con traductor I²C de dos BSS138.
 - SMD solo en la cara inferior. La cara superior lleva J2 (acodado THT) y el GPS **Beitian BE-180** (18 × 18 × 6,3 mm),
@@ -14,3 +14,7 @@
 - Huellas del BME280, ICM-20948, JST PH y transistores: las de KiCad, sin cotejar con las piezas compradas.
 - Mapeo del zócalo al bus: misma suposición que la OBCC.
 - Sin probar físicamente.
+
+## revB
+- Cuatro agujeros M3 en (4, 4), (40, 4), (4, 40) y (40, 40), sin pistas bajo la cabeza. Separadores de 10 mm (12 mm bajo la PDS).
+- El BME280 quedó en (10, 5,5), junto a los agujeros de aire. El GPS lo sujeta el marco de la mampara con espuma de unos 3 mm.

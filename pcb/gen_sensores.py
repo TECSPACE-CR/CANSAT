@@ -1,7 +1,7 @@
 """Sensores 44 x 44 mm: BME280 e ICM-20948 como chips, conector del GPS Beitian BE-180 y zócalo acodado al bus.
 Todo el SMD va en la cara B; la cara F lleva el conector y el módulo GPS (18 x 18 mm, componentes hacia arriba)."""
 import os
-from kicadgen import build
+from kicadgen import ESQUINAS, build, m3
 
 BUS = {1: "+3V3", 2: "GND", 3: "+5V", 4: "SCL", 6: "SDA", 7: "GPS_EN", 9: "OBC_TX", 10: "GPS_TX", 11: "GND"}
 socket = {str(13 - pin): net for pin, net in BUS.items()}  # mismo criterio que la OBCC
@@ -26,10 +26,10 @@ parts = [
     part("J2", "GPS JST PH 6", "Connector_Generic:Conn_01x06", "Connector_JST:JST_PH_S6B-PH-K_1x06_P2.00mm_Horizontal",
          (42.2, 12), sin_plano=("2",), nets={"1": "GPS_EN", "2": "GND", "3": "OBC_TX", "4": "GPS_TX", "5": "GPS_5V", "6": "PPS"}, rot=270,
          modelos_extra=[("BE-180.step", (13, -15.2, 2.9), (0, 0, 180))]),
-    b("U1", "BME280", "Sensor:BME280", "Package_LGA:Bosch_LGA-8_2.5x2.5mm_P0.65mm_ClockwisePinNumbering", (7, 8),
+    b("U1", "BME280", "Sensor:BME280", "Package_LGA:Bosch_LGA-8_2.5x2.5mm_P0.65mm_ClockwisePinNumbering", (10, 5.5),
       {"1": "GND", "2": "+3V3", "3": "SDA", "4": "SCL", "5": "GND", "6": "+3V3", "7": "GND", "8": "+3V3"}),
-    b("C1", "100n", "Device:C", C, (7, 4.8), {"1": "+3V3", "2": "GND"}),
-    b("C2", "100n", "Device:C", C, (7, 11.4), {"1": "+3V3", "2": "GND"}),
+    b("C1", "100n", "Device:C", C, (10, 2.3), {"1": "+3V3", "2": "GND"}),
+    b("C2", "100n", "Device:C", C, (10, 8.9), {"1": "+3V3", "2": "GND"}),
     b("U2", "ICM-20948", "Sensor_Motion:ICM-20948", "Sensor_Motion:InvenSense_QFN-24_3x3mm_P0.4mm", (19, 20),
       {"8": "+1V8", "9": "GND", "10": "REGOUT", "11": "GND", "12": "INT", "13": "+1V8", "18": "GND",
        "20": "GND", "22": "+1V8", "23": "SCL_18", "24": "SDA_18"}),
@@ -55,10 +55,11 @@ parts += [
     b("C9", "10u", "Device:C", C, (36.5, 25), {"1": "GPS_5V", "2": "GND"}, 90),
 ]
 next(p for p in parts if p["ref"] == "U2")["modelo"] = ("ICM-20948.step", (0, 0, 0), (0, 0, 0))
-parts += [b(f"TP{i}", n, "Connector:TestPoint", TP, (7 + 5 * i if i else 7, 39.5), {"1": n})
+parts += [b(f"TP{i}", n, "Connector:TestPoint", TP, (10 + 4 * i, 39.5), {"1": n})
           for i, n in enumerate(("+3V3", "GND", "+1V8", "SCL", "SDA", "PPS", "INT"))]
 parts += [part(f"#FLG{i}", "PWR_FLAG", "power:PWR_FLAG", "", (0, 0), {"1": n}) for i, n in enumerate(("+3V3", "GND", "+5V"), 1)]
-texts = [("GPS BE-180", 18, 16), ("TECSPACE", 18, 27), ("SENSORES revA", 18, 29)]
+parts += m3(ESQUINAS)
+texts = [("GPS BE-180", 18, 16), ("TECSPACE", 18, 27), ("SENSORES revB", 18, 29)]
 
 HOJA = dict(titulo="Sensores: IMU, presión y GPS", bloques=[
     ("Bus a la trasera", 25, 30), ("Regulador 1,8 V", 110, 30), ("Traductor I2C 3V3 / 1V8", 212, 30),
@@ -70,7 +71,7 @@ HOJA = dict(titulo="Sensores: IMU, presión y GPS", bloques=[
          "U2": (65, 150), "C3": (125, 150), "C4": (152, 150), "C5": (179, 150), "C6": (206, 150),
          "TP0": (272, 130), "TP1": (297, 130), "TP2": (322, 130), "TP3": (347, 130), "TP4": (372, 130),
          "TP5": (272, 170), "TP6": (297, 170), "#FLG1": (330, 170), "#FLG2": (355, 170), "#FLG3": (380, 170),
-         "R4": (45, 232), "Q4": (85, 232), "R3": (130, 222), "Q3": (170, 232), "C9": (210, 232), "J2": (262, 232)})
+         "R4": (45, 232), "Q4": (85, 232), "R3": (130, 222), "Q3": (170, 232), "C9": (210, 232), "J2": (262, 232), **{f"H{i}": (300 + 20 * i, 232) for i in range(1, 5)}})
 
 build(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sensores"), "sensores", (44, 44),
-      parts, texts, [], radio=4, hoja=HOJA, vias=[(3, 3), (41, 3), (3, 34), (41, 34)], pista=0.15, aislamiento=0.205)
+      parts, texts, [], radio=4, hoja=HOJA, sin_relleno=[(0, 12, 3, 30)], vias=[(2, 10), (34, 2.5), (3, 33), (41, 33)], pista=0.15, aislamiento=0.205)
