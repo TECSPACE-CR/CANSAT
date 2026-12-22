@@ -9,7 +9,7 @@ import exo
 import modelos
 
 AQUI = c.AQUI
-# Las pruebas van en procesos aparte: --prueba choques | puerta | pds | obcc | sensores
+# Las pruebas van en procesos aparte: --prueba choques | accesos | puerta | pds | obcc | sensores
 PRUEBA = sys.argv[sys.argv.index("--prueba") + 1] if "--prueba" in sys.argv else None
 NARANJA, GRIS = (0.95, 0.5, 0.12), (0.30, 0.32, 0.35)
 
@@ -30,13 +30,14 @@ G = {n: [(b.Pos(-22, 22.4, w) * s, k) for s, k in lee(n)] for n, w in c.PISO.ite
 plano = b.Plane(origin=(14, c.V_TRAS, c.W_TRAS), x_dir=(0, 0, 1), z_dir=(0, 1, 0)).location
 G["trasera"] = [(s.moved(plano), k) for s, k in lee("trasera")]
 G["bateria"] = modelos.bateria(exo.BATERIA, exo.CONECTOR)
-if PRUEBA in (None, "choques"):
+if PRUEBA in (None, "choques", "accesos"):
     G["servo"] = modelos.servo(exo.W_PISO)
 G["fijos"] = exo.tornilleria()
 G["cabezas"] = exo.tornillos_puerta()
 for n, col in (("cuerpo", GRIS), ("puerta", NARANJA), ("bahia", GRIS)):
     G[n] = [(q, col) for q in b.import_step(f"{AQUI}/exo/{n}.step").solids()]
 G["tapa"] = [(c.tapa(), NARANJA)]
+assert all(len(G[n]) == 1 for n in ("cuerpo", "puerta", "bahia")), "pieza impresa rota"
 EXO = ("cuerpo", "puerta", "bahia", "tapa")
 
 def malla(s, fino=0.1):
@@ -95,10 +96,16 @@ elif PRUEBA == "choques":
     for g1, g2 in itertools.combinations(C, 2):
         if (g1, g2) != ("fijos", "cabezas"):      # la rosca va dentro del inserto
             prueba(g1, C[g1], g2)
+elif PRUEBA == "accesos":
     for n, (uu, ww) in c.VENTANAS.items():        # cuerpo de cable 12,4 x 6,6 mm, supuesto
         s = c.caja(uu - 6.2, uu + 6.2, 23.6, 45, ww - 3.3, ww + 3.3)
         for g in C:
             prueba(f"cable {n}", [(s, s.bounding_box(), None)], g)
+    for k in range(9):                            # puntas de multímetro (Ø2,4) hasta cada punto de prueba de la trasera
+        x, y = (42.4, 7 + 3.5 * k) if k < 5 else (46.6, 8.75 + 3.5 * (k - 5))
+        s = b.Pos(14 - y, -33.3, c.W_TRAS + x) * b.Rot(90, 0, 0) * b.Cylinder(1.2, 14)
+        for g in ("cuerpo", "bahia"):
+            prueba(f"punta en TP{k + 1}", [(s, s.bounding_box(), None)], g)
     s = c.caja(23.2, 40, 6.4, 11.4, c.PISO["pds"] + 1.2, c.PISO["pds"] + 4)   # punta para mover el interruptor
     for g in ("cuerpo", "puerta"):
         prueba("acceso al interruptor", [(s, s.bounding_box(), None)], g)
@@ -111,7 +118,7 @@ if PRUEBA:
     print("FALLOS", PRUEBA, fallos)
     sys.exit()
 hijos = [subprocess.Popen([sys.executable, __file__, "--prueba", x], stdout=subprocess.PIPE, text=True, encoding="utf-8",
-                          env={**os.environ, "PYTHONIOENCODING": "utf-8"}) for x in ("choques", "puerta", *c.PISO)]
+                          env={**os.environ, "PYTHONIOENCODING": "utf-8"}) for x in ("choques", "accesos", "puerta", *c.PISO)]
 for g, l in M.items():
     p = [q for m, _ in l for q in m.points]
     r = max(math.hypot(q[0], q[1]) for q in p)
@@ -151,16 +158,16 @@ def vista(nombre, direccion, quita=(), mueve=None, corte=False, foco=60, dist=33
     p.screenshot(f"{AQUI}/{nombre}")
     p.close()
 
-vista("e1.png", (0.5, 0.85, 0.3))
-vista("e2.png", (0.6, -0.8, 0.3))
-vista("e3.png", (0.55, 0.85, 0.35), quita=("puerta", "cabezas", "tapa", "bahia", "servo"), foco=36, dist=235,
+vista("e1.png", (0.35, 0.9, 0.22))
+vista("e2.png", (-0.3, -0.95, 0.12))
+vista("e3.png", (1, 0.42, 0.12))
+vista("e4.png", (0.55, 0.85, 0.35), quita=("puerta", "cabezas", "tapa", "bahia", "servo"), foco=36, dist=235,
       mueve=dict(pds=(0, 34, 0), obcc=(0, 22, 0), sensores=(0, 10, 0)))
-vista("e4.png", (0.6, 0.8, 0.28), foco=88, dist=560, mueve=dict(tapa=(0, 0, 75), bahia=(0, 0, 45), servo=(0, 0, 45), puerta=(0, 62, 0), cabezas=(0, 80, 0)))
-vista("e5.png", (0.12, 0.8, 0.62), quita=("puerta", "cabezas", "tapa", "bahia", "servo", "pds", "obcc", "sensores"), foco=30, dist=215)
-vista("e6.png", (1, 0.12, 0.12), corte=True)
+vista("e5.png", (0.6, 0.8, 0.28), foco=88, dist=560, mueve=dict(tapa=(0, 0, 75), bahia=(0, 0, 45), servo=(0, 0, 45), puerta=(0, 62, 0), cabezas=(0, 80, 0)))
+vista("e6.png", (0.12, 0.8, 0.62), quita=("puerta", "cabezas", "tapa", "bahia", "servo", "pds", "obcc", "sensores"), foco=30, dist=215)
 im = Image.new("RGB", (2700, 2540), "white")
 d, f = ImageDraw.Draw(im), ImageFont.truetype("arialbd.ttf", 36)
-for i, t in enumerate(("Cerrado, por delante", "Cerrado, por detrás", "Módulos saliendo", "Despiece", "Rieles y batería en la trasera", "Corte")):
+for i, t in enumerate(("Tapa calada y USB", "Ranura de puntos de prueba", "Interruptor", "Módulos saliendo", "Despiece", "Rieles y batería en la trasera")):
     x, y, n = i % 3 * 900, i // 3 * 1270, f"{AQUI}/e{i + 1}.png"
     im.paste(Image.open(n), (x, y + 70))
     d.text((x + 450, y + 35), t, font=f, fill="black", anchor="mm")
