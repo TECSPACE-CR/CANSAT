@@ -14,6 +14,7 @@ Marcas: **[L]** leído en las fuentes · **[C]** calculado · **[S]** supuesto (
 | GPS | Módulo UBX-G7020 externo con antena | [L] BOM |
 | Potencia | INA219, cargador USB-C, 3V3 y 5 V integrados en la PDS | [S] PCBWay monta esta placa (PCBA) |
 | Batería | Li-Ion 1S1P 802540 con protección, conectada a la PDS | [L] requisito y BOM |
+| Encendido | Interruptor ON/OFF en la PDS (propuesto) | No estaba en las fuentes; evita que la batería se descargue guardado |
 | PCB | 2 capas, 1,6 mm, plano de tierra en ambas, reglas PCBWay | Encargo |
 
 Reglas de diseño propias: pista de señal 0,25 mm, potencia ≥ 1,0 mm, vía 0,6/0,3 mm, aislamiento 0,2 mm (holgadas frente a PCBWay). Las reglas CNC de `PCB_General_Rules.md` no se usan.
@@ -83,3 +84,9 @@ Consumo y masa por módulo (placa más componentes): OBCC 79 mA y 14 g · PDS 3 
 - Placa trasera 100 × 28 mm, 4 ranuras a 20 mm de paso, sin posición fija por módulo.
 - `PCB_General_Rules.md` dice 42 × 48 mm; manda el requisito de S&A (44 × 44).
 - Todo por validar en 3D: apilado, batería, antena y compartimento del paracaídas.
+
+## 9. Diagramas
+
+- `bloques_contexto.png`: CanSat como caja única.
+- `bloques_nivel1.png`: placas e interfaces.
+- `bloques_nivel2.png`: señales y pines por PCB.
