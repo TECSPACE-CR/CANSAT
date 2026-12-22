@@ -19,7 +19,7 @@ def part(ref, value, sym, fp, at, nets, rot=0, **k):
 
 parts = [
     part("J1", "Bus 2x6", "Connector_Generic:Conn_02x06_Odd_Even",
-         "Connector_PinSocket_2.00mm:PinSocket_2x06_P2.00mm_Horizontal", (17, 33.9), socket, 90,
+         "Connector_PinSocket_2.00mm:PinSocket_2x06_P2.00mm_Horizontal", (17, 35.4), socket, 90,
          sin_plano=("11", "2")),
     part("A1", "XIAO ESP32-S3", "Connector_Generic:Conn_01x14", "XIAO:XIAO-ESP32-S3-SMD", (13.08, 23.5),
          {"1": "PWM", "2": "GPS_EN", "3": "DIO0", "4": "NSS", "5": "SDA", "6": "SCL", "7": "OBC_TX",
