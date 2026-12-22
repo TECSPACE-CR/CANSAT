@@ -31,6 +31,7 @@ R_COJ, JUEGO = 10.6, 0.25                    # cojinete de abajo: radio del cubo
 R_PER = 5.0                                  # perno de arriba
 ANG_CUB, W_RAD = (90, 210, 330), 72.3        # M3 radiales, desde afuera, que fijan la cubierta a la bahía
 ANG_CUNA, R_TC = (235, 270, 305), 25.4       # M3 desde abajo de la cubierta que fijan la cuna
+U_ARG, V_ARG, W_ARG = 14.6, 4.5, 86.5 + 1.8 + 4.6     # argollas del cordón en el piso de la cámara: centro del agujero
 V_OREJA, W_OREJA = (-8.78, 19.02), (Y0 + 21.97, Y0 + 24.47)
 
 def en(a, r):
@@ -76,9 +77,14 @@ def cubierta():
 def cuna():
     alto = c.cil(R_CUNA, W_PISO, W_TECHO) - c.cil(R_CAM, W_PISO + 1.8, W_TECHO - 2.4)
     p = alto & (exo.arco(C0, C1, W_PISO, W_TECHO) + c.cil(R_CUNA, W_PISO, W_PISO + 1.8))
-    p += c.cil(9, W_TECHO - 2.4, W_TECHO) + c.cil(3.4, W_TECHO - 2.4, W_TECHO, 0, 11.5) + c.caja(-3.4, 3.4, 0, 11.5, W_TECHO - 2.4, W_TECHO)
+    p += c.cil(9, W_TECHO - 2.4, W_TECHO)
     p += exo.giro(90 + G_MONTA, c.caja(-R_PER, R_PER, -3.5, 3.5, W_TECHO - 1, W_TECHO + 2.4)) & c.cil(R_PER, 0, 200)    # perno de caras planas
-    p -= c.cil(1.6, W_TECHO - 3, W_TECHO + 1, 0, 11.5)                                       # ojal del cordón
+    for s in (-1, 1):                        # argollas, y nervios que llevan el tirón a la pared y a los M3 de la cuna
+        u = s * U_ARG
+        eje = b.Pos(u, V_ARG, W_ARG) * b.Rot(0, 90, 0)
+        nervio = c.caja(u - 2, u + 2, -26, V_ARG, W_PISO + 1, W_PISO + 6.3) + c.caja(u - 2, u + 2, V_ARG - 4.2, V_ARG + 4.2, W_PISO + 1, W_ARG)
+        p += (nervio & c.cil(R_CAM + 0.5, 0, 200)) + eje * b.Cylinder(4.2, 4)
+        p -= eje * (b.Cylinder(1.9, 6) + b.Pos(0, 0, 2) * b.Cone(1.9, 3.1, 1.2) + b.Pos(0, 0, -2) * b.Cone(3.1, 1.9, 1.2))
     libre = exo.arco(A_BRAZO + GIRO + M_BRAZO + 5, 360 + A_BRAZO - M_BRAZO - 5, W_SUB, W_PISO + 1)    # donde nunca pasa el brazo
     p += exo.tubo(R_CUNA, R_CAM, W_SUB, W_PISO + 0.5) & libre
     for a in ANG_CUNA:
@@ -173,8 +179,11 @@ for g in (30, 60, 90, 120, 150, GIRO):
         if n != "servo":
             prueba(f"palanca a {g}° toca {n}", [(abre(g, HORN), NAR)], G[n])
 camara = [(c.cil(R_CAM - 0.05, W_PISO + 1.85, W_TECHO - 2.45), NAR)]
-for n in nombres:
-    prueba(f"{n} invade la cámara", camara, G[n])
+for n in nombres:                            # de la cuna solo asoman argollas y nervios, a menos de 9 mm del piso
+    prueba(f"{n} invade la cámara", [(camara[0][0] & c.cil(40, W_ARG + 4.3, 200), NAR)] if n == "cuna" else camara, G[n])
+CORDON = [(c.cil(1.0, W_ARG + 4.3, 135, s * U_ARG, V_ARG), (0.1, 0.1, 0.1)) for s in (-1, 1)]
+for n, l in (("puerta abierta", [(abre(GIRO, PTA), NAR)]), ("cuna", G["cuna"])):
+    prueba(f"el cordón tirante toca {n}", CORDON, l)
 fuera = lambda g, d, s: [(b.Pos(*en(270 + g, d), 0) * s, NAR)]
 for d in (0.5, 2, 4, 8, 16, 32, 50):         # montaje: la cuna entra de lado con la puerta ya puesta en la cubierta y girada 60°
     for n, l in (("puerta", [(abre(G_MONTA, PTA), NAR)]), ("palanca", [(abre(G_MONTA, HORN), NAR)]), ("M2 del eje", G["M2 del eje"]), ("cubierta", G["cubierta"]), ("servo", G["servo"])):
@@ -196,6 +205,8 @@ print("FALLOS:", fallos)
 
 h = W_TECHO - 2.4 - W_PISO - 1.8
 print(f"cámara {h:.1f} mm de alto, {math.pi * R_CAM**2 * h / 1000:.0f} cm3; boca de {C0 + 360 - C1}°, {2 * R_CAM * math.sin(math.radians((C0 + 360 - C1) / 2)):.1f} mm de ancho; alto total {W_TECHO + 2.4:.1f}")
+F, L = 50 / 2, V_ARG + 20.8 - 3.9             # tirón supuesto de 50 N entre dos argollas; brazo hasta el apoyo del M3
+print(f"amarre: con un tirón supuesto de 50 N, el nervio trabaja a {6 * F * L / (4 * 6.3**2):.0f} MPa")
 print("piezas:", ", ".join(f"{n} {G[n][0][0].volume * 1.27e-3:.0f} g" for n in ("cuna", "cubierta", "puerta")))
 print(f"giro {GIRO:.0f}°: {GIRO / 600:.2f} s sin carga; la tela empujando la puerta con 4 N pide {0.3 * 4 * 0.031 / 0.0981:.2f} kg·cm (roce 0,3)")
 
@@ -229,7 +240,7 @@ cam, foco = (0.45, 0.85, 0.5), (0, 0, 88)
 cortes = ("bahia", "cuna", "cubierta", "puerta", "palanca")
 dentro = una("bahia", "cubierta", "cuna", "servo", "palanca", "puerta", "trasera", "M3 radiales", "M3 de la cuna", "insertos radiales", "insertos de la cuna",
              "M2 de las orejas", "M2 del eje")
-P = [("Cerrada", panel(ver + movil, foco, cam, 46)), ("Abierta", panel(ver + gira(GIRO, movil), foco, cam, 46)),
+P = [("Cerrada", panel(ver + movil, foco, cam, 46)), ("Abierta", panel(ver + gira(GIRO, movil) + [("cordón", s, k) for s, k in CORDON], foco, (0.3, 0.85, 0.55), 46)),
      ("Corte", panel(dentro, foco, (1, 0, 0), 46, cortes)), ("Corte del eje, ampliado", panel(dentro, (0, 5, 79), (1, 0, 0), 15, cortes)),
      ("Montaje, de abajo hacia arriba", panel(sube(-22, una("M2 de las orejas", "M3 de la cuna")) + una("servo") + sube(12, una("cubierta", "insertos radiales")) +
        sube(32, gira(170, una("puerta"))) + sube(32 + 9, gira(170, una("palanca"))) + sube(32 + 17, una("M2 del eje")) + [(n, b.Pos(-68, 0, 32) * s, k) for n, s, k in una("cuna", "insertos de la cuna")],
