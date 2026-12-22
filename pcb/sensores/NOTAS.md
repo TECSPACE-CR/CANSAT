@@ -1,16 +1,16 @@
 # Sensores revA · 44 × 44 mm, 2 capas
 
 - BME280 (0x76) e ICM-20948 (0x68) como chips. El ICM va a 1,8 V (AP2112K-1.8) con traductor I²C de dos BSS138.
-- SMD solo en la cara inferior. La cara superior lleva J2 (acodado THT) y el GPS (modelo con la antena hacia la placa, pedido del usuario;
-  la recepción sobre el plano de tierra está sin probar) (28 × 28 × 8,6 mm), antena hacia arriba,
-  pegado con cinta de espuma. Va en la ranura superior de la trasera.
-- J2 (JST PH 6): 1 EN, 2 GND, 3 RX del GPS, 4 TX del GPS, 5 3V3, 6 PPS. Orden de la hoja de datos VK2828U7G5LF v1.0.
-  El GPS tiene conector de 1,25 mm: confirmar el cable 1 a 1 con multímetro antes de conectar.
-- EN en alto o al aire enciende el GPS; en bajo lo apaga.
+- SMD solo en la cara inferior. La cara superior lleva J2 (acodado THT) y el GPS **Beitian BE-180** (18 × 18 × 6,3 mm),
+  antena hacia arriba.
+- J2 (JST PH 6): 2 GND, 3 RX del GPS, 4 TX del GPS, 5 5 V conmutado; 1 (EN) y 6 (PPS) libres con el BE-180.
+  El BE-180 tiene conector de 4 pines de 1 mm: hacer el cable por señal, no por posición, y comprobarlo con multímetro.
+- GPS_EN controla el 5 V del GPS (AO3401A + BSS138). Sin señal queda encendido.
 - Reglas: pista de 0,15 mm y aislamiento de 0,2 mm (el ICM tiene paso de 0,4 mm).
 
 ## Sin verificar
+- BE-180: tensión y pines según tiendas, sin hoja de datos del fabricante. Medir que su TX sea de 3,3 V antes de conectarlo.
 - Circuito del ICM-20948 (condensadores, RESV, FSYNC, CS) según la aplicación típica, sin cotejar con la hoja de datos.
-- Huellas del BME280, ICM-20948 y JST PH: las de KiCad, sin cotejar con las piezas compradas.
+- Huellas del BME280, ICM-20948, JST PH y transistores: las de KiCad, sin cotejar con las piezas compradas.
 - Mapeo del zócalo al bus: misma suposición que la OBCC.
 - Sin probar físicamente.

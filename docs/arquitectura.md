@@ -12,7 +12,7 @@ Marcas: **[L]** leído en las fuentes · **[C]** calculado · **[S]** supuesto (
 | Antena | Helicoidal de resorte de 915 MHz en la OBCC | Pedido del usuario; rinde menos que el monopolo: probar el alcance |
 | IMU | ICM-20948 como chip, a 1,8 V con traductor I²C | Pedido del usuario: chips directos; montaje en PCBWay |
 | Presión/temp. | BME280 como chip | Pedido del usuario; ya no se suelda a mano |
-| GPS | Módulo UBX-G7020 externo con antena | [L] BOM |
+| GPS | Beitian BE-180 (M10) externo, 5 V conmutado por GPS_EN | Módulo oficial del proyecto según el usuario |
 | Potencia | INA219, cargador USB-C, 3V3 y 5 V integrados en la PDS | [S] PCBWay monta esta placa (PCBA) |
 | Batería | Li-Ion 1S1P 802540 con protección, conectada a la PDS | [L] requisito y BOM |
 | Encendido | Interruptor ON/OFF en la PDS (propuesto) | No estaba en las fuentes; evita que la batería se descargue guardado |
