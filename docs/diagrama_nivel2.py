@@ -1,4 +1,4 @@
-"""Genera docs/bloques.png: una caja por PCB y la placa trasera como bus central (líneas a 90°)."""
+"""Genera docs/bloques_nivel2.png: una caja por PCB y la placa trasera como bus central (líneas a 90°)."""
 import os
 from PIL import Image, ImageDraw, ImageFont
 
@@ -149,6 +149,6 @@ for i, (name, k) in enumerate([("potencia", "pot"), ("tierra", "gnd"), ("I²C", 
     text(x + 57, 1290, name, 18, anchor="lm")
 text(2080, 1290, "punto = conexión al bus; cruce sin punto = no conecta", 16, fill="#555555", anchor="rm")
 
-out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bloques.png")
+out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bloques_nivel2.png")
 im.save(out)
 print(out)
