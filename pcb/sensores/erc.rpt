@@ -1,30 +1,30 @@
-ERC report (2026-12-21T23:30:57, Encoding UTF8)
+ERC report (2026-12-21T23:35:41, Encoding UTF8)
 Report includes: Errors, Warnings, Exclusions
 
 ***** Sheet /
 [pin_to_pin]: Pines del tipo Bidirectional y Power output están conectados
     ; warning
-    @(27.94 mm, 63.50 mm): Symbol U2 Pin 9 [SDO/AD0, Bidirectional, Line]
-    @(40.64 mm, 223.52 mm): Symbol #FLG2 Pin 1 [Power output, Line]
+    @(52.07 mm, 142.24 mm): Symbol U2 Pin 9 [SDO/AD0, Bidirectional, Line]
+    @(355.60 mm, 170.18 mm): Symbol #FLG2 Pin 1 [Power output, Line]
+[lib_symbol_mismatch]: El símbolo 'BSS138' no coincide con la copia en la biblioteca 'Transistor_FET'
+    ; warning
+    @(85.09 mm, 232.41 mm): Symbol Q4 [BSS138]
 [lib_symbol_mismatch]: El símbolo 'AP2112K-1.8' no coincide con la copia en la biblioteca 'Regulator_Linear'
     ; warning
-    @(40.64 mm, 101.60 mm): Symbol U3 [AP2112K-1.8]
+    @(149.86 mm, 62.23 mm): Symbol U3 [AP2112K-1.8]
 [lib_symbol_mismatch]: El símbolo 'AO3401A' no coincide con la copia en la biblioteca 'Transistor_FET'
     ; warning
-    @(142.24 mm, 132.08 mm): Symbol Q3 [AO3401A]
+    @(170.18 mm, 232.41 mm): Symbol Q3 [AO3401A]
+[lib_symbol_mismatch]: El símbolo 'BSS138' no coincide con la copia en la biblioteca 'Transistor_FET'
+    ; warning
+    @(228.60 mm, 93.98 mm): Symbol Q1 [BSS138]
+[lib_symbol_mismatch]: El símbolo 'BSS138' no coincide con la copia en la biblioteca 'Transistor_FET'
+    ; warning
+    @(267.97 mm, 93.98 mm): Symbol Q2 [BSS138]
 [pin_to_pin]: Pines del tipo Bidirectional y Power output están conectados
     ; warning
-    @(157.48 mm, 33.02 mm): Symbol U1 Pin 5 [SDO, Bidirectional, Line]
-    @(40.64 mm, 223.52 mm): Symbol #FLG2 Pin 1 [Power output, Line]
-[lib_symbol_mismatch]: El símbolo 'BSS138' no coincide con la copia en la biblioteca 'Transistor_FET'
-    ; warning
-    @(193.04 mm, 101.60 mm): Symbol Q1 [BSS138]
-[lib_symbol_mismatch]: El símbolo 'BSS138' no coincide con la copia en la biblioteca 'Transistor_FET'
-    ; warning
-    @(193.04 mm, 132.08 mm): Symbol Q4 [BSS138]
-[lib_symbol_mismatch]: El símbolo 'BSS138' no coincide con la copia en la biblioteca 'Transistor_FET'
-    ; warning
-    @(243.84 mm, 101.60 mm): Symbol Q2 [BSS138]
+    @(342.90 mm, 54.61 mm): Symbol U1 Pin 5 [SDO, Bidirectional, Line]
+    @(355.60 mm, 170.18 mm): Symbol #FLG2 Pin 1 [Power output, Line]
 
  ** ERC messages: 7  Errors 0  Warnings 7
 

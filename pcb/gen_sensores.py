@@ -60,5 +60,17 @@ parts += [b(f"TP{i}", n, "Connector:TestPoint", TP, (7 + 5 * i if i else 7, 39.5
 parts += [part(f"#FLG{i}", "PWR_FLAG", "power:PWR_FLAG", "", (0, 0), {"1": n}) for i, n in enumerate(("+3V3", "GND", "+5V"), 1)]
 texts = [("GPS BE-180", 18, 16), ("TECSPACE", 18, 27), ("SENSORES revA", 18, 29)]
 
+HOJA = dict(titulo="Sensores: IMU, presión y GPS", bloques=[
+    ("Bus a la trasera", 25, 30), ("Regulador 1,8 V", 110, 30), ("Traductor I2C 3V3 / 1V8", 212, 30),
+    ("Presión y temperatura (0x76)", 305, 30), ("IMU (0x68)", 25, 110), ("Puntos de prueba", 262, 110),
+    ("GPS: interruptor de 5 V y conector", 25, 195)],
+    pos={"J1": (55, 62), "C7": (118, 62), "U3": (150, 62), "C8": (182, 62),
+         "R1": (228, 47), "Q1": (228, 94), "R2": (268, 47), "Q2": (268, 94),
+         "U1": (328, 62), "C1": (368, 62), "C2": (392, 62),
+         "U2": (65, 150), "C3": (125, 150), "C4": (152, 150), "C5": (179, 150), "C6": (206, 150),
+         "TP0": (272, 130), "TP1": (297, 130), "TP2": (322, 130), "TP3": (347, 130), "TP4": (372, 130),
+         "TP5": (272, 170), "TP6": (297, 170), "#FLG1": (330, 170), "#FLG2": (355, 170), "#FLG3": (380, 170),
+         "R4": (45, 232), "Q4": (85, 232), "R3": (130, 222), "Q3": (170, 232), "C9": (210, 232), "J2": (262, 232)})
+
 build(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sensores"), "sensores", (44, 44),
-      parts, texts, [], radio=4, vias=[(3, 3), (41, 3), (3, 34), (41, 34)], pista=0.15, aislamiento=0.205)
+      parts, texts, [], radio=4, hoja=HOJA, vias=[(3, 3), (41, 3), (3, 34), (41, 34)], pista=0.15, aislamiento=0.205)
