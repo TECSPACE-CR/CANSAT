@@ -19,6 +19,9 @@ W_TRAS = PISO["pds"] - 9.45                   # borde inferior de la trasera
 V_TRAS, L_TRAS = -26.2, 65.0                  # cara posterior y largo de la trasera
 TORN_TRAS = [(u, W_TRAS + x) for u in (-5, 5) for x in (4, 61)]
 BATERIA = (1.7, 1.4, 25.0, 40.0, 8.0)         # centro U, V y medidas (802540, supuesta)
+# Insertos térmicos M3 (medidas supuestas: cuerpo de 4,6 mm; ajustar INS_D al inserto comprado)
+INS_D, INS_L, INS_L_TRAS = 4.0, 4.0, 3.0       # agujero, largo y largo de los cuatro de la trasera
+LATON = (0.85, 0.68, 0.25)
 W_FIJ, ANG_FIJ = 9.0, (0, 90, 180)            # tornillos radiales tubo-base
 
 
@@ -32,10 +35,13 @@ def radial(r, d0, d1, ang, w):
     """Cilindro de radio r a lo largo del radio, de d0 a d1."""
     return b.Rot(0, 0, ang) * b.Pos((d0 + d1) / 2, 0, w) * b.Rot(0, 90, 0) * b.Cylinder(r, d1 - d0)
 
-def tuerca_v(u, w, v0, v1, af=5.7):
-    """Alojamiento hexagonal a lo largo de V, con los planos hacia los lados."""
-    hexa = b.extrude(b.Plane(origin=(u, v0, w), x_dir=(0, 0, 1), z_dir=(0, 1, 0)) * b.RegularPolygon(af / math.sqrt(3), 6), v1 - v0)
-    return hexa
+def insertos_radiales():
+    """Agujeros de los tornillos tubo-base: el inserto entra desde fuera y el tubo lo tapa."""
+    h = None
+    for ang in ANG_FIJ:
+        q = radial(INS_D / 2, R_AJ - INS_L - 0.6, 32, ang, W_FIJ) + radial(1.7, 25.2, 32, ang, W_FIJ)
+        h = q if h is None else h + q
+    return h
 
 def base(tornillos=M3):
     p = cil(R_EXT, 0, T_BASE)
@@ -46,7 +52,7 @@ def base(tornillos=M3):
         for sv in (-1, 1):
             cu, cv = u + su * (a / 2 + 0.4), v + sv * (l / 2 - 9)
             p += caja(min(cu, cu + su * 1.6), max(cu, cu + su * 1.6), cv - 3, cv + 3, T_BASE, T_BASE + 5)
-    # Tacos de los tornillos radiales, con tuerca M3 metida desde arriba
+    # Tacos de los tornillos radiales, con inserto M3
     for ang in ANG_FIJ:
         d0 = 24.6 if ang == 90 else 22.8
         p += b.Rot(0, 0, ang) * caja(d0, 32, -4.5, 4.5, T_BASE, 13) & cil(R_AJ, 0, 20) + cil(R_EXT, 0, T_BASE)
@@ -57,11 +63,8 @@ def base(tornillos=M3):
     p += esp
     p -= caja(-14.2, 14.2, V_TRAS - 0.1, -22.3, T_BASE, 20)    # sitio de la trasera
     for uu, ww in TORN_TRAS:
-        p -= b.Pos(uu, -29, ww) * b.Rot(90, 0, 0) * b.Cylinder(1.7, 12)
-        p -= tuerca_v(uu, ww, -34, V_TRAS - 1.2)
-    for ang in ANG_FIJ:
-        p -= radial(1.7, 23.6 if ang != 90 else 25.2, 32, ang, W_FIJ)
-        p -= b.Rot(0, 0, ang) * caja(26.6, 29.3, -2.9, 2.9, W_FIJ - 3.3, 14)
+        p -= b.Pos(uu, -29, ww) * b.Rot(90, 0, 0) * b.Cylinder(INS_D / 2, 12)  # la placa tapa el inserto
+    p -= insertos_radiales()
     for uu, vv in tornillos:
         p -= cil(1.7, -1, 10, uu, vv)
         p -= cil(3.2, -1, 2.4, uu, vv)
@@ -106,18 +109,23 @@ def tapa():
     p -= cil(1.6, w - 1, ALTO, 0, 14)                           # cordón para no perder la tapa
     return p
 
+def fijaciones():
+    """Tornillos de la trasera e insertos comunes a las dos variantes."""
+    h = [(radial(INS_D / 2, R_AJ - INS_L, R_AJ, ang, W_FIJ), LATON) for ang in ANG_FIJ]
+    for u, w in TORN_TRAS:
+        h.append((b.Pos(u, V_TRAS + 1.6 + 1.1, w) * b.Rot(90, 0, 0) * b.Cylinder(2.9, 2.2), (0.3, 0.3, 0.3)))
+        h.append((b.Pos(u, V_TRAS - 0.15 - INS_L_TRAS / 2, w) * b.Rot(90, 0, 0) * b.Cylinder(INS_D / 2, INS_L_TRAS), LATON))
+    return h
+
 def tornilleria():
-    """Separadores hexagonales M3, cabezas y tuercas (envolventes)."""
-    h = []
+    """Separadores hexagonales M3 y cabezas (envolventes)."""
+    h = fijaciones()
     hexa = lambda u, v, w0, w1: b.extrude(b.Plane(origin=(u, v, w0)) * b.RegularPolygon(5.5 / math.sqrt(3), 6), w1 - w0)
     for u, v in M3:
         niveles = [(T_BASE, PISO["pds"])] + [(PISO[n] + PCB, PISO[n] + PCB + SEP) for n in PISO]
         color = (0.95, 0.95, 0.92) if u < 0 else (0.80, 0.65, 0.30)   # nailon junto a la antena, latón al otro lado
         h += [(hexa(u, v, *n), color) for n in niveles]
         h += [(cil(2.9, 0.2, 2.4, u, v), (0.3, 0.3, 0.3)), (cil(2.9, MAMP + T_MAMP, MAMP + T_MAMP + 2.2, u, v), (0.3, 0.3, 0.3))]
-    for u, w in TORN_TRAS:
-        h.append((b.Pos(u, V_TRAS + 1.6 + 1.1, w) * b.Rot(90, 0, 0) * b.Cylinder(2.9, 2.2), (0.3, 0.3, 0.3)))
-        h.append((tuerca_v(u, w, V_TRAS - 1.2 - 2.4, V_TRAS - 1.2, 5.5), (0.6, 0.6, 0.6)))
     return h
 
 PIEZAS = {"base": base, "tubo": tubo, "mampara": mampara, "tapa": tapa}

@@ -39,7 +39,7 @@ u, v, a, l, h = c.BATERIA
 G["bateria"] = [(c.caja(u - a / 2, u + a / 2, v - l / 2, v + l / 2, c.T_BASE, c.T_BASE + h), (0.75, 0.76, 0.8))]
 G["tornillos"] = c.tornilleria()
 if RACK:
-    G["tuerca"] = [(rack.tuerca_frente(), (0.6, 0.6, 0.6))]
+    G["inserto"] = [(rack.inserto_frente(), c.LATON)]
 W2 = c.MAMP + c.T_MAMP
 G["servo"] = [(c.caja(-16, 16, 0, 12, W2, W2 + 23), (0.2, 0.35, 0.75))]  # SG90 acostado, envolvente supuesta
 TONO = {"base": (0.95, 0.55, 0.15), "tubo": (0.55, 0.7, 0.9), "mampara": (0.95, 0.55, 0.15), "tapa": (0.95, 0.55, 0.15), "jaula": (0.95, 0.55, 0.15), "frente": (0.85, 0.3, 0.2)}
@@ -106,7 +106,7 @@ if RACK:
 
 if RACK:  # el marco frontal también debe salir hacia adelante, sin su tornillo
     for dv in (1, 2, 4, 8, 14):
-        mov = [(q, q.bounding_box()) for q in (b.Pos(0, dv, 0) * s for s, _ in G["frente"] + G["tuerca"])]
+        mov = [(q, q.bounding_box()) for q in (b.Pos(0, dv, 0) * s for s, _ in G["frente"] + G["inserto"])]
         for g in ("jaula", "mampara"):
             t, peor = cruza(mov, C[g])
             if t:
