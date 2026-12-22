@@ -39,7 +39,7 @@ box(380, 660, 270, 90, "AMS: BME280", "0x76")
 box(890, 330, 260, 440, "OBCC", "XIAO ESP32-S3")
 box(1270, 360, 270, 90, "RFM95W 915 MHz", "OBCC")
 box(1270, 500, 270, 90, "Antena", "81,4 mm")
-box(1270, 660, 270, 90, "PDM: servo", "+ final de carrera")
+box(1270, 660, 270, 90, "PDM: servo", "+ final de carrera · 5 V")
 
 wire("potencia", [(270, 105), (325, 105), (325, 180), (380, 180)], "5 V USB", (282, 85))
 wire("potencia", [(270, 265), (325, 265), (325, 230), (380, 230)], "VBAT", (280, 288))
