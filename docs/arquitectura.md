@@ -100,7 +100,7 @@ Consumo y masa por módulo (placa más componentes): OBCC 79 mA y 14 g · PDS 3 
 
 ![Exoesqueleto](../mecanica/ensamble_exo.png)
 
-- Bloque inferior cerrado: pared maciza atrás y, delante, una tapa atornillada con panal (`mecanica/tapa_frontal.png`), calado donde no hay refuerzos. Los hexágonos van de punta para imprimir sin soportes.
+- Bloque inferior cerrado: pared maciza atrás y, delante, una tapa lisa atornillada (`mecanica/tapa_frontal.png`).
 - USB en una cara plana rotulada DATOS y CARGA: ventanas de 13,4 × 7,6 mm con bisel y túnel hasta el conector (cable supuesto de hasta 12,4 × 6,6 mm).
 - Atrás, ranura de 19 × 9 mm para medir en los nueve puntos de prueba de la trasera, con sus nombres en la serigrafía posterior. Los de PDS, OBCC y Sensores solo se alcanzan sacando el módulo.
 - El interruptor queda hundido y se acciona con una punta.
