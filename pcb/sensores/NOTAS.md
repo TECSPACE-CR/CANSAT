@@ -2,7 +2,7 @@
 
 - BME280 (0x76) e ICM-20948 (0x68) como chips. El ICM va a 1,8 V (AP2112K-1.8) con traductor I²C de dos BSS138.
 - SMD solo en la cara inferior. La cara superior lleva J2 (acodado THT) y el GPS **Beitian BE-180** (18 × 18 × 6,3 mm),
-  antena hacia arriba.
+  con la cara de componentes hacia arriba y la antena hacia la placa (pedido del usuario; recepción sin probar).
 - J2 (JST PH 6): 2 GND, 3 RX del GPS, 4 TX del GPS, 5 5 V conmutado; 1 (EN) y 6 (PPS) libres con el BE-180.
   El BE-180 tiene conector de 4 pines de 1 mm: hacer el cable por señal, no por posición, y comprobarlo con multímetro.
 - GPS_EN controla el 5 V del GPS (AO3401A + BSS138). Sin señal queda encendido.

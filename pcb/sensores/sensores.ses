@@ -8,6 +8,25 @@
     (component "Connector_JST:JST_PH_S6B-PH-K_1x06_P2.00mm_Horizontal"
       (place J2 922000 -620000 front 270)
     )
+    (component "Capacitor_SMD:C_0603_1608Metric"
+      (place C1 570000 -548000 back 0)
+      (place C2 570000 -614000 back 0)
+      (place C3 686000 -740000 back 0)
+      (place C4 724000 -730000 back 0)
+      (place C7 580000 -678000 back 0)
+      (place C8 580000 -744000 back 0)
+    )
+    (component "Resistor_SMD:R_0603_1608Metric"
+      (place R1 730000 -580000 back 0)
+      (place R2 660000 -580000 back 0)
+      (place R3 820000 -670000 back 0)
+      (place R4 780000 -770000 back 0)
+    )
+    (component "Capacitor_SMD:C_0603_1608Metric::1"
+      (place C5 648000 -710000 back 270)
+      (place C6 648000 -675000 back 270)
+      (place C9 865000 -750000 back 270)
+    )
     (component "TestPoint:TestPoint_Pad_D1.5mm"
       (place TP0 570000 -895000 back 0)
       (place TP1 620000 -895000 back 0)
@@ -17,11 +36,11 @@
       (place TP5 820000 -895000 back 0)
       (place TP6 870000 -895000 back 0)
     )
-    (component "Resistor_SMD:R_0603_1608Metric"
-      (place R1 730000 -580000 back 0)
-      (place R2 660000 -580000 back 0)
-      (place R3 820000 -670000 back 0)
-      (place R4 780000 -770000 back 0)
+    (component "Sensor_Motion:InvenSense_QFN-24_3x3mm_P0.4mm"
+      (place U2 690000 -700000 back 0)
+    )
+    (component "Package_LGA:Bosch_LGA-8_2.5x2.5mm_P0.65mm_ClockwisePinNumbering"
+      (place U1 570000 -580000 back 0)
     )
     (component "Package_TO_SOT_SMD:SOT-23"
       (place Q1 730000 -620000 back 0)
@@ -29,27 +48,8 @@
       (place Q3 820000 -710000 back 0)
       (place Q4 820000 -770000 back 0)
     )
-    (component "Capacitor_SMD:C_0603_1608Metric"
-      (place C1 570000 -548000 back 0)
-      (place C2 570000 -614000 back 0)
-      (place C3 686000 -740000 back 0)
-      (place C4 724000 -730000 back 0)
-      (place C7 580000 -678000 back 0)
-      (place C8 580000 -744000 back 0)
-    )
     (component "Package_TO_SOT_SMD:SOT-23-5"
       (place U3 580000 -710000 back 0)
-    )
-    (component "Capacitor_SMD:C_0603_1608Metric::1"
-      (place C5 648000 -710000 back 270)
-      (place C6 648000 -675000 back 270)
-      (place C9 865000 -750000 back 270)
-    )
-    (component "Package_LGA:Bosch_LGA-8_2.5x2.5mm_P0.65mm_ClockwisePinNumbering"
-      (place U1 570000 -580000 back 0)
-    )
-    (component "Sensor_Motion:InvenSense_QFN-24_3x3mm_P0.4mm"
-      (place U2 690000 -700000 back 0)
     )
   )
   (was_is
@@ -812,50 +812,6 @@
           )
         )
       )
-      (net "SDA_18"
-        (wire
-          (path B.Cu 1500
-            700000 -685000
-            701817 -683183
-            701817 -661942
-            669375 -629500
-          )
-        )
-        (wire
-          (path B.Cu 1500
-            651750 -580000
-            651750 -606398
-            669375 -624023
-            669375 -629500
-          )
-        )
-      )
-      (net INT
-        (wire
-          (path F.Cu 1500
-            870000 -884481
-            706914 -721395
-            678399 -721395
-          )
-        )
-        (wire
-          (path B.Cu 1500
-            680000 -715000
-            678399 -716601
-            678399 -721395
-          )
-        )
-        (via "Via[0-1]_600:300_um" 678399 -721395
-        )
-        (wire
-          (path B.Cu 1500
-            870000 -884481
-            870000 -895000
-          )
-        )
-        (via "Via[0-1]_600:300_um" 870000 -884481
-        )
-      )
       (net PGATE
         (wire
           (path F.Cu 1500
@@ -889,12 +845,21 @@
           )
         )
       )
-      (net REGOUT
+      (net "SDA_18"
         (wire
           (path B.Cu 1500
-            693750 -740000
-            688000 -734250
-            688000 -715000
+            700000 -685000
+            701817 -683183
+            701817 -661942
+            669375 -629500
+          )
+        )
+        (wire
+          (path B.Cu 1500
+            651750 -580000
+            651750 -606398
+            669375 -624023
+            669375 -629500
           )
         )
       )
@@ -944,6 +909,41 @@
             696000 -685000
             696000 -673025
           )
+        )
+      )
+      (net REGOUT
+        (wire
+          (path B.Cu 1500
+            693750 -740000
+            688000 -734250
+            688000 -715000
+          )
+        )
+      )
+      (net INT
+        (wire
+          (path F.Cu 1500
+            870000 -884481
+            706914 -721395
+            678399 -721395
+          )
+        )
+        (wire
+          (path B.Cu 1500
+            680000 -715000
+            678399 -716601
+            678399 -721395
+          )
+        )
+        (via "Via[0-1]_600:300_um" 678399 -721395
+        )
+        (wire
+          (path B.Cu 1500
+            870000 -884481
+            870000 -895000
+          )
+        )
+        (via "Via[0-1]_600:300_um" 870000 -884481
         )
       )
     )
