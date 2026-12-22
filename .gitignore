@@ -1,0 +1,9 @@
+auditoria/copias/
+auditoria/repo/
+__pycache__/
+# KiCad temporales
+*-backups/
+_autosave-*
+*.kicad_prl
+*.lck
+fp-info-cache
