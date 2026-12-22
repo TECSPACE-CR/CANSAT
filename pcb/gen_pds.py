@@ -1,5 +1,5 @@
 """PDS 44 x 44 mm: carga USB-C, batería 1S, medición (INA219), 3V3 (TPS631000) y 5 V (TPS61023).
-Etapa 1: esquemático y colocación. El cobre de los reguladores se traza después."""
+La potencia va trazada a mano (PISTAS); Freerouting solo rutea las señales."""
 import os
 from kicadgen import build
 
@@ -25,7 +25,7 @@ parts = [
     part("J1", "Bus 2x6", "Connector_Generic:Conn_02x06_Odd_Even",
          "Connector_PinSocket_2.00mm:PinSocket_2x06_P2.00mm_Horizontal", (17, 33.9), socket, 90),
     part("J2", "USB-C (carga)", "Connector:USB_C_Receptacle_USB2.0_16P",
-         "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal", (20, 4), usb, 180),
+         "Connector_USB:USB_C_Receptacle_HCTL_HC-TYPE-C-16P-01A", (20, 4), usb, 180, recortar=("A1", "A12", "B1", "B12"), modelo=("USB_C.step", (0, 0, 0), (0, 0, 0))),
     r("R1", "5k1", (13, 9), "CC1", "GND"), r("R2", "5k1", (27, 9), "CC2", "GND"),
     part("U3", "MCP73831", "Battery_Management:MCP73831-2-OT", "Package_TO_SOT_SMD:SOT-23-5", (7, 7),
          {"1": "STAT", "2": "GND", "3": "BAT_P", "4": "VBUS", "5": "PROG"}),
@@ -33,34 +33,35 @@ parts = [
     r("R3", "2k0 (500 mA)", (3, 10), "PROG", "GND", 90),
     r("R4", "1k", (13, 6), "VBUS", "LED_A"),
     part("D1", "CARGA rojo", "Device:LED", "LED_SMD:LED_0603_1608Metric", (13, 3), {"1": "STAT", "2": "LED_A"}),
+    # Vertical en la cara inferior: la batería va plana debajo de la placa y se enchufa desde abajo.
     part("J3", "Batería 1S JST PH", "Connector_Generic:Conn_01x02",
-         "Connector_JST:JST_PH_S2B-PH-K_1x02_P2.00mm_Horizontal", (7.5, 18), {"1": "BAT_IN", "2": "GND"}, 270),
-    part("Q1", "AO3401A (inversión)", "Transistor_FET:AO3401A", "Package_TO_SOT_SMD:SOT-23", (11.5, 14),
-         {"1": "GND", "2": "BAT_P", "3": "BAT_IN"}),
-    r("R5", "0R1 1 % 1206", (15.5, 18), "BAT_P", "VSYS", 90),
+         "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical", (7.5, 18), {"1": "BAT_IN", "2": "GND"}, 270, atras=True),
+    part("Q1", "AO3401A (inversión)", "Transistor_FET:AO3401A", "Package_TO_SOT_SMD:SOT-23", (11.5, 17),
+         {"1": "GND", "2": "BAT_P", "3": "BAT_IN"}, rot=180),
+    r("R5", "0R1 1 % 1206", (15.5, 18), "BAT_P", "VSYS", rot=270),
     part("U4", "INA219", "Sensor_Energy:INA219AxDCN", "Package_TO_SOT_SMD:SOT-23-8", (15.5, 13),
          {"1": "BAT_P", "2": "VSYS", "3": "GND", "4": "+3V3", "5": "SCL", "6": "SDA", "7": "GND", "8": "GND"}),
     c("C3", "100n", (20, 13), "+3V3"),
     part("SW1", "ON/OFF", "Switch:SW_SPDT", "Button_Switch_SMD:SW_SPDT_PCM12", (41.5, 8), {"1": "VSYS", "2": "EN", "3": "GND"}, 90),
     r("R6", "100k", (36, 8), "EN", "GND", 90),
     # 3V3: VFB 0,5 V -> 0,5 x (1 + 511/91) = 3,31 V
-    part("U1", "TPS631000", "TEC:TPS631000", "Package_TO_SOT_SMD:SOT-583-8", (25, 18),
+    part("U1", "TPS631000", "TEC:TPS631000", "Package_TO_SOT_SMD:SOT-583-8", (26, 19),
          {"1": "+3V3", "2": "LX2", "3": "LX1", "4": "VSYS", "5": "EN", "6": "GND", "7": "GND", "8": "FB33"}),
-    part("L1", "1uH >3 A", "Device:L", L, (25, 23), {"1": "LX1", "2": "LX2"}),
-    c("C4", "22u", (20.5, 19), "VSYS", CG, 90),
-    c("C5", "22u", (29.5, 17), "+3V3", CG, 90), c("C6", "22u", (32, 17), "+3V3", CG, 90),
-    r("R7", "511k", (29, 13), "+3V3", "FB33"), r("R8", "91k", (33, 13), "FB33", "GND"),
+    part("L1", "1uH >3 A", "Device:L", L, (22, 19), {"1": "LX2", "2": "LX1"}, rot=270),
+    c("C4", "22u", (26.2, 21.3), "VSYS", CG, rot=0),
+    c("C5", "22u", (26.2, 16.7), "+3V3", CG, rot=0), c("C6", "22u", (26.2, 14.6), "+3V3", CG, rot=0),
+    r("R7", "511k", (29.6, 17.0), "+3V3", "FB33", rot=90), r("R8", "91k", (29.6, 20.4), "FB33", "GND", rot=90),
     # 5 V: VREF 0,595 V -> 0,595 x (1 + 732/100) = 4,95 V
-    part("U2", "TPS61023", "TEC:TPS61023", "Package_TO_SOT_SMD:SOT-563", (35.5, 23),
+    part("U2", "TPS61023", "TEC:TPS61023", "Package_TO_SOT_SMD:SOT-563", (33.5, 26),
          {"1": "FB5", "2": "EN", "3": "VSYS", "4": "GND", "5": "SW5", "6": "+5V"}),
-    part("L2", "1uH >4 A", "Device:L", L, (35.5, 28), {"1": "VSYS", "2": "SW5"}),
-    c("C7", "10u", (31, 24), "VSYS", CG, 90),
-    c("C8", "22u", (39.5, 21), "+5V", CG, 90), c("C9", "22u", (42, 21), "+5V", CG, 90),
-    r("R9", "732k", (39.5, 27), "+5V", "FB5", 90), r("R10", "100k", (41.8, 27), "FB5", "GND", 90),
-    r("R11", "2k2", (33, 33), "+3V3", "LED_P"),
-    part("D2", "ON verde", "Device:LED", "LED_SMD:LED_0603_1608Metric", (38, 33), {"1": "GND", "2": "LED_P"}),
+    part("L2", "1uH >4 A", "Device:L", L, (33.5, 29.8), {"1": "VSYS", "2": "SW5"}, rot=0),
+    c("C7", "10u", (30.8, 25.6), "VSYS", CG, rot=90),
+    c("C8", "22u", (36.8, 25.75), "+5V", CG, rot=270), c("C9", "22u", (38.8, 25.75), "+5V", CG, rot=270),
+    r("R9", "732k", (31.5, 22.85), "+5V", "FB5", rot=0), r("R10", "100k", (34.6, 22.85), "FB5", "GND", rot=0),
+    r("R11", "2k2", (33, 34.5), "+3V3", "LED_P"),
+    part("D2", "ON verde", "Device:LED", "LED_SMD:LED_0603_1608Metric", (38, 34.5), {"1": "GND", "2": "LED_P"}),
 ]
-parts += [part(f"TP{i}", n, "Connector:TestPoint", TP, (7 + 5 * i, 40), {"1": n}, atras=True)
+parts += [part(f"TP{i}", n, "Connector:TestPoint", TP, (7 + 5 * i, 41.3), {"1": n}, atras=True)
           for i, n in enumerate(("VBUS", "BAT_P", "VSYS", "+3V3", "+5V", "GND", "EN"), 1)]
 parts += [part(f"#FLG{i}", "PWR_FLAG", "power:PWR_FLAG", "", (0, 0), {"1": n}) for i, n in enumerate(("GND", "VBUS", "VSYS"), 1)]
 texts = [("+", 9.8, 17), ("TECSPACE", 8, 29), ("PDS revA", 8, 31.5), ("ON", 40, 3)]
@@ -79,5 +80,33 @@ HOJA = dict(titulo="PDS: carga, batería, medición, 3V3 y 5 V", pos=POS, bloque
     ("Batería, protección y medición (0x40)", 25, 112), ("Bus a la trasera", 215, 112),
     ("3V3: buck-boost TPS631000", 25, 186), ("5 V: elevador TPS61023", 222, 186), ("Indicador y puntos de prueba", 25, 245)])
 
+PISTAS = [
+    # LX y SW: cuello corto en el pad y ancho hasta la bobina
+    ("LX2", 0.3, "F", [(25.26, 18.75), (24.6, 18.75), (23.7, 17.9)]), ("LX2", 1.0, "F", [(23.7, 17.9), (22.6, 17.47)]),
+    ("LX1", 0.3, "F", [(25.26, 19.25), (24.6, 19.25), (23.7, 20.1)]), ("LX1", 1.0, "F", [(23.7, 20.1), (22.6, 20.53)]),
+    ("SW5", 0.3, "F", [(34.21, 26.0), (35.1, 26.0), (35.1, 27.5)]), ("SW5", 1.0, "F", [(35.1, 27.5), (35.03, 29.0)]),
+    # 3V3: salida del TPS631000 y bajada por la cara B hasta el zócalo
+    ("+3V3", 0.3, "F", [(25.26, 18.25), (25.26, 17.6)]), ("+3V3", 0.9, "F", [(25.26, 17.6), (25.25, 16.7), (25.25, 14.6), (24.0, 14.9), (24.0, 13.9)]),
+    ("+3V3", 1.0, "B", [(24.0, 13.9), (24.0, 14.9), (24.0, 32.0), (28.6, 32.0), (28.6, 35.9), (27.0, 35.9)]),
+    # 5 V: salida del TPS61023 y bajada por la cara B
+    ("+5V", 0.3, "F", [(34.21, 25.5), (35.2, 25.15)]), ("+5V", 0.45, "F", [(35.2, 25.15), (36.0, 25.05)]),
+    ("+5V", 0.8, "F", [(36.0, 25.05), (36.8, 25.05), (38.8, 25.05), (40.6, 25.05), (40.6, 24.0)]),
+    ("+5V", 1.0, "B", [(40.6, 24.0), (40.6, 25.05), (40.6, 39.0), (25.0, 39.0), (25.0, 35.9)]),
+    # VSYS: del shunt a las entradas de los dos reguladores
+    ("VSYS", 1.2, "F", [(15.5, 18.83), (15.5, 23.5), (25.25, 23.5), (29.0, 23.5), (29.0, 28.0), (30.8, 28.0), (30.8, 26.55)]),
+    ("VSYS", 0.9, "F", [(25.25, 23.5), (25.25, 21.3)]), ("VSYS", 0.3, "F", [(25.25, 21.3), (25.26, 19.75)]),
+    ("VSYS", 0.3, "F", [(32.79, 26.5), (32.0, 26.5)]), ("VSYS", 0.9, "F", [(32.0, 26.5), (30.8, 26.55)]),
+    ("VSYS", 1.0, "F", [(30.8, 28.0), (31.97, 29.3)]),
+    # Batería: conector, protección y shunt; rama de carga al MCP73831
+    ("BAT_IN", 1.2, "F", [(7.5, 18.0), (9.0, 17.0), (10.56, 17.0)]),
+    ("BAT_P", 1.0, "F", [(12.44, 16.05), (14.2, 16.05), (15.5, 17.17)]),
+    ("BAT_P", 0.6, "F", [(5.86, 7.95), (6.05, 10.5), (6.05, 12.4), (12.44, 12.4), (12.44, 16.05)]),
+]
+VIAS = [(24.0, 14.9, "+3V3"), (24.0, 13.9, "+3V3"), (24.9, 13.9, "+3V3"), (40.6, 25.05, "+5V"), (40.6, 24.0, "+5V"), (39.8, 24.0, "+5V"),
+        (28.2, 16.7), (28.2, 14.6), (28.1, 21.3), (27.7, 19.0), (31.9, 24.3), (33.8, 27.35),
+        (36.8, 28.3), (37.8, 28.3), (38.8, 28.3)]
+PISTAS += [(red, 0.6, capa, pts) for capa in "FB" for red, pts in (("+3V3", [(24.0, 13.9), (24.9, 13.9)]), ("+5V", [(40.6, 24.0), (39.8, 24.0)]))]
+
 build(os.path.join(os.path.dirname(os.path.abspath(__file__)), "pds"), "pds", (44, 44),
-      parts, texts, [], radio=4, hoja=HOJA, rutear=False)
+      parts, texts, ["VBUS"], radio=4, hoja=HOJA, pistas=PISTAS, vias=VIAS, ancho=0.5,
+      pista=0.2, aislamiento=0.2)

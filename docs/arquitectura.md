@@ -84,6 +84,7 @@ Consumo y masa por módulo (placa más componentes): OBCC 79 mA y 14 g · PDS 3 
 - Placa trasera 100 × 28 mm, 3 ranuras a unos 25 mm de paso [S], sin posición fija por módulo.
 - `PCB_General_Rules.md` dice 42 × 48 mm; manda el requisito de S&A (44 × 44).
 - En Sensores, el BME280 va en el borde, ventilado y lejos del ICM y del conector.
+- Batería plana debajo de la PDS (ranura más baja), enchufada desde abajo: centro de masa bajo.
 - Todo por validar en 3D: apilado, batería, antena y compartimento del paracaídas.
 
 ## 9. Diagramas
