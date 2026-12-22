@@ -6,7 +6,34 @@ Autor: Aarón Salas · Coautor: Claude (Anthropic)
 
 Reglas: una idea por reel; el objeto en pantalla antes del segundo 1; cada término técnico va con una comparación; se dice siempre que es un satélite de práctica (no orbita) y que es una beta. Nada de «funciona» o «probado» hasta medirlo.
 
-## Reel 1 (principal, 30 s): «Un satélite del tamaño de una lata»
+## Públicos
+
+| Público | Qué le mueve | Mensaje | Tipo de video | Qué se le pide |
+|---|---|---|---|---|
+| **Universitarios** (primero) | Hacer algo real, que no sea otra tarea | «Aquí lo que estudiás se rompe, se arregla y vuela» | Reel de 35–40 s, un problema real y cómo se resolvió | Escribir o sumarse |
+| Profesores | Aprendizaje y resultados con rigor | «Un proyecto que junta varias carreras» | Video de 60–90 s, método y evidencias; mejor LinkedIn, correo o una charla | Asesorar, abrir su curso o laboratorio |
+| Colegio, por graduarse | Imaginarse en una carrera | «No hace falta saber: hace falta curiosidad» | Reel de 20–30 s, asombro y comparaciones | Seguir, venir a una feria |
+| Primer ingreso | Pertenecer, miedo a no saber lo suficiente | «Nadie llegó sabiendo» | Reel de 20–30 s con caras del equipo | Venir a la primera reunión |
+
+## Universitarios: «Nuestra antena perdía el 99 %» (38 s)
+
+Cuenta un error verdadero. Enseña ingeniería sin presumir y deja ver que hay sitio para varias carreras.
+
+| Tiempo | Imagen | Voz | Texto |
+|---|---|---|---|
+| 0–3 | Macro de la antena; la señal se apaga | «Esta antena perdía el 99 % de la señal.» | 99 % perdido |
+| 3–8 | La cámara se aleja: es un CanSat, junto a una lata | «Va dentro de este satélite de práctica, del tamaño de una lata.» | CanSat |
+| 8–14 | El resorte real y las ondas de la simulación | «No lo vimos en un examen. Lo vimos al simularla, antes de fabricarla.» | Simulado antes de fabricar |
+| 14–20 | El resorte pasa de 17 a 13 mm; las ondas crecen | «El resorte era 4 milímetros más largo de la cuenta. Cuatro.» | 17 mm → 13 mm |
+| 20–30 | Explosionada; cada grupo se ilumina con la voz | «Y así con todo: alguien diseña las placas, alguien programa, alguien imprime la estructura, alguien pelea con el paracaídas.» | Electrónica · Código · Mecánica · Paracaídas |
+| 30–35 | Se arma de golpe y cae | «Todavía no ha volado. Falta probarlo todo.» | Aún sin volar |
+| 35–38 | Logo | «¿Qué parte te tocaría a vos?» | Contanos tu carrera |
+
+Otros ganchos para probar con las mismas imágenes: «Cuatro milímetros casi nos dejan sin señal» · «Lo que no te enseñan de una antena» · «Esto no es una tarea».
+
+**Exactitud:** el 99 % y los 13 mm son de `simulacion/`, con medidas supuestas y sin medir. El texto «según nuestra simulación» debe verse entre 0 y 3 s. Con 13 mm mejora mucho, pero aún hay que ajustarla: no decir «arreglada». Antes de grabar, medir la antena real; si no mide 17 mm, este guion cambia.
+
+## Público general (30 s): «Un satélite del tamaño de una lata»
 
 | Tiempo | Imagen | Voz | Texto en pantalla |
 |---|---|---|---|
@@ -17,7 +44,7 @@ Reglas: una idea por reel; el objeto en pantalla antes del segundo 1; cada térm
 | 20–26 | Gira la puerta, sale el paracaídas, frena | «Y antes de tocar el suelo tiene que abrir esto. Si no abre… se acabó.» | Un solo intento |
 | 26–30 | Desciende; logo y BETA | «Lo estamos construyendo ahora. ¿Abrirá?» | Síguenos para ver la prueba |
 
-## Serie (15–25 s cada uno)
+## Ideas para la serie (15–25 s cada una)
 
 1. **«¿Qué lleva adentro?»** Gancho: «Abrimos un satélite.» Las piezas como partes del cuerpo. Cierre: «¿Qué le pondrías tú?»
 2. **«Cómo habla sin internet»** Gancho: «Esto no tiene wifi, ni chip, ni señal de celular.» Las ondas salen de la antena en todas direcciones: «como gritar en un estadio: te oyen aunque gires». Cierre: «¿Hasta dónde llegará? Lo vamos a medir.»
@@ -25,7 +52,7 @@ Reglas: una idea por reel; el objeto en pantalla antes del segundo 1; cada térm
 4. **«De la pantalla a la mano»** Gancho: «Hace un mes esto era un dibujo.» El render se funde con la pieza impresa real. Requiere tener las piezas.
 5. **«La prueba»** Grabación real, salga bien o mal. Es el pago de toda la serie: conviene prometerlo solo con fecha.
 
-Orden: 1 principal → qué lleva → cómo habla → paracaídas → de pantalla a mano → la prueba. Un post fijo (explosionada compacta) y una historia con encuesta acompañan cada reel.
+Orden sugerido: general → qué lleva → cómo habla → paracaídas → de pantalla a mano → la prueba. Un post fijo (explosionada compacta) y una historia con encuesta acompañan cada reel.
 
 ## Animación del paracaídas
 
