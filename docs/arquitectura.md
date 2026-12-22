@@ -39,7 +39,7 @@ Cambios respecto a las placas actuales:
 - **Sin cruce en la placa trasera**: TX y RX van rectos y cada módulo nombra el pin según este cuadro. Cualquier ranura sirve para cualquier módulo (bus paralelo).
 - **Pin 7** pasa de GPS_EN a PDM_FB (final de carrera del paracaídas, necesario para `OPEN_CONFIRMED`). El GPS se duerme por comando UBX. [S] comprobar que el módulo lo admite.
 - **Pin 12 (batería cruda) desaparece**: la batería y el INA219 quedan en la PDS.
-- Servo y final de carrera: conector de 4 vías (5V, PWM, GND, FB) en la placa trasera.
+- Servo: cabecera de 3 pines (señal, 5V, GND). Final de carrera: JST PH de 2 pines (FB, GND). Ambos en la placa trasera.
 
 ## 3. Pines del XIAO ESP32-S3
 
