@@ -8,7 +8,8 @@ parts = []
 for i, x in enumerate((12, 36, 60)):
     parts.append(dict(ref=f"J{i+1}", value=f"Ranura {i+1}", sym="Connector_Generic:Conn_02x06_Odd_Even",
                       fp="Connector_PinHeader_2.00mm:PinHeader_2x06_P2.00mm_Vertical", at=(x, 9), nets=BUS))
-parts[0]["sin_plano"] = parts[2]["sin_plano"] = ("11",)
+for p in parts:  # las ranuras toman GND por pista, no por el plano
+    p["sin_plano"] = ("2", "11")
 parts += [
     dict(ref="J4", value="Servo", sym="Connector_Generic:Conn_01x03",
          fp="Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical", at=(75, 5),

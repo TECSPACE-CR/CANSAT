@@ -1,6 +1,6 @@
 """Genera un proyecto KiCad (esquemático + PCB) desde una lista de componentes.
 Ejecutar con el Python de KiCad. Autorrutea con Freerouting y agrega planos de GND."""
-import json, os, re, subprocess, uuid
+import hashlib, json, os, re, subprocess, uuid
 import pcbnew
 
 KI = r"C:\Program Files\KiCad\10.0\share\kicad"
@@ -145,9 +145,15 @@ def build(folder, name, size, parts, texts, power):
     netclasses(base + ".kicad_pro", power)
 
     board = pcbnew.LoadBoard(base + ".kicad_pcb")
-    assert pcbnew.ExportSpecctraDSN(board, base + ".dsn")
-    subprocess.run([FREE, "-de", base + ".dsn", "-do", base + ".ses", "--gui.enabled=false", "--router.automatic_neckdown=false", "-mp", "30"],
-                   check=True, capture_output=True, timeout=300)
+    dsn, ses = base + ".dsn", base + ".ses"
+    clave = hashlib.sha256(json.dumps([size, parts, power], sort_keys=True).encode()).hexdigest()
+    previa = open(ses + ".clave").read() if os.path.exists(ses + ".clave") else ""
+    assert pcbnew.ExportSpecctraDSN(board, dsn)
+    if clave != previa or not os.path.exists(ses):  # solo rerutea si la placa cambió
+        subprocess.run([FREE, "-de", dsn, "-do", ses, "--gui.enabled=false", "--router.automatic_neckdown=false",
+                        "-mp", "30"], check=True, capture_output=True, timeout=300)
+        open(ses + ".clave", "w").write(clave)
+    os.remove(dsn)
     assert pcbnew.ImportSpecctraSES(board, base + ".ses")
     for t in board.GetTracks():  # Freerouting estrecha tramos junto a pads
         if t.GetClass() == "PCB_TRACK" and t.GetWidth() < mm(0.25):
@@ -188,5 +194,3 @@ def build(folder, name, size, parts, texts, power):
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     pcbnew.SaveBoard(base + ".kicad_pcb", board)
     netclasses(base + ".kicad_pro", power)
-    for ext in (".dsn", ".ses"):
-        os.remove(base + ext)
