@@ -39,8 +39,9 @@ Idea del equipo: dos medios cilindros de distinto radio; al girar, uno se escond
 
 - La cuna fija abarca 184° y guarda el paracaídas. La puerta abarca 180° y gira 178° por fuera, con 2° (1,1 mm) de traslape por lado; así, el borde no arrastra la tela.
 - La boca queda de 176° y 57,6 mm de ancho, abierta por el frente y por parte del techo.
-- Cámara: 29 mm de alto, 75 cm³, con piso y techo planos: ningún tornillo entra en ella.
-- El tirón del paracaídas va a la cuna fija, con el cordón amarrado a 11,5 mm del eje. El servo no lo carga.
+- Cámara: 29 mm de alto, 75 cm³, ningún tornillo entra en ella. Las argollas y sus nervios sobresalen menos de 9 mm del piso.
+- El cordón se amarra en el fondo de la cámara, en dos argollas del piso a 14,6 mm a cada lado del eje. Sale recto hacia arriba sin rozar el techo, y unos nervios llevan el tirón a la pared y a los M3 de la cuna. El servo no lo carga.
+- Los dos ramales deben unirse a 10 cm o más por encima del CanSat, para que no rocen el centro del techo.
 - Descubre el paracaídas, pero no lo empuja: depende del aire o de un resorte pequeño que lo saque hacia el frente.
 
 ### Eje de rotación
@@ -72,5 +73,6 @@ Las medidas M2 salen del modelo 3D del SG90; hay que medir los tornillos reales,
 - Probar con una caída si el aire saca el paracaídas; si no, sumar el resorte.
 - Medir el giro del servo real: la boca abre ese giro menos 2° (con 170° quedaría en 168°). Comprobar que mantiene la puerta cerrada con vibración.
 - Al ir por fuera, la puerta no puede girar mientras el CanSat esté dentro de un tubo o contenedor ajustado.
+- Medir el tirón de apertura: la resistencia del amarre se calculó con 50 N supuestos.
 - Dividir la cuna para imprimirla sin soportes difíciles, y sumar los apoyos de la cubierta a la bahía.
 - Pasar J4 a JST PH.
