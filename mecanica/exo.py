@@ -17,6 +17,8 @@ JUEGO = 0.2
 V_RIEL = 15.2                                # hasta aquí llegan los rieles; más adelante sujeta el peine de la puerta
 W_CIMA = 58.0                                # aquí empieza el bisel que apoya la bahía sobre la puerta
 W_PISO = MAMP + c.T_MAMP
+R_CABEZA = 32.8                              # cara de los tornillos avellanados, hundida 0,2
+LARGO = 6.0                                  # los doce tornillos son M3 x 6
 TORN_BAHIA = [(-25.8, -8.0), (25.8, -8.0), (25.8, 7.5)]       # verticales, desde el piso de la bahía al cuerpo
 TORN_ARRIBA, W_ARR = (40, 90, 140), 55.0     # radiales, puerta-bahía
 TORN_ABAJO, W_ABA = (35, 145), 8.5           # radiales, puerta-cuerpo
@@ -126,7 +128,7 @@ def puerta():
     p -= bisel(JUEGO)
     for ang, w in [(a, W_ARR) for a in TORN_ARRIBA] + [(a, W_ABA) for a in TORN_ABAJO]:
         p -= radial(1.7, 25, 36, ang, w)
-        p -= giro(ang, b.Pos(R_EXT - 0.85, 0, w) * b.Rot(0, 90, 0) * b.Cone(1.7, 3.3, 1.8))
+        p -= giro(ang, b.Pos(R_CABEZA - 0.225, 0, w) * b.Rot(0, 90, 0) * b.Cone(1.7, 4.15, 2.45))   # 90°, con 0,15 de juego
     return p
 
 def bahia():
@@ -142,12 +144,24 @@ def bahia():
             p -= caja(u - 2, u + 2, v - 1, v + 1, MAMP - 1, W_PISO + 1)
     return p
 
-def tornilleria(puerta_puesta=True):
+def sitios_tornillos():
+    """(origen, dirección de la punta): asiento de los de botón y cara de los avellanados."""
+    boton = [((u, v, W_PISO), (0, 0, -1)) for u, v in TORN_BAHIA] + [((u, V_TRAS + c.PCB, w), (0, -1, 0)) for u, w in c.TORN_TRAS]
+    avell = []
+    for angs, w in ((TORN_ARRIBA, W_ARR), (TORN_ABAJO, W_ABA)):
+        for a in angs:
+            x, y = math.cos(math.radians(a)), math.sin(math.radians(a))
+            avell.append(((R_CABEZA * x, R_CABEZA * y, w), (-x, -y, 0)))
+    return boton, avell
+
+def tornilleria():
     negro = (0.25, 0.25, 0.25)
-    h = [(cil(2.9, W_PISO, W_PISO + 2.2, u, v), negro) for u, v in TORN_BAHIA]
+    h = []
+    for o, d in sitios_tornillos()[0]:                           # envolvente del tornillo de botón, sin rosca
+        s = b.Pos(0, 0, -0.825) * b.Cylinder(2.85, 1.65) + b.Pos(0, 0, LARGO / 2) * b.Cylinder(1.5, LARGO)
+        h.append((b.Plane(origin=o, z_dir=d).location * s, negro))
     h += [(cil(INS_D / 2, MAMP - INS_L, MAMP, u, v), c.LATON) for u, v in TORN_BAHIA]
     for u, w in c.TORN_TRAS:
-        h.append((b.Pos(u, V_TRAS + 2.7, w) * b.Rot(90, 0, 0) * b.Cylinder(2.9, 2.2), negro))
         h.append((b.Pos(u, V_TRAS - 0.15 - INS_L / 2, w) * b.Rot(90, 0, 0) * b.Cylinder(INS_D / 2, INS_L), c.LATON))
     for angs, w in ((TORN_ARRIBA, W_ARR), (TORN_ABAJO, W_ABA)):
         for a in angs:
@@ -164,9 +178,9 @@ def sitios_insertos():
     return s
 
 def avellanados():
-    """Cabezas de los tornillos de la puerta (salen con ella)."""
-    return [(giro(a, b.Pos(R_EXT - 0.95, 0, w) * b.Rot(0, 90, 0) * b.Cone(1.6, 3.0, 1.6)), (0.25, 0.25, 0.25))
-            for angs, w in ((TORN_ARRIBA, W_ARR), (TORN_ABAJO, W_ABA)) for a in angs]
+    """Envolvente de los tornillos de la puerta (salen con ella)."""
+    s = b.Pos(0, 0, 0.75) * b.Cone(3.0, 1.5, 1.5) + b.Pos(0, 0, LARGO / 2) * b.Cylinder(1.5, LARGO)
+    return [(b.Plane(origin=o, z_dir=d).location * s, (0.25, 0.25, 0.25)) for o, d in sitios_tornillos()[1]]
 
 PIEZAS = {"cuerpo": cuerpo, "puerta": puerta, "bahia": bahia, "tapa": c.tapa}
 GIRO = {"cuerpo": 0, "puerta": 0, "bahia": 0, "tapa": 180}
