@@ -92,6 +92,15 @@ Consumo y masa por módulo (placa más componentes): OBCC 79 mA y 14 g · PDS 3 
 - `mecanica/ensamble.py` comprueba choques, envolvente, paso de los cables USB y masa (249 g, con supuestos).
 - Resistencia al golpe, ajuste de las piezas impresas y alcance de la antena: sin probar.
 
+### Variante rack (`mecanica/rack.py`, `ensamble.py --rack`)
+
+- Mismas placas, tubo y tapa. Los módulos entran por el frente en rieles impresos y se enchufan a la trasera; sin separadores.
+- Para sacar un módulo: quitar el tubo (3 tornillos), un tornillo del marco frontal y tirar de la placa.
+- Tres varillas M3 unen base y mampara; la izquierda en nailon por la antena. El cordón del paracaídas va a las dos de acero.
+- Los rieles solo abrazan 1,2 mm del borde, y se interrumpen por la antena, el interruptor y el conector del GPS.
+- El GPS se pega a la placa con espuma adhesiva y sale con ella.
+- Sin probar: ajuste de los rieles y resistencia al golpe (los módulos no van atornillados).
+
 ## 9. Diagramas
 
 - `bloques_contexto.png`: CanSat como caja única.

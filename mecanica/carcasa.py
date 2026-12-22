@@ -37,7 +37,7 @@ def tuerca_v(u, w, v0, v1, af=5.7):
     hexa = b.extrude(b.Plane(origin=(u, v0, w), x_dir=(0, 0, 1), z_dir=(0, 1, 0)) * b.RegularPolygon(af / math.sqrt(3), 6), v1 - v0)
     return hexa
 
-def base():
+def base(tornillos=M3):
     p = cil(R_EXT, 0, T_BASE)
     p += cil(R_AJ, T_BASE, T_BASE + 3) - cil(29.2, T_BASE, T_BASE + 3)
     # Marco de la batería: solo las esquinas, para que respire y salga el cable
@@ -62,7 +62,7 @@ def base():
     for ang in ANG_FIJ:
         p -= radial(1.7, 23.6 if ang != 90 else 25.2, 32, ang, W_FIJ)
         p -= b.Rot(0, 0, ang) * caja(26.6, 29.3, -2.9, 2.9, W_FIJ - 3.3, 14)
-    for uu, vv in M3:
+    for uu, vv in tornillos:
         p -= cil(1.7, -1, 10, uu, vv)
         p -= cil(3.2, -1, 2.4, uu, vv)
     return p
@@ -83,14 +83,14 @@ def tubo():
         p -= b.Rot(0, 0, ang) * b.Pos(R_EXT - 0.75, 0, W_FIJ) * b.Rot(0, 90, 0) * b.Cone(1.7, 3.2, 1.7)
     return p
 
-def mampara():
+def mampara(tornillos=M3):
     p = cil(R_AJ, MAMP, MAMP + T_MAMP) - caja(-18, 18, -33, -21.9, MAMP, MAMP + T_MAMP)
     # Marco del BE-180 (18 x 18 mm); entre GPS y mampara va espuma de unos 3 mm
     u0, u1, v0, v1 = -13.3, 5.3, -2.9, 15.7
     w0 = PISO["sensores"] + 4
     p += caja(u0 - 1.2, u1 + 1.2, v0 - 1.2, v1 + 1.2, w0, MAMP) - caja(u0, u1, v0, v1, w0, MAMP)
     p -= caja(u1 - 1, u1 + 2, 2.0, 11.0, w0, MAMP)              # salida del cable
-    for u, v in M3:
+    for u, v in tornillos:
         p -= cil(1.7, MAMP - 1, MAMP + 4, u, v)
     for u in (-9, 9):                                           # bridas para el servo acostado
         for v in (-9, 18.5):
@@ -124,12 +124,15 @@ PIEZAS = {"base": base, "tubo": tubo, "mampara": mampara, "tapa": tapa}
 # Giro para imprimir sin soportes: base y tubo de pie; mampara y tapa con la cara exterior abajo
 GIRO = {"base": 0, "tubo": 0, "mampara": 180, "tapa": 180}
 
-if __name__ == "__main__":
-    os.makedirs(f"{AQUI}/carcasa", exist_ok=True)
-    for n, f in PIEZAS.items():
+def exportar(piezas, giro, carpeta):
+    os.makedirs(f"{AQUI}/{carpeta}", exist_ok=True)
+    for n, f in piezas.items():
         s = f()
         k = s.bounding_box()
         print(f"{n:8s} sólidos {len(s.solids())} válido {s.is_valid} volumen {s.volume / 1000:5.1f} cm3  PETG macizo {s.volume * 1.27e-3:5.1f} g  W {k.min.Z:.1f} a {k.max.Z:.1f}")
-        b.export_step(s, f"{AQUI}/carcasa/{n}.step")
-        g = b.Rot(GIRO[n], 0, 0) * s
-        b.export_stl(b.Pos(0, 0, -g.bounding_box().min.Z) * g, f"{AQUI}/carcasa/{n}.stl", tolerance=0.05)
+        b.export_step(s, f"{AQUI}/{carpeta}/{n}.step")
+        g = b.Rot(giro[n], 0, 0) * s
+        b.export_stl(b.Pos(0, 0, -g.bounding_box().min.Z) * g, f"{AQUI}/{carpeta}/{n}.stl", tolerance=0.05)
+
+if __name__ == "__main__":
+    exportar(PIEZAS, GIRO, "carcasa")
