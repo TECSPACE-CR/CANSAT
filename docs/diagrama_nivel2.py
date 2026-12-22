@@ -116,7 +116,7 @@ chip(1740, 340, 135, 100, "RFM95W", "915 MHz")
 line("spi", (1690, 370), (1740, 370)); text(1715, 352, "SPI", 15, True, C["spi"])
 line("dig", (1740, 415), (1690, 415)); arrow("dig", 1690, 415, -1, 0)
 text(1715, 433, "DIO0", 15, True, C["dig"])
-chip(1940, 340, 140, 100, "Antena", "81,4 mm")
+chip(1940, 340, 140, 100, "Antena", "de resorte")
 line("rf", (1875, 390), (1940, 390)); arrow("rf", 1940, 390, 1, 0)
 
 # Sensores (ADS + AMS)

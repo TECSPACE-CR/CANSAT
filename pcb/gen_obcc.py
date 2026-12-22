@@ -1,4 +1,4 @@
-"""OBCC 44 x 44 mm: XIAO ESP32-S3 soldado en la cara F, RFM95W-915 en la B, antena de alambre y zócalo acodado al bus."""
+"""OBCC 44 x 44 mm: XIAO ESP32-S3 soldado en la cara F, RFM95W-915 en la B, antena de resorte y zócalo acodado al bus."""
 import os
 from kicadgen import build
 
@@ -27,19 +27,21 @@ parts = [
     part("U1", "RFM95W-915S2", "RF_Module:RFM95W-915S2", "RF_Module:HOPERF_RFM9XW_SMD", (22, 14),
          {"1": "GND", "2": "MISO", "3": "MOSI", "4": "SCK", "5": "NSS", "6": "RESET", "8": "GND",
           "9": "ANT", "10": "GND", "13": "+3V3", "14": "DIO0"}, atras=True, modelo=("RFM95_LoRa_Fusion.step", (-8, 8, 0), (-90, 0, 0))),
-    part("TP1", "ANT 81,4 mm", "Connector:TestPoint", TP, (6, 21), {"1": "ANT"}),
+    part("TP1", "Antena de resorte", "Connector:TestPoint", TP, (6, 21), {"1": "ANT"}, atras=True,
+         modelo=("antena_resorte.step", (0, 0, 0), (0, 0, 90))),
     part("TP2", "RESET", "Connector:TestPoint", TP, (33, 27), {"1": "RESET"}),
     part("TP3", "DIO0", "Connector:TestPoint", TP, (33, 31), {"1": "DIO0"}),
     part("D1", "SS14", "Device:D_Schottky", "Diode_SMD:D_SMA", (37, 8), {"1": "XIAO_5V", "2": "+5V"}, 90),
     part("C3", "10u", "Device:C", C, (37, 15), {"1": "XIAO_5V", "2": "GND"}, 90),
     part("C1", "10u", "Device:C", C, (9.5, 11), {"1": "+3V3", "2": "GND"}, atras=True),
     part("C2", "100n", "Device:C", C, (9.5, 14), {"1": "+3V3", "2": "GND"}, atras=True),
-    part("R1", "4k7", "Device:R", R, (8, 29), {"1": "+3V3", "2": "SCL"}),
-    part("R2", "4k7", "Device:R", R, (8, 32), {"1": "+3V3", "2": "SDA"}),
+    part("R1", "4k7", "Device:R", R, (14, 28), {"1": "+3V3", "2": "SCL"}),
+    part("R2", "4k7", "Device:R", R, (14, 31), {"1": "+3V3", "2": "SDA"}),
 ]
 parts += [part(f"#FLG{i}", "PWR_FLAG", "power:PWR_FLAG", "", (0, 0), {"1": n}) for i, n in enumerate(("+3V3", "GND"), 1)]
-texts = [("USB", 22, 1.3), ("TECSPACE", 36.5, 35), ("OBCC revA", 36.5, 37), ("ANT", 6, 24),
+texts = [("USB", 22, 1.3), ("TECSPACE", 36.5, 35), ("OBCC revA", 36.5, 37), ("ANT", 10, 21),
          ("RST", 36.6, 27), ("DIO0", 36.9, 31)]
 
 build(os.path.join(os.path.dirname(os.path.abspath(__file__)), "obcc"), "obcc", (44, 44),
-      parts, texts, ["+3V3", "+5V", "XIAO_5V", "GND", "ANT"], radio=4)
+      parts, texts, ["+3V3", "+5V", "XIAO_5V", "GND", "ANT"], radio=4,
+      sin_cobre=[(0, 23.5, 10.5, 42)])

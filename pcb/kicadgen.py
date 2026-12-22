@@ -91,7 +91,7 @@ def netclasses(pro, power):
     json.dump(d, open(pro, "w", encoding="utf-8"), indent=2)
 
 
-def build(folder, name, size, parts, texts, power, radio=0):
+def build(folder, name, size, parts, texts, power, radio=0, sin_cobre=()):
     shutil.copy(os.path.join(os.path.dirname(folder), "pcbway.kicad_dru"), os.path.join(folder, name + ".kicad_dru"))
     base = os.path.join(folder, name)
     libs = schematic(base + ".kicad_sch", name, parts)
@@ -180,12 +180,29 @@ def build(folder, name, size, parts, texts, power, radio=0):
         t.SetTextSize(pcbnew.VECTOR2I(mm(1), mm(1)))
         t.SetTextThickness(mm(0.15))
         board.Add(t)
+    for x0, y0, x1, y1 in sin_cobre:  # zonas sin pistas, vías ni plano (antena)
+        k0 = pcbnew.ZONE(board)
+        k0.SetIsRuleArea(True)
+        capas = pcbnew.LSET()
+        capas.AddLayer(pcbnew.F_Cu)
+        capas.AddLayer(pcbnew.B_Cu)
+        k0.SetLayerSet(capas)
+        k0.SetDoNotAllowTracks(True)
+        k0.SetDoNotAllowVias(True)
+        k0.SetDoNotAllowZoneFills(True)
+        k0.SetDoNotAllowPads(False)
+        k0.SetDoNotAllowFootprints(False)
+        o = k0.Outline()
+        o.NewOutline()
+        for q in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)):
+            o.Append(P(*q))
+        board.Add(k0)
     pcbnew.SaveBoard(base + ".kicad_pcb", board)
     netclasses(base + ".kicad_pro", power)
 
     board = pcbnew.LoadBoard(base + ".kicad_pcb")
     dsn, ses = base + ".dsn", base + ".ses"
-    clave = hashlib.sha256(json.dumps([size, parts, power], sort_keys=True).encode()).hexdigest()
+    clave = hashlib.sha256(json.dumps([size, parts, power, sin_cobre], sort_keys=True).encode()).hexdigest()
     previa = open(ses + ".clave").read() if os.path.exists(ses + ".clave") else ""
     assert pcbnew.ExportSpecctraDSN(board, dsn)
     if clave != previa or not os.path.exists(ses):  # solo rerutea si la placa cambió
@@ -212,7 +229,7 @@ def build(folder, name, size, parts, texts, power, radio=0):
         board.Add(z)
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     # vías de costura donde ambas capas tienen cobre de GND con margen
-    zones = list(board.Zones())
+    zones = [z for z in board.Zones() if not z.GetIsRuleArea()]
     ring = [(0, 0)] + [(dx * 0.6, dy * 0.6) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy]
     holes = [p.GetPosition() for f in board.GetFootprints() for p in f.Pads()]
     y = 1.5
