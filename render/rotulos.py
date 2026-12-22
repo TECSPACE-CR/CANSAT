@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 RENDER = os.path.dirname(os.path.abspath(__file__))
 FUENTE = "C:/Windows/Fonts/bahnschrift.ttf"
-BLANCO, CLARO, GRIS, AMBAR = (244, 245, 247), (214, 218, 224), (162, 168, 178), (244, 170, 62)
+BLANCO, GRIS, AMBAR = (244, 245, 247), (162, 168, 178), (244, 170, 62)
 TINTA = (14, 16, 20)
 
 # (grupo, lado en explosion.py, texto): los textos de mecanica/explosion.py; el lado lo decide rotular()
@@ -57,7 +57,7 @@ def espaciado(d, xy, texto, f, color, extra):
 
 def identidad(u, ancho_logo=300, derecha=False, claro=False, titulo_cansat=True):
     """Bloque de identidad recortado, sobre transparente. u = unidad de tamaño; claro = para fondo claro."""
-    titulo, cuerpo, suave = (TINTA, TINTA, (66, 71, 80)) if claro else (BLANCO, CLARO, GRIS)
+    titulo, suave = (TINTA, (66, 71, 80)) if claro else (BLANCO, GRIS)
     logo = Image.open(os.path.join(RENDER, "recursos", "logo_tecspace_blanco.png")).convert("RGBA")
     w = round(ancho_logo * u)
     logo = logo.resize((w, round(w * logo.height / logo.width)), Image.LANCZOS)     # proporción intacta
@@ -65,7 +65,7 @@ def identidad(u, ancho_logo=300, derecha=False, claro=False, titulo_cansat=True)
         negro = Image.new("RGBA", logo.size, (0, 0, 0, 255))
         negro.putalpha(logo.getchannel("A"))
         logo = negro
-    ft, fb, fa, fs = letra(92 * u, "Bold"), letra(25 * u, "SemiBold"), letra(29 * u), letra(25 * u)
+    ft, fb, fs = letra(92 * u, "Bold"), letra(25 * u, "SemiBold"), letra(25 * u)
     capa = Image.new("RGBA", (round(900 * u), round(520 * u)))
     d = ImageDraw.Draw(capa)
     base = capa.width - 20 * u if derecha else 20 * u
@@ -84,12 +84,6 @@ def identidad(u, ancho_logo=300, derecha=False, claro=False, titulo_cansat=True)
     cy += 74 * u
     nota = "Diseño preliminar, no definitivo"
     d.text((px(fs.getlength(nota)), cy), nota, font=fs, fill=suave, anchor="ls")
-    cy += 52 * u
-    for rol, quien in (("Autor: ", "Aarón Salas"), ("Coautor: ", "Claude (Anthropic)")):
-        a = px(fa.getlength(rol + quien))
-        d.text((a, cy), rol, font=fa, fill=suave, anchor="ls")
-        d.text((a + fa.getlength(rol), cy), quien, font=fa, fill=cuerpo, anchor="ls")
-        cy += 40 * u
     return capa.crop(capa.getbbox())
 
 
