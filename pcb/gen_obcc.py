@@ -26,7 +26,7 @@ parts = [
          modelo=("XIAO-ESP32S3.step", (15.03, 8.70, 0.25), (-90, 0, -90))),
     part("U1", "RFM95W-915S2", "RF_Module:RFM95W-915S2", "RF_Module:HOPERF_RFM9XW_SMD", (22, 14),
          {"1": "GND", "2": "MISO", "3": "MOSI", "4": "SCK", "5": "NSS", "6": "RESET", "8": "GND",
-          "9": "ANT", "10": "GND", "13": "+3V3", "14": "DIO0"}, atras=True, modelo=("RFM95W.step", (0, 0, 0), (0, 0, 0))),
+          "9": "ANT", "10": "GND", "13": "+3V3", "14": "DIO0"}, atras=True, modelo=("RFM95_LoRa_Fusion.step", (-8, 8, 0), (-90, 0, 0))),
     part("TP1", "ANT 81,4 mm", "Connector:TestPoint", TP, (6, 21), {"1": "ANT"}),
     part("TP2", "RESET", "Connector:TestPoint", TP, (33, 27), {"1": "RESET"}),
     part("TP3", "DIO0", "Connector:TestPoint", TP, (33, 31), {"1": "DIO0"}),

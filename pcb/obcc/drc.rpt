@@ -1,5 +1,5 @@
 ** Drc report for obcc.kicad_pcb **
-** Created on 2026-12-21T22:39:52 **
+** Created on 2026-12-21T22:54:20 **
 ** Report includes: Errors, Warnings, Exclusions **
 
 ** Found 25 DRC violations **
@@ -7,6 +7,18 @@
     Rule: restricciones de configuración de placa para serigrafía; warning
     @(72.0000 mm, 51.3000 mm): PCB text 'USB' on F.Silkscreen
     @(67.9787 mm, 50.9530 mm): Segment of A1 on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(63.0800 mm, 71.5130 mm): Segment of A1 on F.Silkscreen
+    @(63.9150 mm, 60.4600 mm): Pad 3 [DIO0] of A1 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(63.0800 mm, 71.5130 mm): Segment of A1 on F.Silkscreen
+    @(63.9150 mm, 63.0000 mm): Pad 4 [NSS] of A1 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(63.0800 mm, 71.5130 mm): Segment of A1 on F.Silkscreen
+    @(63.9150 mm, 65.5400 mm): Pad 5 [SDA] of A1 on F.Cu
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; warning
     @(63.0800 mm, 71.5130 mm): Segment of A1 on F.Silkscreen
@@ -23,18 +35,6 @@
     Local override; warning
     @(63.0800 mm, 71.5130 mm): Segment of A1 on F.Silkscreen
     @(63.9150 mm, 57.9200 mm): Pad 2 [GPS_EN] of A1 on F.Cu
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; warning
-    @(63.0800 mm, 71.5130 mm): Segment of A1 on F.Silkscreen
-    @(63.9150 mm, 60.4600 mm): Pad 3 [DIO0] of A1 on F.Cu
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; warning
-    @(63.0800 mm, 71.5130 mm): Segment of A1 on F.Silkscreen
-    @(63.9150 mm, 63.0000 mm): Pad 4 [NSS] of A1 on F.Cu
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; warning
-    @(63.0800 mm, 71.5130 mm): Segment of A1 on F.Silkscreen
-    @(63.9150 mm, 65.5400 mm): Pad 5 [SDA] of A1 on F.Cu
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; warning
     @(80.8600 mm, 71.5130 mm): Segment of A1 on F.Silkscreen
@@ -85,12 +85,16 @@
     @(83.0000 mm, 77.0000 mm): PTH pad 1 [RESET] of TP2
 [silk_overlap]: Margen de serigrafía (regla 'Pad to Silkscreen' margen 0,1500 mm; real 0,1400 mm)
     Rule: Pad to Silkscreen; warning
-    @(83.0000 mm, 81.0000 mm): Circle of TP3 on F.Silkscreen
-    @(83.0000 mm, 81.0000 mm): PTH pad 1 [DIO0] of TP3
-[silk_overlap]: Margen de serigrafía (regla 'Pad to Silkscreen' margen 0,1500 mm; real 0,1400 mm)
-    Rule: Pad to Silkscreen; warning
     @(56.0000 mm, 71.0000 mm): Circle of TP1 on F.Silkscreen
     @(56.0000 mm, 71.0000 mm): PTH pad 1 [ANT] of TP1
+[silk_overlap]: Margen de serigrafía (regla 'Pad to Silkscreen' margen 0,1500 mm; real 0,1400 mm)
+    Rule: Pad to Silkscreen; warning
+    @(83.0000 mm, 81.0000 mm): Circle of TP3 on F.Silkscreen
+    @(83.0000 mm, 81.0000 mm): PTH pad 1 [DIO0] of TP3
+[silk_overlap]: Margen de serigrafía (regla 'Pad to Silkscreen' margen 0,1500 mm; real 0,0050 mm)
+    Rule: Pad to Silkscreen; warning
+    @(63.9000 mm, 55.9000 mm): Segment of U1 on B.Silkscreen
+    @(64.4750 mm, 57.0000 mm): Pad 16 [unconnected-(U1-DIO2-Pad16)] of U1 on B.Cu
 [silk_overlap]: Margen de serigrafía (regla 'Pad to Silkscreen' margen 0,1500 mm; real 0,0050 mm)
     Rule: Pad to Silkscreen; warning
     @(63.9000 mm, 72.1000 mm): Segment of U1 on B.Silkscreen
@@ -99,10 +103,6 @@
     Rule: Pad to Silkscreen; warning
     @(80.1000 mm, 71.7000 mm): Segment of U1 on B.Silkscreen
     @(79.5250 mm, 71.0000 mm): Pad 8 [GND] of U1 on B.Cu
-[silk_overlap]: Margen de serigrafía (regla 'Pad to Silkscreen' margen 0,1500 mm; real 0,0050 mm)
-    Rule: Pad to Silkscreen; warning
-    @(63.9000 mm, 55.9000 mm): Segment of U1 on B.Silkscreen
-    @(64.4750 mm, 57.0000 mm): Pad 16 [unconnected-(U1-DIO2-Pad16)] of U1 on B.Cu
 
 ** Found 0 unconnected pads **
 
