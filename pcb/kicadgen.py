@@ -33,7 +33,8 @@ def block(text, start):
 
 def symbol(lib_id):
     lib, name = lib_id.split(":")
-    text = open(f"{KI}/symbols/{lib}.kicad_sym", encoding="utf-8").read()
+    propio = os.path.join(PROPIAS, lib + ".kicad_sym")
+    text = open(propio if os.path.exists(propio) else f"{KI}/symbols/{lib}.kicad_sym", encoding="utf-8").read()
     s = block(text, text.index(f'(symbol "{name}"'))
     parent = re.search(r'\(extends "([^"]+)"\)', s)
     if parent:  # aplana el símbolo derivado sobre su base
@@ -104,7 +105,7 @@ def netclasses(pro, power, pista=0.25, aislamiento=0.22):
     json.dump(d, open(pro, "w", encoding="utf-8"), indent=2)
 
 
-def build(folder, name, size, parts, texts, power, radio=0, sin_cobre=(), vias=(), pista=0.25, aislamiento=0.22, hoja=None):
+def build(folder, name, size, parts, texts, power, radio=0, sin_cobre=(), vias=(), pista=0.25, aislamiento=0.22, hoja=None, rutear=True):
     shutil.copy(os.path.join(os.path.dirname(folder), "pcbway.kicad_dru"), os.path.join(folder, name + ".kicad_dru"))
     base = os.path.join(folder, name)
     libs = schematic(base + ".kicad_sch", name, parts, hoja)
@@ -112,6 +113,8 @@ def build(folder, name, size, parts, texts, power, radio=0, sin_cobre=(), vias=(
                                    ("fp-lib-table", "fp_lib_table", {c["fp"].split(":")[0] for c in parts if c["fp"]}, ("footprints", ".pretty"))):
         rows = "".join(f'(lib (name "{n}")(type "KiCad")(uri "${{KICAD10_{ext[0][:-1].upper()}_DIR}}/{n}{ext[1]}")(options "")(descr ""))' for n in sorted(items))
         for n in items:
+            if table == "sym-lib-table" and os.path.exists(os.path.join(PROPIAS, n + ".kicad_sym")):
+                rows = rows.replace(f"${{KICAD10_SYMBOL_DIR}}/{n}.kicad_sym", f"${{KIPRJMOD}}/../lib/{n}.kicad_sym")
             if table == "fp-lib-table" and os.path.isdir(os.path.join(PROPIAS, n + ".pretty")):
                 rows = rows.replace(f"${{KICAD10_FOOTPRINT_DIR}}/{n}.pretty", f"${{KIPRJMOD}}/../lib/{n}.pretty")
         open(os.path.join(folder, table), "w", encoding="utf-8").write(f"({key} (version 7){rows})\n")
@@ -220,6 +223,8 @@ def build(folder, name, size, parts, texts, power, radio=0, sin_cobre=(), vias=(
         board.Add(k0)
     pcbnew.SaveBoard(base + ".kicad_pcb", board)
     netclasses(base + ".kicad_pro", power, pista, aislamiento)
+    if not rutear:  # solo esquemático y colocación
+        return
 
     board = pcbnew.LoadBoard(base + ".kicad_pcb")
     dsn, ses = base + ".dsn", base + ".ses"
