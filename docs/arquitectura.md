@@ -98,6 +98,10 @@ Consumo y masa por módulo (placa más componentes): OBCC 79 mA y 14 g · PDS 3 
 
 ### Estructura elegida: rack en bloque cerrado (`mecanica/exo.py`, `ensamble_exo.py`)
 
+![Vista explosionada](../mecanica/explosion.png)
+
+Vista explosionada con la compuerta giratoria, que sigue siendo un concepto (`mecanica/explosion.py`).
+
 ![Exoesqueleto](../mecanica/ensamble_exo.png)
 
 - Bloque inferior cerrado: pared maciza atrás y, delante, una tapa lisa atornillada (`mecanica/tapa_frontal.png`).
