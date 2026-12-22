@@ -62,7 +62,7 @@ texts = [("GPS BE-180", 18, 16), ("TECSPACE", 18, 27), ("SENSORES revA", 18, 29)
 
 HOJA = dict(titulo="Sensores: IMU, presión y GPS", bloques=[
     ("Bus a la trasera", 25, 30), ("Regulador 1,8 V", 110, 30), ("Traductor I2C 3V3 / 1V8", 212, 30),
-    ("Presión y temperatura (0x76)", 305, 30), ("IMU (0x68)", 25, 110), ("Puntos de prueba", 262, 110),
+    ("Presión y temperatura (0x76)", 305, 30), ("IMU (0x68)", 25, 110), ("Puntos de prueba", 262, 118),
     ("GPS: interruptor de 5 V y conector", 25, 195)],
     pos={"J1": (55, 62), "C7": (118, 62), "U3": (150, 62), "C8": (182, 62),
          "R1": (228, 47), "Q1": (228, 94), "R2": (268, 47), "Q2": (268, 94),
