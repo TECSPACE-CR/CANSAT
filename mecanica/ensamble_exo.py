@@ -167,7 +167,7 @@ vista("e5.png", (0.6, 0.8, 0.28), foco=88, dist=560, mueve=dict(tapa=(0, 0, 75),
 vista("e6.png", (0.12, 0.8, 0.62), quita=("puerta", "cabezas", "tapa", "bahia", "servo", "pds", "obcc", "sensores"), foco=30, dist=215)
 im = Image.new("RGB", (2700, 2540), "white")
 d, f = ImageDraw.Draw(im), ImageFont.truetype("arialbd.ttf", 36)
-for i, t in enumerate(("Tapa calada y USB", "Ranura de puntos de prueba", "Interruptor", "Módulos saliendo", "Despiece", "Rieles y batería en la trasera")):
+for i, t in enumerate(("Tapa frontal y USB", "Ranura de puntos de prueba", "Interruptor", "Módulos saliendo", "Despiece", "Rieles y batería en la trasera")):
     x, y, n = i % 3 * 900, i // 3 * 1270, f"{AQUI}/e{i + 1}.png"
     im.paste(Image.open(n), (x, y + 70))
     d.text((x + 450, y + 35), t, font=f, fill="black", anchor="mm")

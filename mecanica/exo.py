@@ -1,7 +1,7 @@
 """Estructura con rack, Ø66 x 122 mm en PETG con insertos M3. El bloque de la electrónica es cerrado.
 - cuerpo:  base, espaldar de la trasera, paredes con rieles en C para los bordes laterales y pared posterior maciza,
            con una ranura para medir en los puntos de prueba de la trasera.
-- puerta:  tapa delantera con panal calado y ventanas USB; sus peines muerden las esquinas delanteras de cada placa.
+- puerta:  tapa delantera lisa con ventanas USB; sus peines muerden las esquinas delanteras de cada placa.
 - bahia:   compartimento cerrado del paracaídas; su piso cierra el rack por arriba.
 - tapa:    la misma de carcasa.py (liga y servo).
 Los módulos entran por el frente y se enchufan a la trasera. Ejes de carcasa.py; ángulos: 0 = U+, 90 = frente."""
@@ -149,30 +149,6 @@ def panel_usb(p):
         p -= b.extrude(b.Plane(origin=(u, V_PLANO, w), x_dir=(-1, 0, 0), z_dir=(0, 1, 0)) * b.Text(texto, 3.4, font="Arial", font_style=b.FontStyle.BOLD), -0.6)
     return p
 
-def panal(lado=4.6, nervio=1.5, hondo=1.0):
-    """Hexágonos de punta hacia arriba (sin soportes). Calados en la pared libre; en bajorrelieve sobre los peines."""
-    paso_w = (lado + nervio) * math.sqrt(3) / 2
-    paso_a = math.degrees((lado + nervio) / R_EXT)
-    m, alto = math.degrees(lado / 2 / R_EXT), lado / math.sqrt(3)
-    hexa = b.Rot(0, 90, 0) * b.extrude(b.RegularPolygon(lado / 2, 6, major_radius=False, rotation=0), 8)
-    r = []
-    for fila in range(8):
-        w = 10.6 + fila * paso_w
-        for k in range(-9, 10):
-            a = 90 + (k + (fila % 2) / 2) * paso_a
-            u = R_EXT * math.cos(math.radians(a))
-            if not A0 + 3.5 + m < a < A1 - 3.5 - m or w + alto > 49.5:
-                continue
-            if 45 < a < 135 and u - lado / 2 < 10.6 and u + lado / 2 > -12.1 and w - alto < 41.8:      # panel USB
-                continue
-            if any(abs(a - q) < 7.5 + m and w - alto < 13.8 for q in TORN_ABAJO):                      # tornillos
-                continue
-            if a - m < 27.5 and a + m > 3 and w - alto < SW_W + 5.2 and w + alto > SW_W - 5.2:         # interruptor
-                continue
-            ciego = any(abs(a - q) < 8.6 + m for q in (45, 135)) or w - alto < 13.4 or w + alto > 46.2
-            r.append(giro(a, b.Pos(R_EXT - hondo if ciego else 28, 0, w) * hexa))
-    return r
-
 def puerta():
     w0, w1 = T_BASE + 0.1, W_CIMA + 3
     p = tubo(R_EXT, R_IN, w0, w1) & arco(A0 + 0.4, A1 - 0.4, 0, 80)
@@ -192,10 +168,6 @@ def puerta():
         p += refuerzo(ang, w)
         p -= radial(1.7, 25, 36, ang, w)
         p -= radial(CAB_D / 2 + 0.25, R_ASIENTO, 36, ang, w)
-    for h in panal():                        # uno por uno: el corte en bloque falla sin avisar
-        antes, q = p.volume, p - h
-        assert len(q.solids()) == 1 and 0 < antes - q.volume < 90, "corte del panal fallido"
-        p = q
     return p
 
 def bahia():
