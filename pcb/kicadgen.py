@@ -1,0 +1,192 @@
+"""Genera un proyecto KiCad (esquemático + PCB) desde una lista de componentes.
+Ejecutar con el Python de KiCad. Autorrutea con Freerouting y agrega planos de GND."""
+import json, os, re, subprocess, uuid
+import pcbnew
+
+KI = r"C:\Program Files\KiCad\10.0\share\kicad"
+os.environ.setdefault("KICAD10_FOOTPRINT_DIR", KI + r"\footprints")
+FREE = os.path.expandvars(r"%LOCALAPPDATA%\freerouting\freerouting.exe")
+mm = pcbnew.FromMM
+uid = lambda *k: str(uuid.uuid5(uuid.NAMESPACE_URL, "/".join(map(str, k))))
+
+
+def block(text, start):
+    depth, i, quoted = 0, start, False
+    while True:
+        ch = text[i]
+        if quoted:
+            if ch == "\\":
+                i += 1
+            elif ch == '"':
+                quoted = False
+        elif ch == '"':
+            quoted = True
+        elif ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+            if not depth:
+                return text[start:i + 1]
+        i += 1
+
+
+def symbol(lib_id):
+    lib, name = lib_id.split(":")
+    text = open(f"{KI}/symbols/{lib}.kicad_sym", encoding="utf-8").read()
+    s = block(text, text.index(f'(symbol "{name}"'))
+    assert "(extends " not in s, lib_id
+    pins = {}
+    for m in re.finditer(r"\(pin\s+\w+\s+\w+", s):
+        p = block(s, m.start())
+        x, y, a = map(float, re.search(r"\(at ([-\d.]+) ([-\d.]+) ([-\d.]+)\)", p).groups())
+        pins[re.search(r'\(number "([^"]+)"', p).group(1)] = (x, y, int(a))
+    return s.replace(f'(symbol "{name}"', f'(symbol "{lib_id}"', 1), pins
+
+
+def schematic(path, name, parts):
+    root = uid(name, "root")
+    libs, body = {}, []
+    for i, c in enumerate(parts):
+        libs.setdefault(c["sym"], symbol(c["sym"]))
+        sx, sy = 40.64 + 50.8 * (i % 5), 40.64 + 30.48 * (i // 5)
+        ref = c["ref"]
+        prop = lambda k, v, dy, hide: (
+            f'(property "{k}" "{v}" (at {sx} {sy + dy:.2f} 0){" (hide yes)" if hide else ""} '
+            f'(effects (font (size 1.27 1.27))))')
+        body.append(
+            f'(symbol (lib_id "{c["sym"]}") (at {sx} {sy} 0) (unit 1) (in_bom {"no" if c["ref"].startswith(("TP", "H")) else "yes"}) (on_board yes) (dnp no)'
+            f' (uuid "{uid(name, ref)}")' + prop("Reference", ref, -12.7, False) + prop("Value", c["value"], 12.7, False)
+            + prop("Footprint", c["fp"], 0, True)
+            + f'(instances (project "{name}" (path "/{root}" (reference "{ref}") (unit 1)))))')
+        for num, (px, py, a) in libs[c["sym"]][1].items():
+            x, y = round(sx + px, 2), round(sy - py, 2)
+            net = c["nets"].get(num)
+            if net is None:
+                body.append(f'(no_connect (at {x} {y}) (uuid "{uid(name, ref, num)}"))')
+            else:
+                ang = {0: 180, 180: 0, 90: 270, 270: 90}[a]
+                just = "right" if ang in (180, 270) else "left"
+                body.append(f'(global_label "{net}" (shape passive) (at {x} {y} {ang})'
+                            f' (effects (font (size 1.27 1.27)) (justify {just})) (uuid "{uid(name, ref, num)}"))')
+    open(path, "w", encoding="utf-8", newline="\n").write(
+        f'(kicad_sch (version 20250114) (generator "eeschema") (uuid "{root}") (paper "A4")\n'
+        f'(lib_symbols {" ".join(s for s, _ in libs.values())})\n' + "\n".join(body)
+        + '\n(sheet_instances (path "/" (page "1"))))\n')
+    return libs
+
+
+def netclasses(pro, power):
+    d = json.load(open(pro, encoding="utf-8"))
+    base = d["net_settings"]["classes"][0]
+    base.update(track_width=0.25, clearance=0.22, via_diameter=0.6, via_drill=0.3)
+    d["net_settings"]["classes"] = [base, {**base, "name": "Potencia", "track_width": 1.0, "priority": 0}]
+    d["net_settings"]["netclass_patterns"] = [{"netclass": "Potencia", "pattern": p} for p in power]
+    json.dump(d, open(pro, "w", encoding="utf-8"), indent=2)
+
+
+def build(folder, name, size, parts, texts, power):
+    base = os.path.join(folder, name)
+    libs = schematic(base + ".kicad_sch", name, parts)
+    for table, key, items, ext in (("sym-lib-table", "sym_lib_table", {c["sym"].split(":")[0] for c in parts}, ("symbols", ".kicad_sym")),
+                                   ("fp-lib-table", "fp_lib_table", {c["fp"].split(":")[0] for c in parts}, ("footprints", ".pretty"))):
+        rows = "".join(f'(lib (name "{n}")(type "KiCad")(uri "${{KICAD10_{ext[0][:-1].upper()}_DIR}}/{n}{ext[1]}")(options "")(descr ""))' for n in sorted(items))
+        open(os.path.join(folder, table), "w", encoding="utf-8").write(f"({key} (version 7){rows})\n")
+    W, H = size
+    X0, Y0 = 50, 50
+    P = lambda x, y: pcbnew.VECTOR2I(mm(X0 + x), mm(Y0 + y))
+    board = pcbnew.NewBoard(base + ".kicad_pcb")
+    nets = {}
+
+    def net(n):
+        if n not in nets:
+            nets[n] = pcbnew.NETINFO_ITEM(board, n)
+            board.Add(nets[n])
+        return nets[n]
+
+    for c in parts:
+        lib, fpn = c["fp"].split(":")
+        fp = pcbnew.FootprintLoad(f"{KI}/footprints/{lib}.pretty", fpn)
+        fp.SetFPID(pcbnew.LIB_ID(lib, fpn))
+        fp.SetReference(c["ref"])
+        fp.SetValue(c["value"])
+        fp.SetPath(pcbnew.KIID_PATH("/" + uid(name, c["ref"])))
+        fp.Reference().SetVisible(False)
+        board.Add(fp)
+        fp.SetPosition(P(*c["at"]))
+        fp.SetOrientationDegrees(c.get("rot", 0))
+        for pad in fp.Pads():
+            num = pad.GetNumber()
+            if pad.GetAttribute() == pcbnew.PAD_ATTRIB_PTH:
+                d, sz = pad.GetDrillSize(), pad.GetSize()
+                pad.SetSize(pcbnew.VECTOR2I(max(sz.x, d.x + mm(0.52)), max(sz.y, d.y + mm(0.52))))
+            if num in c.get("sin_plano", ()):  # ya va unido por pista
+                pad.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_NONE)
+            if num in c["nets"]:
+                pad.SetNet(net(c["nets"][num]))
+            elif num in libs[c["sym"]][1]:
+                pad.SetNet(net(f"unconnected-({c['ref']}-Pin_{num}-Pad{num})"))
+    corners = [(0, 0), (W, 0), (W, H), (0, H)]
+    for a, b in zip(corners, corners[1:] + corners[:1]):
+        s = pcbnew.PCB_SHAPE(board, pcbnew.SHAPE_T_SEGMENT)
+        s.SetStart(P(*a))
+        s.SetEnd(P(*b))
+        s.SetLayer(pcbnew.Edge_Cuts)
+        s.SetWidth(mm(0.1))
+        board.Add(s)
+    for txt, x, y in texts:
+        t = pcbnew.PCB_TEXT(board)
+        t.SetText(txt)
+        t.SetPosition(P(x, y))
+        t.SetLayer(pcbnew.F_SilkS)
+        t.SetTextSize(pcbnew.VECTOR2I(mm(1), mm(1)))
+        t.SetTextThickness(mm(0.15))
+        board.Add(t)
+    pcbnew.SaveBoard(base + ".kicad_pcb", board)
+    netclasses(base + ".kicad_pro", power)
+
+    board = pcbnew.LoadBoard(base + ".kicad_pcb")
+    assert pcbnew.ExportSpecctraDSN(board, base + ".dsn")
+    subprocess.run([FREE, "-de", base + ".dsn", "-do", base + ".ses", "--gui.enabled=false", "--router.automatic_neckdown=false", "-mp", "30"],
+                   check=True, capture_output=True, timeout=300)
+    assert pcbnew.ImportSpecctraSES(board, base + ".ses")
+    for t in board.GetTracks():  # Freerouting estrecha tramos junto a pads
+        if t.GetClass() == "PCB_TRACK" and t.GetWidth() < mm(0.25):
+            t.SetWidth(mm(0.25))
+    gnd = board.FindNet("GND")
+    for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
+        z = pcbnew.ZONE(board)
+        z.SetLayer(layer)
+        z.SetNet(gnd)
+        z.SetMinThickness(mm(0.2))
+        z.SetThermalReliefGap(mm(0.2))
+        z.SetThermalReliefSpokeWidth(mm(0.4))
+        o = z.Outline()
+        o.NewOutline()
+        for c in corners:
+            o.Append(P(*c))
+        board.Add(z)
+    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+    # vías de costura donde ambas capas tienen cobre de GND con margen
+    zones = list(board.Zones())
+    ring = [(0, 0)] + [(dx * 0.6, dy * 0.6) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy]
+    holes = [p.GetPosition() for f in board.GetFootprints() for p in f.Pads()]
+    y = 1.5
+    while y < H - 1:
+        x = 1.5
+        while x < W - 1:
+            if all(z.HitTestFilledArea(z.GetLayer(), P(x + dx, y + dy), 0) for z in zones for dx, dy in ring) \
+                    and all((P(x, y) - h).EuclideanNorm() > mm(2.2) for h in holes) \
+                    and not any(t.HitTest(P(x, y), mm(0.7)) for t in board.GetTracks()):
+                v = pcbnew.PCB_VIA(board)
+                v.SetPosition(P(x, y))
+                v.SetDrill(mm(0.3))
+                v.SetWidth(mm(0.6))
+                v.SetNet(gnd)
+                board.Add(v)
+            x += 3
+        y += 3
+    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+    pcbnew.SaveBoard(base + ".kicad_pcb", board)
+    netclasses(base + ".kicad_pro", power)
+    for ext in (".dsn", ".ses"):
+        os.remove(base + ext)
