@@ -1,0 +1,175 @@
+[
+ {
+  "nombre": "resorte actual (17 mm)",
+  "Z": [
+   22.4747663742283,
+   556.7602239667858
+  ],
+  "ganancia_dBi": 1.1753292624838914,
+  "eficiencia": 0.8783287840103225,
+  "potencia_que_entra": 0.014259076091830525,
+  "realizada_dBi": -17.283756871711656,
+  "tramos": 311
+ },
+ {
+  "nombre": "resorte actual, malla más fina",
+  "Z": [
+   26.264185974946237,
+   646.3901018543688
+  ],
+  "ganancia_dBi": 1.1570762721595105,
+  "eficiencia": 0.8742087366005611,
+  "potencia_que_entra": 0.012399400337165134,
+  "realizada_dBi": -17.90891690570006,
+  "tramos": 384
+ },
+ {
+  "nombre": "actual + PDS y sensores en el bus",
+  "Z": [
+   49.68318450891466,
+   1058.9945648025277
+  ],
+  "ganancia_dBi": 1.825423748205851,
+  "eficiencia": 0.8717786042909066,
+  "potencia_que_entra": 0.008782554556748479,
+  "realizada_dBi": -18.738367688934076,
+  "tramos": 591
+ },
+ {
+  "nombre": "resorte de 5 mm",
+  "Z": [
+   1.9259056935136587,
+   -313.6232971096532
+  ],
+  "ganancia_dBi": 1.7440906102666416,
+  "eficiencia": 0.9671548454214945,
+  "potencia_que_entra": 0.0038115661210372798,
+  "realizada_dBi": -22.44487480890491,
+  "tramos": 191,
+  "resonancias": []
+ },
+ {
+  "nombre": "resorte de 6 mm",
+  "Z": [
+   2.089794401951359,
+   -279.7698293834944
+  ],
+  "ganancia_dBi": 1.7158340383808581,
+  "eficiencia": 0.9617544983991171,
+  "potencia_que_entra": 0.005160973509220623,
+  "realizada_dBi": -21.1568496627794,
+  "tramos": 201,
+  "resonancias": []
+ },
+ {
+  "nombre": "resorte de 7 mm",
+  "Z": [
+   2.3394994731354606,
+   -246.25085740555633
+  ],
+  "ganancia_dBi": 1.6868409577763206,
+  "eficiencia": 0.9569924711773342,
+  "potencia_que_entra": 0.007382580570637232,
+  "realizada_dBi": -19.631077088368997,
+  "tramos": 211,
+  "resonancias": [
+   1396297893.916112
+  ]
+ },
+ {
+  "nombre": "resorte de 8 mm",
+  "Z": [
+   2.6452970760555696,
+   -212.0217898647619
+  ],
+  "ganancia_dBi": 1.6569620132744118,
+  "eficiencia": 0.9520822556370825,
+  "potencia_que_entra": 0.011085636494356121,
+  "realizada_dBi": -17.895431649973503,
+  "tramos": 221,
+  "resonancias": [
+   1271291114.1202178
+  ]
+ },
+ {
+  "nombre": "resorte de 9 mm",
+  "Z": [
+   2.9507149831861716,
+   -175.63466864706925
+  ],
+  "ganancia_dBi": 1.6172459386740732,
+  "eficiencia": 0.9455663851908375,
+  "potencia_que_entra": 0.01753699657191765,
+  "realizada_dBi": -15.943201890484968,
+  "tramos": 231,
+  "resonancias": [
+   1169660999.543209
+  ]
+ },
+ {
+  "nombre": "resorte de 10 mm",
+  "Z": [
+   3.355666801844109,
+   -136.31237010101498
+  ],
+  "ganancia_dBi": 1.5736336227380758,
+  "eficiencia": 0.9388686551866583,
+  "potencia_que_entra": 0.03132055365501607,
+  "realizada_dBi": -13.468072072268406,
+  "tramos": 241,
+  "resonancias": [
+   1085256366.9046183
+  ]
+ },
+ {
+  "nombre": "resorte de 12 mm",
+  "Z": [
+   4.68307992850497,
+   -42.4230914758863
+  ],
+  "ganancia_dBi": 1.4838162077546033,
+  "eficiencia": 0.9254665789123776,
+  "potencia_que_entra": 0.19553741414433956,
+  "realizada_dBi": -5.603885116010251,
+  "tramos": 261,
+  "resonancias": [
+   953391832.0282711
+  ]
+ },
+ {
+  "nombre": "hilo recto de 70 mm",
+  "Z": [
+   15.270932388220995,
+   -71.52075004965694
+  ],
+  "ganancia_dBi": 1.7174250207273598,
+  "eficiencia": 0.9921676175756564,
+  "potencia_que_entra": 0.3257620894841131,
+  "realizada_dBi": -3.1535695597145703,
+  "tramos": 162
+ },
+ {
+  "nombre": "hilo recto de 76 mm",
+  "Z": [
+   19.37031405438861,
+   -45.19587445735974
+  ],
+  "ganancia_dBi": 1.7385964193999563,
+  "eficiencia": 0.9927210040743036,
+  "potencia_que_entra": 0.5651517235336361,
+  "realizada_dBi": -0.7397530166057298,
+  "tramos": 162
+ },
+ {
+  "nombre": "hilo recto de 82 mm",
+  "Z": [
+   24.720389063865692,
+   -17.62071904435224
+  ],
+  "ganancia_dBi": 1.7614773185541068,
+  "eficiencia": 0.9932149449583666,
+  "potencia_que_entra": 0.838885531017861,
+  "realizada_dBi": 0.9985043566514256,
+  "tramos": 162
+ }
+]
