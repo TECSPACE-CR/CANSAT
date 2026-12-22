@@ -1,10 +1,10 @@
-# PDS revB · 44 × 44 mm, 2 capas
+# PDS revC · 44 × 44 mm, 2 capas
 
-USB-C → MCP73831 (500 mA) → batería 1S → Q1 (inversión) → R5 0,1 Ω (INA219, 0x40) → TPS631000 (3V3) y TPS61023 (5 V).
-SW1 apaga los dos reguladores. La potencia está trazada a mano (`PISTAS` en `pcb/gen_pds.py`).
+Batería 1S (trasera, pines 5 y 12 del bus) → Q1 (inversión) → R5 0,1 Ω (INA219, 0x40) → TPS631000 (3V3) y TPS61023 (5 V).
+El USB-C carga la batería por el MCP73831 (500 mA), en el mismo nodo después de Q1. SW1 apaga los dos reguladores. La potencia está trazada a mano (`PISTAS` en `pcb/gen_pds.py`).
 
-- **Batería:** plana debajo de la placa (unos 8 × 25 × 40 mm); J3 es vertical en la cara inferior. Ranura más baja.
-  El orden + / − del JST PH cambia según el proveedor: medir antes de conectar (pin 1, pad cuadrado = +).
+- **Batería:** se enchufa en la trasera, no aquí. Usar solo la ranura 1.
+- Para probar la PDS suelta hay que alimentar los pines 1 u 8 (+) y 2 u 11 (−) del zócalo J1.
 - Q1 no protege si la batería se invierte con el USB conectado.
 - Pines y valores de TPS631000 (SLVSFH3C) y TPS61023 (SLVSF14B): hojas de datos de TI.
 
@@ -18,3 +18,7 @@ SW1 apaga los dos reguladores. La potencia está trazada a mano (`PISTAS` en `pc
 - Cuatro agujeros M3 en (4, 4), (40, 4), (4, 40) y (40, 40), sin pistas bajo la cabeza. Separadores de 10 mm (12 mm bajo la PDS).
 - Reguladores comparados a ojo con los ejemplos de TI (SLVSFH3C fig. 7-24, SLVSF14B fig. 10-1). SW5 pasa ahora bajo el TPS61023 y C8/C9 quedan más cerca.
 - El plano de tierra encerrado por VSYS queda unido con vías. Interruptor en y = 13,5.
+
+## revC
+- Sale J3 (JST de la batería); BAT_IN entra por los pines 1 y 8 de J1 (5 y 12 de la trasera), pista de 1,0 a 1,2 mm.
+- Los GND de J1 entran al plano con pista de 1 mm: por ahí vuelve la corriente de la batería.

@@ -1,20 +1,23 @@
 ** Drc report for trasera.kicad_pcb **
-** Created on 2026-12-22T07:54:51 **
+** Created on 2026-12-22T09:24:25 **
 ** Report includes: Errors, Warnings, Exclusions **
 
-** Found 9 DRC violations **
+** Found 10 DRC violations **
+[lib_footprint_mismatch]: La huella 'JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical' no coincide con la copia en la biblioteca 'Connector_JST'
+    Local override; warning
+    @(54.2000 mm, 74.7000 mm): Footprint J5
 [silk_overlap]: Margen de serigrafía (regla 'Pad to Silkscreen' margen 0,1500 mm; real 0,1400 mm)
     Rule: Pad to Silkscreen; warning
     @(92.4000 mm, 60.5000 mm): Circle of TP2 on F.Silkscreen
     @(92.4000 mm, 60.5000 mm): PTH pad 1 [+5V] of TP2
 [silk_overlap]: Margen de serigrafía (regla 'Pad to Silkscreen' margen 0,1500 mm; real 0,1400 mm)
     Rule: Pad to Silkscreen; warning
-    @(92.4000 mm, 64.0000 mm): Circle of TP3 on F.Silkscreen
-    @(92.4000 mm, 64.0000 mm): PTH pad 1 [GND] of TP3
-[silk_overlap]: Margen de serigrafía (regla 'Pad to Silkscreen' margen 0,1500 mm; real 0,1400 mm)
-    Rule: Pad to Silkscreen; warning
     @(92.4000 mm, 67.5000 mm): Circle of TP4 on F.Silkscreen
     @(92.4000 mm, 67.5000 mm): PTH pad 1 [SCL] of TP4
+[silk_overlap]: Margen de serigrafía (regla 'Pad to Silkscreen' margen 0,1500 mm; real 0,1400 mm)
+    Rule: Pad to Silkscreen; warning
+    @(92.4000 mm, 64.0000 mm): Circle of TP3 on F.Silkscreen
+    @(92.4000 mm, 64.0000 mm): PTH pad 1 [GND] of TP3
 [silk_overlap]: Margen de serigrafía (regla 'Pad to Silkscreen' margen 0,1500 mm; real 0,1400 mm)
     Rule: Pad to Silkscreen; warning
     @(96.6000 mm, 65.7500 mm): Circle of TP8 on F.Silkscreen

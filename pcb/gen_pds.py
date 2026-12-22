@@ -1,9 +1,9 @@
-"""PDS 44 x 44 mm: carga USB-C, batería 1S, medición (INA219), 3V3 (TPS631000) y 5 V (TPS61023).
+"""PDS 44 x 44 mm: carga USB-C, batería 1S (llega por el bus), medición (INA219), 3V3 (TPS631000) y 5 V (TPS61023).
 La potencia va trazada a mano (PISTAS); Freerouting solo rutea las señales."""
 import os
 from kicadgen import ESQUINAS, build, m3
 
-BUS = {1: "+3V3", 2: "GND", 3: "+5V", 4: "SCL", 6: "SDA", 11: "GND"}
+BUS = {1: "+3V3", 2: "GND", 3: "+5V", 4: "SCL", 5: "BAT_IN", 6: "SDA", 11: "GND", 12: "BAT_IN"}
 socket = {str(13 - pin): net for pin, net in BUS.items()}  # mismo criterio que la OBCC
 
 R = "Resistor_SMD:R_0603_1608Metric"
@@ -33,9 +33,6 @@ parts = [
     r("R3", "2k0 (500 mA)", (9.6, 8.2), "PROG", "GND"),
     r("R4", "1k", (13, 6), "VBUS", "LED_A"),
     part("D1", "CARGA rojo", "Device:LED", "LED_SMD:LED_0603_1608Metric", (13, 3), {"1": "STAT", "2": "LED_A"}),
-    # Vertical en la cara inferior: la batería va plana debajo de la placa y se enchufa desde abajo.
-    part("J3", "Batería 1S JST PH", "Connector_Generic:Conn_01x02",
-         "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical", (7.5, 18), {"1": "BAT_IN", "2": "GND"}, 270, atras=True),
     part("Q1", "AO3401A (inversión)", "Transistor_FET:AO3401A", "Package_TO_SOT_SMD:SOT-23", (11.5, 17),
          {"1": "GND", "2": "BAT_P", "3": "BAT_IN"}, rot=180),
     r("R5", "0R1 1 % 1206", (15.5, 18), "BAT_P", "VSYS", rot=270),
@@ -65,12 +62,12 @@ parts += [part(f"TP{i}", n, "Connector:TestPoint", TP, (6 + 4 * i, 41.3), {"1": 
           for i, n in enumerate(("VBUS", "BAT_P", "VSYS", "+3V3", "+5V", "GND", "EN"), 1)]
 parts += [part(f"#FLG{i}", "PWR_FLAG", "power:PWR_FLAG", "", (0, 0), {"1": n}) for i, n in enumerate(("GND", "VBUS", "VSYS"), 1)]
 parts += m3(ESQUINAS)
-texts = [("+", 9.8, 17), ("TECSPACE", 8, 29), ("PDS revB", 8, 31.5), ("ON", 37, 9.5)]
+texts = [("TECSPACE", 8, 29), ("PDS revC", 8, 31.5), ("ON", 37, 9.5)]
 
 POS = {"J2": (50, 62), "R1": (90, 55), "R2": (112, 55),
        "C1": (150, 62), "U3": (182, 62), "R3": (214, 62), "C2": (238, 62), "R4": (265, 50), "D1": (265, 82),
        "SW1": (320, 62), "R6": (355, 62),
-       "J3": (45, 140), "Q1": (80, 140), "R5": (115, 140), "U4": (155, 140), "C3": (188, 140), "J1": (235, 140),
+       "Q1": (60, 140), "R5": (115, 140), "U4": (155, 140), "C3": (188, 140), "J1": (235, 140),
        "C4": (30, 215), "U1": (75, 215), "L1": (115, 215), "C5": (140, 215), "C6": (162, 215), "R7": (188, 205), "R8": (188, 235),
        "C7": (235, 215), "U2": (272, 215), "L2": (310, 215), "C8": (335, 215), "C9": (357, 215), "R9": (383, 205), "R10": (383, 235),
        "R11": (30, 260), "D2": (55, 260),
@@ -101,8 +98,11 @@ PISTAS = [
     ("VSYS", 0.3, "F", [(32.79, 26.5), (31.7, 26.5)]), ("VSYS", 0.9, "F", [(31.7, 26.5), (30.6, 26.55)]),
     ("EN", 0.2, "F", [(32.79, 26.0), (32.2, 26.0), (31.9, 25.4)]),
     ("VSYS", 1.0, "F", [(30.8, 28.0), (31.97, 29.3)]),
-    # Batería: conector, protección y shunt; rama de carga al MCP73831
-    ("BAT_IN", 1.2, "F", [(7.5, 18.0), (9.0, 17.0), (10.56, 17.0)]),
+    # Batería: pines 5 y 12 del bus, protección y shunt; rama de carga al MCP73831
+    ("BAT_IN", 1.2, "F", [(17.0, 35.4), (14.8, 35.4), (14.8, 31.3), (10.56, 27.0), (10.56, 17.0)]),
+    ("BAT_IN", 1.0, "F", [(23.0, 37.4), (23.0, 39.1), (14.8, 39.1), (14.8, 35.4)]),
+    # Retorno de la batería: los dos GND del zócalo entran al plano por cobre ancho
+    ("GND", 1.0, "B", [(17.0, 37.4), (13.2, 37.4)]), ("GND", 1.0, "F", [(27.0, 35.4), (27.0, 33.2)]),
     ("BAT_P", 1.0, "F", [(12.44, 16.05), (14.2, 16.05), (15.5, 17.17)]),
     ("BAT_P", 0.6, "F", [(5.86, 11.95), (6.05, 14.2), (6.05, 15.7), (11.2, 15.7), (12.44, 16.05)]),
 ]

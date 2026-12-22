@@ -328,6 +328,10 @@
       {
         "netclass": "Potencia",
         "pattern": "GND"
+      },
+      {
+        "netclass": "Potencia",
+        "pattern": "BAT"
       }
     ]
   },

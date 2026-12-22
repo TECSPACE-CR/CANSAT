@@ -1842,163 +1842,6 @@
 			)
 		)
 		(embedded_fonts no)
-	) (symbol "Connector_Generic:Conn_01x02"
-		(pin_names
-			(offset 1.016)
-			(hide yes)
-		)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(duplicate_pin_numbers_are_jumpers no)
-		(property "Reference" "J"
-			(at 0 2.54 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "Conn_01x02"
-			(at 0 -5.08 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "ki_keywords" "connector"
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "ki_fp_filters" "Connector*:*_1x??_*"
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(symbol "Conn_01x02_1_1"
-			(rectangle
-				(start -1.27 1.27)
-				(end 1.27 -3.81)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(rectangle
-				(start -1.27 0.127)
-				(end 0 -0.127)
-				(stroke
-					(width 0.1524)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(rectangle
-				(start -1.27 -2.413)
-				(end 0 -2.667)
-				(stroke
-					(width 0.1524)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(pin passive line
-				(at -5.08 0 0)
-				(length 3.81)
-				(name "Pin_1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -5.08 -2.54 0)
-				(length 3.81)
-				(name "Pin_2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-		)
-		(embedded_fonts no)
 	) (symbol "Transistor_FET:AO3401A"
 		(pin_names
 			(hide yes)
@@ -3255,14 +3098,14 @@
 		(embedded_fonts no)
 	))
 (symbol (lib_id "Connector_Generic:Conn_02x06_Odd_Even") (at 234.95 139.7 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "60ea503b-6ff9-562f-8370-d201f3f25521")(property "Reference" "J1" (at 234.95 129.62 0) (effects (font (size 1.27 1.27))))(property "Value" "Bus 2x6" (at 234.95 152.32 0) (effects (font (size 1.27 1.27))))(property "Footprint" "Connector_PinSocket_2.00mm:PinSocket_2x06_P2.00mm_Horizontal" (at 234.95 139.70 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "pds" (path "/e3162a2a-9b1a-5c2b-a0e1-490dd809027e" (reference "J1") (unit 1)))))
-(no_connect (at 229.87 134.62) (uuid "ab2912f4-bdfe-53cc-9e6c-47d53cb12313"))
+(global_label "BAT_IN" (shape passive) (at 229.87 134.62 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "ab2912f4-bdfe-53cc-9e6c-47d53cb12313"))
 (global_label "GND" (shape passive) (at 242.57 134.62 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "e6b998c7-5954-5520-a1c0-3c939278fc73"))
 (no_connect (at 229.87 137.16) (uuid "57e874ba-b972-5568-b2d9-836153da286e"))
 (no_connect (at 242.57 137.16) (uuid "7b416de8-0ff4-532c-9ba7-5f783f99ae74"))
 (no_connect (at 229.87 139.7) (uuid "bc93d729-370c-57b2-8fff-0df9f6bfcdaf"))
 (no_connect (at 242.57 139.7) (uuid "0f35fee4-aadf-5e2c-95af-5cb3346588b7"))
 (global_label "SDA" (shape passive) (at 229.87 142.24 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "921e74da-5e0e-5df0-af8d-280938e852ba"))
-(no_connect (at 242.57 142.24) (uuid "88c11939-b989-516e-b925-5719b34c9f5e"))
+(global_label "BAT_IN" (shape passive) (at 242.57 142.24 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "88c11939-b989-516e-b925-5719b34c9f5e"))
 (global_label "SCL" (shape passive) (at 229.87 144.78 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "e41a8a45-26d1-5d74-8e5a-203010ac1a68"))
 (global_label "+5V" (shape passive) (at 242.57 144.78 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "7c901a9e-7f4a-5318-96ba-189f804818fe"))
 (global_label "GND" (shape passive) (at 229.87 147.32 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "4553af8b-0689-5952-bafb-ffda5902989d"))
@@ -3312,13 +3155,10 @@
 (symbol (lib_id "Device:LED") (at 265.43 82.55 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "d44f54cb-749f-5992-be87-e11fba085d46")(property "Reference" "D1" (at 265.43 77.55 0) (effects (font (size 1.27 1.27))))(property "Value" "CARGA rojo" (at 265.43 87.55 0) (effects (font (size 1.27 1.27))))(property "Footprint" "LED_SMD:LED_0603_1608Metric" (at 265.43 82.55 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "pds" (path "/e3162a2a-9b1a-5c2b-a0e1-490dd809027e" (reference "D1") (unit 1)))))
 (global_label "STAT" (shape passive) (at 261.62 82.55 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "88d87513-e42d-5e43-b1d8-06131005bd22"))
 (global_label "LED_A" (shape passive) (at 269.24 82.55 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "c8b15f9a-6a2e-546b-8f22-26de9b1eed74"))
-(symbol (lib_id "Connector_Generic:Conn_01x02") (at 44.45 139.7 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "b872867d-4f0a-58c6-bd5c-ad752ce193da")(property "Reference" "J3" (at 44.45 134.70 0) (effects (font (size 1.27 1.27))))(property "Value" "Batería 1S JST PH" (at 44.45 147.24 0) (effects (font (size 1.27 1.27))))(property "Footprint" "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical" (at 44.45 139.70 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "pds" (path "/e3162a2a-9b1a-5c2b-a0e1-490dd809027e" (reference "J3") (unit 1)))))
-(global_label "BAT_IN" (shape passive) (at 39.37 139.7 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "e20a7c3c-916f-5d8d-81b4-5129493d5820"))
-(global_label "GND" (shape passive) (at 39.37 142.24 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "379d4c4f-3b1d-5149-80a6-0df916a67411"))
-(symbol (lib_id "Transistor_FET:AO3401A") (at 80.01 139.7 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "c5c76845-9ff0-5923-afea-f9cf6589860b")(property "Reference" "Q1" (at 80.01 122.62 0) (effects (font (size 1.27 1.27))))(property "Value" "AO3401A (inversión)" (at 80.01 156.78 0) (effects (font (size 1.27 1.27))))(property "Footprint" "Package_TO_SOT_SMD:SOT-23" (at 80.01 139.70 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "pds" (path "/e3162a2a-9b1a-5c2b-a0e1-490dd809027e" (reference "Q1") (unit 1)))))
-(global_label "GND" (shape passive) (at 74.93 139.7 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "ccea8856-02b6-538f-afc8-1bf2186a132e"))
-(global_label "BAT_P" (shape passive) (at 82.55 144.78 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "b784e8a6-b716-5bbd-9a80-1cf463e8b8f6"))
-(global_label "BAT_IN" (shape passive) (at 82.55 134.62 90) (effects (font (size 1.27 1.27)) (justify left)) (uuid "a9ff74b9-31fa-584e-a466-483b77558db2"))
+(symbol (lib_id "Transistor_FET:AO3401A") (at 59.69 139.7 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "c5c76845-9ff0-5923-afea-f9cf6589860b")(property "Reference" "Q1" (at 59.69 122.62 0) (effects (font (size 1.27 1.27))))(property "Value" "AO3401A (inversión)" (at 59.69 156.78 0) (effects (font (size 1.27 1.27))))(property "Footprint" "Package_TO_SOT_SMD:SOT-23" (at 59.69 139.70 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "pds" (path "/e3162a2a-9b1a-5c2b-a0e1-490dd809027e" (reference "Q1") (unit 1)))))
+(global_label "GND" (shape passive) (at 54.61 139.7 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "ccea8856-02b6-538f-afc8-1bf2186a132e"))
+(global_label "BAT_P" (shape passive) (at 62.23 144.78 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "b784e8a6-b716-5bbd-9a80-1cf463e8b8f6"))
+(global_label "BAT_IN" (shape passive) (at 62.23 134.62 90) (effects (font (size 1.27 1.27)) (justify left)) (uuid "a9ff74b9-31fa-584e-a466-483b77558db2"))
 (symbol (lib_id "Device:R") (at 115.57 139.7 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "5f28e00a-628e-5a14-a723-ab292aba0243")(property "Reference" "R5" (at 115.57 123.89 0) (effects (font (size 1.27 1.27))))(property "Value" "0R1 1 % 1206" (at 115.57 155.51 0) (effects (font (size 1.27 1.27))))(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 115.57 139.70 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "pds" (path "/e3162a2a-9b1a-5c2b-a0e1-490dd809027e" (reference "R5") (unit 1)))))
 (global_label "BAT_P" (shape passive) (at 115.57 135.89 90) (effects (font (size 1.27 1.27)) (justify left)) (uuid "32edd37f-47a8-515d-baa9-cd034a93b8df"))
 (global_label "VSYS" (shape passive) (at 115.57 143.51 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "72c0ebff-d92e-591a-8e9d-87b9449dd5a1"))
