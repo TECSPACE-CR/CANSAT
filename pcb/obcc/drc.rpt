@@ -1,0 +1,42 @@
+** Drc report for obcc.kicad_pcb **
+** Created on 2026-12-21T22:30:48 **
+** Report includes: Errors, Warnings, Exclusions **
+
+** Found 6 DRC violations **
+[silk_overlap]: Margen de serigrafía (regla 'Pad to Silkscreen' margen 0,1500 mm; real 0,0050 mm)
+    Rule: Pad to Silkscreen; warning
+    @(90.6000 mm, 54.9000 mm): Segment of U1 on F.Silkscreen
+    @(90.0250 mm, 56.0000 mm): Pad 16 [unconnected-(U1-DIO2-Pad16)] of U1 on F.Cu
+[silk_overlap]: Margen de serigrafía (regla 'Pad to Silkscreen' margen 0,1500 mm; real 0,0050 mm)
+    Rule: Pad to Silkscreen; warning
+    @(74.4000 mm, 70.7000 mm): Segment of U1 on F.Silkscreen
+    @(74.9750 mm, 70.0000 mm): Pad 8 [GND] of U1 on F.Cu
+[silk_overlap]: Margen de serigrafía (regla 'Pad to Silkscreen' margen 0,1500 mm; real 0,0050 mm)
+    Rule: Pad to Silkscreen; warning
+    @(90.6000 mm, 71.1000 mm): Segment of U1 on F.Silkscreen
+    @(90.0250 mm, 70.0000 mm): Pad 9 [ANT] of U1 on F.Cu
+[silk_overlap]: Margen de serigrafía (regla 'Pad to Silkscreen' margen 0,1500 mm; real 0,1400 mm)
+    Rule: Pad to Silkscreen; warning
+    @(74.0000 mm, 75.0000 mm): Circle of TP2 on F.Silkscreen
+    @(74.0000 mm, 75.0000 mm): PTH pad 1 [RESET] of TP2
+[silk_overlap]: Margen de serigrafía (regla 'Pad to Silkscreen' margen 0,1500 mm; real 0,1400 mm)
+    Rule: Pad to Silkscreen; warning
+    @(74.0000 mm, 79.5000 mm): Circle of TP3 on F.Silkscreen
+    @(74.0000 mm, 79.5000 mm): PTH pad 1 [DIO0] of TP3
+[silk_overlap]: Margen de serigrafía (regla 'Pad to Silkscreen' margen 0,1500 mm; real 0,1400 mm)
+    Rule: Pad to Silkscreen; warning
+    @(90.5000 mm, 75.0000 mm): Circle of TP1 on F.Silkscreen
+    @(90.5000 mm, 75.0000 mm): PTH pad 1 [ANT] of TP1
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** Ignored checks **
+    - Footprint has no courtyard defined
+    - Track endpoint not centered on via
+    - Tuning profile track geometries
+    - Footprint doesn't match symbol's footprint filters
+    - Footprint component type doesn't match footprint pads
+
+** End of Report **

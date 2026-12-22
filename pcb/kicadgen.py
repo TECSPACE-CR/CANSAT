@@ -1,6 +1,6 @@
 """Genera un proyecto KiCad (esquemático + PCB) desde una lista de componentes.
 Ejecutar con el Python de KiCad. Autorrutea con Freerouting y agrega planos de GND."""
-import hashlib, json, os, re, subprocess, uuid
+import hashlib, json, os, re, shutil, subprocess, uuid
 import pcbnew
 
 KI = r"C:\Program Files\KiCad\10.0\share\kicad"
@@ -34,13 +34,19 @@ def symbol(lib_id):
     lib, name = lib_id.split(":")
     text = open(f"{KI}/symbols/{lib}.kicad_sym", encoding="utf-8").read()
     s = block(text, text.index(f'(symbol "{name}"'))
-    assert "(extends " not in s, lib_id
-    pins = {}
+    parent = re.search(r'\(extends "([^"]+)"\)', s)
+    if parent:  # aplana el símbolo derivado sobre su base
+        p = parent.group(1)
+        s = block(text, text.index(f'(symbol "{p}"')).replace(f'(symbol "{p}_', f'(symbol "{name}_')
+        s = s.replace(f'(symbol "{p}"', f'(symbol "{name}"', 1)
+    pins, names = {}, {}
     for m in re.finditer(r"\(pin\s+\w+\s+\w+", s):
         p = block(s, m.start())
         x, y, a = map(float, re.search(r"\(at ([-\d.]+) ([-\d.]+) ([-\d.]+)\)", p).groups())
-        pins[re.search(r'\(number "([^"]+)"', p).group(1)] = (x, y, int(a))
-    return s.replace(f'(symbol "{name}"', f'(symbol "{lib_id}"', 1), pins
+        num = re.search(r'\(number "([^"]+)"', p).group(1)
+        pins[num] = (x, y, int(a))
+        names[num] = re.search(r'\(name "([^"]*)"', p).group(1)
+    return s.replace(f'(symbol "{name}"', f'(symbol "{lib_id}"', 1), pins, names
 
 
 def schematic(path, name, parts):
@@ -70,7 +76,7 @@ def schematic(path, name, parts):
                             f' (effects (font (size 1.27 1.27)) (justify {just})) (uuid "{uid(name, ref, num)}"))')
     open(path, "w", encoding="utf-8", newline="\n").write(
         f'(kicad_sch (version 20250114) (generator "eeschema") (uuid "{root}") (paper "A4")\n'
-        f'(lib_symbols {" ".join(s for s, _ in libs.values())})\n' + "\n".join(body)
+        f'(lib_symbols {" ".join(s for s, *_ in libs.values())})\n' + "\n".join(body)
         + '\n(sheet_instances (path "/" (page "1"))))\n')
     return libs
 
@@ -84,11 +90,12 @@ def netclasses(pro, power):
     json.dump(d, open(pro, "w", encoding="utf-8"), indent=2)
 
 
-def build(folder, name, size, parts, texts, power):
+def build(folder, name, size, parts, texts, power, chaflan=0):
+    shutil.copy(os.path.join(os.path.dirname(folder), "pcbway.kicad_dru"), os.path.join(folder, name + ".kicad_dru"))
     base = os.path.join(folder, name)
     libs = schematic(base + ".kicad_sch", name, parts)
     for table, key, items, ext in (("sym-lib-table", "sym_lib_table", {c["sym"].split(":")[0] for c in parts}, ("symbols", ".kicad_sym")),
-                                   ("fp-lib-table", "fp_lib_table", {c["fp"].split(":")[0] for c in parts}, ("footprints", ".pretty"))):
+                                   ("fp-lib-table", "fp_lib_table", {c["fp"].split(":")[0] for c in parts if c["fp"]}, ("footprints", ".pretty"))):
         rows = "".join(f'(lib (name "{n}")(type "KiCad")(uri "${{KICAD10_{ext[0][:-1].upper()}_DIR}}/{n}{ext[1]}")(options "")(descr ""))' for n in sorted(items))
         open(os.path.join(folder, table), "w", encoding="utf-8").write(f"({key} (version 7){rows})\n")
     W, H = size
@@ -103,7 +110,7 @@ def build(folder, name, size, parts, texts, power):
             board.Add(nets[n])
         return nets[n]
 
-    for c in parts:
+    for c in (c for c in parts if c["fp"]):
         lib, fpn = c["fp"].split(":")
         fp = pcbnew.FootprintLoad(f"{KI}/footprints/{lib}.pretty", fpn)
         fp.SetFPID(pcbnew.LIB_ID(lib, fpn))
@@ -124,8 +131,13 @@ def build(folder, name, size, parts, texts, power):
             if num in c["nets"]:
                 pad.SetNet(net(c["nets"][num]))
             elif num in libs[c["sym"]][1]:
-                pad.SetNet(net(f"unconnected-({c['ref']}-Pin_{num}-Pad{num})"))
+                pname = libs[c["sym"]][2][num]
+                pname = f"Pin_{num}" if pname in ("", "~") or pname.startswith("Pin_") else pname
+                pad.SetNet(net(f"unconnected-({c['ref']}-{pname}-Pad{num})"))
     corners = [(0, 0), (W, 0), (W, H), (0, H)]
+    if chaflan:
+        c = chaflan
+        corners = [(c, 0), (W - c, 0), (W, c), (W, H - c), (W - c, H), (c, H), (0, H - c), (0, c)]
     for a, b in zip(corners, corners[1:] + corners[:1]):
         s = pcbnew.PCB_SHAPE(board, pcbnew.SHAPE_T_SEGMENT)
         s.SetStart(P(*a))
@@ -156,8 +168,8 @@ def build(folder, name, size, parts, texts, power):
     os.remove(dsn)
     assert pcbnew.ImportSpecctraSES(board, base + ".ses")
     for t in board.GetTracks():  # Freerouting estrecha tramos junto a pads
-        if t.GetClass() == "PCB_TRACK" and t.GetWidth() < mm(0.25):
-            t.SetWidth(mm(0.25))
+        if t.GetClass() == "PCB_TRACK" and t.GetWidth() < mm(0.2):
+            t.SetWidth(mm(0.2))
     gnd = board.FindNet("GND")
     for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
         z = pcbnew.ZONE(board)
