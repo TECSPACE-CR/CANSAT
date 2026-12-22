@@ -48,22 +48,18 @@ text(W / 2, 45, "CanSat v2 · nivel 1: placas e interfaces", 32, True)
 board(300, 160, 580, 420, "PDS", "energía y medición", "#fdecea", "#b71c1c")
 board(820, 160, 1080, 860, "OBCC", "control y radio", "#e8eaf6", "#283593")
 board(1430, 150, 1650, 330, "PDM", "paracaídas", "#fff3e0", "#e65100")
-board(1430, 450, 1650, 660, "ADS", "posición y actitud", "#e8f5e9", "#1b5e20")
-board(1430, 750, 1650, 920, "AMS", "atmósfera", "#e0f7fa", "#006064")
+board(1430, 450, 1650, 920, "SENS", "posición y ambiente", "#e8f5e9", "#1b5e20")
 
 # Potencia: un tronco común
 link("potencia", [(580, 215), (820, 215)], "3V3 · 5 V", (700, 190))
 link("potencia", [(360, 420), (360, 990), (1330, 990), (1330, 195), (1430, 195)],
      "potencia a los módulos (vía placa trasera)", (750, 965))
-for y in (490, 790):
-    link("potencia", [(1330, y), (1430, y)])
-    dot("potencia", 1330, y)
+link("potencia", [(1330, 490), (1430, 490)])
+dot("potencia", 1330, 490)
 
 # I²C: un bus
 link("I²C", [(580, 340), (820, 340)], "I²C", (700, 315), start=True)
 link("I²C", [(1080, 530), (1430, 530)], "I²C", (1140, 505), start=True)
-link("I²C", [(1250, 530), (1250, 830), (1430, 830)])
-dot("I²C", 1250, 530)
 
 link("UART", [(1080, 615), (1430, 615)], "UART", (1140, 590), start=True)
 link("PWM / digital", [(1080, 240), (1430, 240)], "PWM", (1190, 215))
