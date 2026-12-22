@@ -1,5 +1,5 @@
 """Sensores 44 x 44 mm: BME280 e ICM-20948 como chips, conector del GPS Beitian BE-180 y zócalo acodado al bus.
-Todo el SMD va en la cara B; la cara F lleva el conector y el módulo GPS (18 x 18 mm, antena hacia arriba)."""
+Todo el SMD va en la cara B; la cara F lleva el conector y el módulo GPS (18 x 18 mm, componentes hacia arriba)."""
 import os
 from kicadgen import build
 
@@ -25,7 +25,7 @@ parts = [
     # BE-180: GND, RX, TX y VCC (5 V conmutado) en los pines 2 a 5; 1 y 6 quedan para un GPS con EN y PPS.
     part("J2", "GPS JST PH 6", "Connector_Generic:Conn_01x06", "Connector_JST:JST_PH_S6B-PH-K_1x06_P2.00mm_Horizontal",
          (42.2, 12), sin_plano=("2",), nets={"1": "GPS_EN", "2": "GND", "3": "OBC_TX", "4": "GPS_TX", "5": "GPS_5V", "6": "PPS"}, rot=270,
-         modelos_extra=[("BE-180.step", (-5, -15.2, 4.0), (180, 0, 0))]),
+         modelos_extra=[("BE-180.step", (13, -15.2, 2.9), (0, 0, 180))]),
     b("U1", "BME280", "Sensor:BME280", "Package_LGA:Bosch_LGA-8_2.5x2.5mm_P0.65mm_ClockwisePinNumbering", (7, 8),
       {"1": "GND", "2": "+3V3", "3": "SDA", "4": "SCL", "5": "GND", "6": "+3V3", "7": "GND", "8": "+3V3"}),
     b("C1", "100n", "Device:C", C, (7, 4.8), {"1": "+3V3", "2": "GND"}),
