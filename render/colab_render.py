@@ -13,7 +13,7 @@ import time
 import urllib.request
 import zipfile
 
-ESCENAS = ("portada", "despiece", "explosionada", "electronica", "detalle")
+ESCENAS = ("portada", "despiece", "explosionada", "electronica", "detalle", "post", "historia")
 BASE = "https://download.blender.org/release/Blender5.2/"
 APT = "libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libice6 libgl1 libegl1 libx11-6 libxext6 xz-utils"
 

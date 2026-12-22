@@ -1,6 +1,6 @@
-"""Arma render/build/cansat.blend: escenas `portada`, `despiece`, `explosionada` (axial), `electronica` y `detalle`.
+"""Arma render/build/cansat.blend: escenas `portada`, `despiece`, `explosionada` (axial), `electronica`, `detalle`, `post` (4:5) e `historia` (9:16).
 Usa las colecciones de placas.blend y mecanica.blend; lo que falte se sustituye por STL o cajas.
-  blender -b --python render/escena.py -- [--prueba portada,despiece,explosionada,electronica,detalle] [--ancho 900] [--muestras 32]
+  blender -b --python render/escena.py -- [--prueba portada,despiece,explosionada,electronica,detalle,post,historia] [--ancho 900] [--muestras 32]
 1 unidad = 10 mm. Guarda render/build/anclas.json (posiciones relativas en la imagen) para rotulos.py."""
 import json
 import math
@@ -626,6 +626,111 @@ def detalle(fuentes, w):
     return sc, G
 
 
+# Composiciones para redes: posiciones como fracción del cuadro (x desde la izquierda, y desde arriba).
+# ancho/alto: tamaño del cuadro en mm en el plano de las piezas; columna y pila se reparten en su tramo vertical.
+REDES = {
+    "post": dict(px=(2160, 2700), mm=(285, 356), x=0.52, tramo=(0.02, 0.975),
+                 columna=["cuna", "cubierta", "m3_cuna", "servo", "m2_orejas", "bahia", "m3_bahia_cuerpo", "cuerpo"],
+                 x_mod=0.775, tramo_mod=(0.25, 0.73), escala_mod=1.3, trasera=0.17,
+                 sueltas={"puerta_giratoria": (0.845, 0.12), "palanca": (0.69, 0.185), "m2_eje": (0.69, 0.135),
+                          "tapa_frontal": (0.83, 0.855)}),
+    "historia": dict(px=(2160, 3840), mm=(272, 483), x=0.55, tramo=(0.147, 0.80),
+                     columna=["cuna", "cubierta", "m3_cuna", "servo", "m2_orejas", "bahia", "m3_bahia_cuerpo", "cuerpo"],
+                     x_mod=0.81, tramo_mod=(0.375, 0.68), escala_mod=1.2, trasera=0.19,
+                     sueltas={"puerta_giratoria": (0.83, 0.265), "palanca": (0.71, 0.335), "m2_eje": (0.71, 0.31),
+                              "tapa_frontal": (0.825, 0.745)}),
+}
+
+
+def compacta(nombre, fuentes, w):
+    """Explosión en dos ejes para Instagram: columna sobre W y electrónica (ampliada) hacia la derecha."""
+    r = REDES[nombre]
+    sc = nueva(nombre, *r["px"], mundo_claro())
+    G = piezas_sueltas(sc, fuentes)
+    W, H = r["mm"]
+    az, el = 40, 18
+    d = direccion(az, el)
+    rot = d.to_track_quat("Z", "Y")
+    base = [rot @ Vector((1, 0, 0)), rot @ Vector((0, 1, 0)), d]
+    B = np.array(base)
+    en = lambda x, y, z=0: (base[0] * ((x - 0.5) * W) + base[1] * ((0.5 - y) * H) + d * z) / 10   # fracción -> mundo
+
+    def caja_vista(g):
+        q = puntos(G[g][1]) @ B.T * 10
+        return q.min(0), q.max(0)
+
+    def coloca(g, x, y):
+        a, b = caja_vista(g)
+        delta = ((x - 0.5) * W - (a[0] + b[0]) / 2, (0.5 - y) * H - (a[1] + b[1]) / 2, -(a[2] + b[2]) / 2)
+        G[g][0].location += sum((e * float(v) / 10 for e, v in zip(base, delta)), Vector())
+        sc.view_layers[0].update()
+
+    def reparte(grupos, x, tramo):
+        alto = [(caja_vista(g)[1][1] - caja_vista(g)[0][1]) / H for g in grupos]
+        hueco = (tramo[1] - tramo[0] - sum(alto)) / (len(grupos) - 1)
+        print(f"  {nombre}: hueco {hueco * H:.1f} mm en {grupos[0]}…")
+        y, centros = tramo[0], {}
+        for g, h in zip(grupos, alto):
+            coloca(g, x, y + h / 2)
+            centros[g] = (x, y + h / 2)
+            y += h + hueco
+        return centros
+
+    modulos = ["sensores", "obcc", "pds", "bateria"]
+    for g in modulos:
+        G[g][0].scale = (r["escala_mod"],) * 3   # ampliados para que se lean en el teléfono
+    sc.view_layers[0].update()
+    pos = reparte(r["columna"], r["x"], r["tramo"])
+    pos.update(reparte(modulos, r["x_mod"], r["tramo_mod"]))
+    for g, xy in r["sueltas"].items():
+        coloca(g, *xy)
+        pos[g] = xy
+    pos["trasera"] = (r["trasera"], pos["cuerpo"][1])
+    coloca("trasera", *pos["trasera"])
+    # tornillos junto a su agujero
+    G["m3_frente"][0].location = G["tapa_frontal"][0].location + Vector((0, 1.0, 0))
+    G["m3_trasera"][0].location = G["trasera"][0].location + Vector((0, -1.6, 0))
+    G["m3_radiales"][0].location = G["bahia"][0].location.copy()
+    sc.view_layers[0].update()
+    p = np.concatenate([puntos(o) for _, o in G.values()])
+    zona = np.array([en(x, y) for x in (0, 1) for y in (0, 1)])
+    cam = camara(sc, zona, az, el, 200, (0, 0, 0, 0))
+
+    # guías finas de dónde sale cada grupo, por detrás de las piezas
+    mat = material("guia_redes", (0.07, 0.08, 0.1), 0.8, Specular_IOR_Level=0.0)
+    dist = cam.location.dot(d)
+
+    def guia(a, b):
+        a, b = (cam.location + (en(*q) - cam.location) * ((dist + 9) / dist) for q in (a, b))
+        o = cilindro("guia", mat, 0.4, 0, (b - a).length * 10, n=8)
+        o.location, o.rotation_mode, o.rotation_quaternion = a, "QUATERNION", (b - a).to_track_quat("Z", "Y")
+        o.visible_shadow = False
+        sc.collection.objects.link(o)
+
+    guia(pos["cuna"], pos["cuerpo"])
+    tronco = (r["x"] + r["x_mod"]) / 2 - 0.012               # los módulos cuelgan de un solo tronco
+    alturas = [pos[g][1] for g in modulos] + [pos["cuerpo"][1]]
+    guia((tronco, min(alturas)), (tronco, max(alturas)))
+    guia(pos["cuerpo"], (tronco, pos["cuerpo"][1]))
+    for g in modulos:
+        guia((tronco, pos[g][1]), pos[g])
+    guia(pos["cuerpo"], pos["trasera"])
+    guia((tronco, pos["cuerpo"][1]), pos["tapa_frontal"])
+    guia(pos["cuna"], (r["x_mod"], pos["cuna"][1]))              # la puerta sale de la cuna
+    guia((r["x_mod"], pos["cuna"][1]), pos["puerta_giratoria"])
+    guia((r["x"], pos["palanca"][1]), pos["palanca"])
+    luz_clara(sc, az, p, G, 20)
+    return sc, G
+
+
+def post(fuentes, w):
+    return compacta("post", fuentes, w)
+
+
+def historia(fuentes, w):
+    return compacta("historia", fuentes, w)
+
+
 def posa(grupo_, giro, x, y):
     """Gira un módulo sobre su centro y lo apoya en el suelo en (x, y)."""
     eje, objs = grupo_
@@ -669,7 +774,7 @@ def main():
     inicial = bpy.context.scene
     fuentes = cargar()
     w = mundo()
-    escenas = [f(fuentes, w) for f in (portada, despiece, explosionada, electronica, detalle)]
+    escenas = [f(fuentes, w) for f in (portada, despiece, explosionada, electronica, detalle, post, historia)]
     datos = {}
     for sc, G in escenas:
         sc.view_layers[0].update()

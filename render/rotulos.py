@@ -1,6 +1,6 @@
-"""Composición final (PIL): identidad en las cinco imágenes y rótulos del despiece.
+"""Composición final (PIL): identidad en las siete imágenes, rótulos del despiece y titulares para Instagram.
   venv/Scripts/python.exe render/rotulos.py [--entrada render/build/renders] [--salida render/salidas]
-Lee <entrada>/{portada,despiece,explosionada,electronica,detalle}.png y render/build/anclas.json (lo escribe escena.py)."""
+Lee <entrada>/{portada,despiece,explosionada,electronica,detalle,post,historia}.png y render/build/anclas.json (lo escribe escena.py)."""
 import argparse
 import json
 import os
@@ -36,6 +36,11 @@ ROTULOS = [
 ]
 
 
+# Textos de las piezas para Instagram (cambiar aquí; cada «\n» es un salto de línea del titular)
+TITULARES = {"post": "Así se ve\nun satélite\npor dentro", "historia": "Un satélite\ndel tamaño\nde una lata"}
+SUBTITULO = "CanSat: un satélite de\npráctica que cabe\nen una lata"
+
+
 def letra(px, peso="Regular"):
     f = ImageFont.truetype(FUENTE, max(8, round(px)))
     f.set_variation_by_name(peso)
@@ -50,7 +55,7 @@ def espaciado(d, xy, texto, f, color, extra):
     return x - extra
 
 
-def identidad(u, ancho_logo=300, derecha=False, claro=False):
+def identidad(u, ancho_logo=300, derecha=False, claro=False, titulo_cansat=True):
     """Bloque de identidad recortado, sobre transparente. u = unidad de tamaño; claro = para fondo claro."""
     titulo, cuerpo, suave = (TINTA, TINTA, (66, 71, 80)) if claro else (BLANCO, CLARO, GRIS)
     logo = Image.open(os.path.join(RENDER, "recursos", "logo_tecspace_blanco.png")).convert("RGBA")
@@ -66,9 +71,11 @@ def identidad(u, ancho_logo=300, derecha=False, claro=False):
     base = capa.width - 20 * u if derecha else 20 * u
     px = lambda a: base - a if derecha else base
     capa.alpha_composite(logo, (round(px(w)), round(20 * u)))
-    cy = 20 * u + logo.height + 100 * u
-    d.text((px(ft.getlength("CanSat")) - 3 * u, cy), "CanSat", font=ft, fill=titulo, anchor="ls")
-    cy += 22 * u
+    cy = 20 * u + logo.height + 30 * u
+    if titulo_cansat:
+        cy += 70 * u
+        d.text((px(ft.getlength("CanSat")) - 3 * u, cy), "CanSat", font=ft, fill=titulo, anchor="ls")
+        cy += 22 * u
     beta, e = "VERSIÓN BETA", 2.2 * u
     bw = fb.getlength(beta) + e * (len(beta) - 1) + 28 * u
     bx = px(bw)
@@ -84,6 +91,26 @@ def identidad(u, ancho_logo=300, derecha=False, claro=False):
         d.text((a + fa.getlength(rol), cy), quien, font=fa, fill=cuerpo, anchor="ls")
         cy += 40 * u
     return capa.crop(capa.getbbox())
+
+
+def titular(im, nombre):
+    """Titular grande, subtítulo e identidad discreta en las zonas libres de cada composición."""
+    W, H = im.size
+    u = W / 2160
+    d = ImageDraw.Draw(im)
+    x, y = 0.06 * W, (0.11 if nombre == "post" else 0.145) * H
+    grande, chica = letra(158 * u, "Bold"), letra(62 * u, "SemiBold")
+    for linea in TITULARES[nombre].split("\n"):
+        d.text((x, y), linea, font=grande, fill=TINTA, anchor="la")
+        y += 164 * u
+    y += 30 * u
+    d.rectangle([x, y, x + 120 * u, y + 12 * u], fill=AMBAR)
+    y += 46 * u
+    for linea in SUBTITULO.split("\n"):
+        d.text((x, y), linea, font=chica, fill=TINTA, anchor="la")
+        y += 76 * u
+    capa = identidad(u * 1.5, 330, claro=True, titulo_cansat=False)
+    im.alpha_composite(capa, (round(x), round((0.48 if nombre == "post" else 0.445) * H)))
 
 
 def parte(texto, f, ancho):
@@ -234,7 +261,7 @@ def main():
     os.makedirs(o.salida, exist_ok=True)
     with open(o.anclas, encoding="utf-8") as fh:
         anclas = json.load(fh)
-    for n in ("portada", "despiece", "explosionada", "electronica", "detalle"):
+    for n in ("portada", "despiece", "explosionada", "electronica", "detalle", "post", "historia"):
         ruta = os.path.join(o.entrada, n + ".png")
         if not os.path.exists(ruta):
             print("falta", ruta)
@@ -245,6 +272,8 @@ def main():
             im.alpha_composite(identidad(W / 2400 * 1.3, 330), (round(W * 0.065), round(W * 0.055)))
         elif n == "electronica":
             im.alpha_composite(identidad(W / 3000 * 1.15), (round(W * 0.04), round(W * 0.028)))
+        elif n in TITULARES:
+            titular(im, n)
         elif n == "detalle":
             im.alpha_composite(identidad(W / 3000), (round(W * 0.03), round(W * 0.02)))
         elif n == "explosionada":
