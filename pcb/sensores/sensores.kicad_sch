@@ -2977,6 +2977,6 @@
 (text "Traductor I2C 3V3 / 1V8" (at 212 30 0) (effects (font (size 2.54 2.54) (bold yes)) (justify left bottom)) (uuid "e18091e4-70d8-5dff-bbd2-c22a659d8422"))
 (text "Presión y temperatura (0x76)" (at 305 30 0) (effects (font (size 2.54 2.54) (bold yes)) (justify left bottom)) (uuid "96fe9554-d0ba-5eaa-bb11-ac74054edcb9"))
 (text "IMU (0x68)" (at 25 110 0) (effects (font (size 2.54 2.54) (bold yes)) (justify left bottom)) (uuid "2257d6b2-dd40-58c8-ad26-83327358565d"))
-(text "Puntos de prueba" (at 262 110 0) (effects (font (size 2.54 2.54) (bold yes)) (justify left bottom)) (uuid "b7563843-304e-5d14-a0d9-681384606dc3"))
+(text "Puntos de prueba" (at 262 118 0) (effects (font (size 2.54 2.54) (bold yes)) (justify left bottom)) (uuid "b7563843-304e-5d14-a0d9-681384606dc3"))
 (text "GPS: interruptor de 5 V y conector" (at 25 195 0) (effects (font (size 2.54 2.54) (bold yes)) (justify left bottom)) (uuid "2003c6f4-413d-5981-a638-01deb8f11214"))
 (sheet_instances (path "/" (page "1"))))
