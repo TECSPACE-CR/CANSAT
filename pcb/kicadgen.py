@@ -50,19 +50,27 @@ def symbol(lib_id):
     return s.replace(f'(symbol "{name}"', f'(symbol "{lib_id}"', 1), pins, names
 
 
-def schematic(path, name, parts):
+def schematic(path, name, parts, hoja=None):
+    """hoja = dict(titulo, pos={ref: (x, y)}, bloques=[(texto, x, y)]): distribución legible en A3."""
     root = uid(name, "root")
     libs, body = {}, []
     for i, c in enumerate(parts):
         libs.setdefault(c["sym"], symbol(c["sym"]))
-        sx, sy = 40.64 + 50.8 * (i % 5), 40.64 + 30.48 * (i // 5)
         ref = c["ref"]
+        sx, sy = 40.64 + 50.8 * (i % 5), 40.64 + 30.48 * (i // 5)
+        dy_ref, dy_val = -12.7, 12.7
+        if hoja:  # a la rejilla de 1,27 mm
+            sx, sy = (round(round(v / 1.27) * 1.27, 2) for v in hoja["pos"][ref])
+            pins = libs[c["sym"]][1].values()
+            margen = 12 if any(p[2] in (90, 270) for p in pins) else 5
+            dy_ref = -max(p[1] for p in pins) - margen
+            dy_val = -min(p[1] for p in pins) + margen
         prop = lambda k, v, dy, hide: (
             f'(property "{k}" "{v}" (at {sx} {sy + dy:.2f} 0){" (hide yes)" if hide else ""} '
             f'(effects (font (size 1.27 1.27))))')
         body.append(
             f'(symbol (lib_id "{c["sym"]}") (at {sx} {sy} 0) (unit 1) (in_bom {"no" if c["ref"].startswith(("TP", "H")) else "yes"}) (on_board yes) (dnp {"yes" if c.get("dnp") else "no"})'
-            f' (uuid "{uid(name, ref)}")' + prop("Reference", ref, -12.7, False) + prop("Value", c["value"], 12.7, False)
+            f' (uuid "{uid(name, ref)}")' + prop("Reference", ref, dy_ref, False) + prop("Value", c["value"], dy_val, False)
             + prop("Footprint", c["fp"], 0, True)
             + f'(instances (project "{name}" (path "/{root}" (reference "{ref}") (unit 1)))))')
         for num, (px, py, a) in libs[c["sym"]][1].items():
@@ -75,8 +83,13 @@ def schematic(path, name, parts):
                 just = "right" if ang in (180, 270) else "left"
                 body.append(f'(global_label "{net}" (shape passive) (at {x} {y} {ang})'
                             f' (effects (font (size 1.27 1.27)) (justify {just})) (uuid "{uid(name, ref, num)}"))')
+    cabecera = '(paper "A4")'
+    if hoja:
+        cabecera = f'(paper "A3") (title_block (title "{hoja["titulo"]}") (rev "A") (company "TECSPACE"))'
+        body += [f'(text "{t}" (at {x} {y} 0) (effects (font (size 2.54 2.54) (bold yes)) (justify left bottom))'
+                 f' (uuid "{uid(name, "bloque", t)}"))' for t, x, y in hoja["bloques"]]
     open(path, "w", encoding="utf-8", newline="\n").write(
-        f'(kicad_sch (version 20250114) (generator "eeschema") (uuid "{root}") (paper "A4")\n'
+        f'(kicad_sch (version 20250114) (generator "eeschema") (uuid "{root}") {cabecera}\n'
         f'(lib_symbols {" ".join(s for s, *_ in libs.values())})\n' + "\n".join(body)
         + '\n(sheet_instances (path "/" (page "1"))))\n')
     return libs
@@ -91,10 +104,10 @@ def netclasses(pro, power, pista=0.25, aislamiento=0.22):
     json.dump(d, open(pro, "w", encoding="utf-8"), indent=2)
 
 
-def build(folder, name, size, parts, texts, power, radio=0, sin_cobre=(), vias=(), pista=0.25, aislamiento=0.22):
+def build(folder, name, size, parts, texts, power, radio=0, sin_cobre=(), vias=(), pista=0.25, aislamiento=0.22, hoja=None):
     shutil.copy(os.path.join(os.path.dirname(folder), "pcbway.kicad_dru"), os.path.join(folder, name + ".kicad_dru"))
     base = os.path.join(folder, name)
-    libs = schematic(base + ".kicad_sch", name, parts)
+    libs = schematic(base + ".kicad_sch", name, parts, hoja)
     for table, key, items, ext in (("sym-lib-table", "sym_lib_table", {c["sym"].split(":")[0] for c in parts}, ("symbols", ".kicad_sym")),
                                    ("fp-lib-table", "fp_lib_table", {c["fp"].split(":")[0] for c in parts if c["fp"]}, ("footprints", ".pretty"))):
         rows = "".join(f'(lib (name "{n}")(type "KiCad")(uri "${{KICAD10_{ext[0][:-1].upper()}_DIR}}/{n}{ext[1]}")(options "")(descr ""))' for n in sorted(items))
