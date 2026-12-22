@@ -1,6 +1,6 @@
 # OBCC revA
 
-44 × 44 mm con chaflanes de 3 mm, 2 capas, GND en ambas. Regenerar: `sh pcb/verificar.sh obcc`.
+44 × 44 mm con esquinas redondeadas de 4 mm de radio, 2 capas, GND en ambas. Regenerar: `sh pcb/verificar.sh obcc`.
 
 ## Verificado (KiCad 10.0.9, reglas oficiales de PCBWay)
 - ERC 0 errores; DRC 0 errores, 0 sin conectar, 0 diferencias con el esquemático.
