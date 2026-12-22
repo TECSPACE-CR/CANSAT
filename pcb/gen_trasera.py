@@ -27,7 +27,7 @@ for i, n in enumerate(TP):
 for i, at in enumerate([(3, 3), (3, 25), (97, 3), (97, 25)]):
     parts.append(dict(ref=f"H{i+1}", value="M2", sym="Mechanical:MountingHole",
                       fp="MountingHole:MountingHole_2.2mm_M2", at=at, nets={}))
-texts = [("CanSat DeltaLab  BP revA", 37, 3), ("S1", 13, 6.5), ("S2", 37, 6.5), ("S3", 61, 6.5),
+texts = [("CanSat TECSPACE  BP revA", 37, 3), ("S1", 13, 6.5), ("S2", 37, 6.5), ("S3", 61, 6.5),
          ("SERVO", 75, 2.6), ("S", 72.2, 5), ("+", 72.2, 7.54), ("-", 72.2, 10.08), ("FIN", 75, 24.5)]
 for i, n in enumerate(TP):
     x, y = (84.8, 7 + 3.5 * i) if i < 5 else (95, 6.9 + 3.5 * (i - 5))

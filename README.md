@@ -1,4 +1,4 @@
-# CanSat v2
+# CanSat v2 (TECSPACE)
 
 ## Manejo de versiones
 - `main`: solo hitos aprobados, con etiqueta (`hito-1-auditoria`, `hito-2-arquitectura`, ...).
