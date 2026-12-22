@@ -80,7 +80,7 @@ Consumo y masa por módulo (placa más componentes): OBCC 79 mA y 14 g · PDS 3 
 
 ## 8. Mecánica
 
-- Módulos 44 × 44 mm con esquinas achaflanadas 3 mm. La diagonal sin chaflán es 62,2 mm, casi el diámetro interior.
+- Módulos 44 × 44 mm con esquinas redondeadas de 4 mm de radio. La diagonal sin chaflán es 62,2 mm, casi el diámetro interior.
 - Placa trasera 100 × 28 mm, 3 ranuras a unos 25 mm de paso [S], sin posición fija por módulo.
 - `PCB_General_Rules.md` dice 42 × 48 mm; manda el requisito de S&A (44 × 44).
 - En Sensores, el BME280 va en el borde, ventilado y lejos del ICM y del conector.

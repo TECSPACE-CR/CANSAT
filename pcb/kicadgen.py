@@ -90,7 +90,7 @@ def netclasses(pro, power):
     json.dump(d, open(pro, "w", encoding="utf-8"), indent=2)
 
 
-def build(folder, name, size, parts, texts, power, chaflan=0):
+def build(folder, name, size, parts, texts, power, radio=0):
     shutil.copy(os.path.join(os.path.dirname(folder), "pcbway.kicad_dru"), os.path.join(folder, name + ".kicad_dru"))
     base = os.path.join(folder, name)
     libs = schematic(base + ".kicad_sch", name, parts)
@@ -134,17 +134,29 @@ def build(folder, name, size, parts, texts, power, chaflan=0):
                 pname = libs[c["sym"]][2][num]
                 pname = f"Pin_{num}" if pname in ("", "~") or pname.startswith("Pin_") else pname
                 pad.SetNet(net(f"unconnected-({c['ref']}-{pname}-Pad{num})"))
-    corners = [(0, 0), (W, 0), (W, H), (0, H)]
-    if chaflan:
-        c = chaflan
-        corners = [(c, 0), (W - c, 0), (W, c), (W, H - c), (W - c, H), (c, H), (0, H - c), (0, c)]
-    for a, b in zip(corners, corners[1:] + corners[:1]):
-        s = pcbnew.PCB_SHAPE(board, pcbnew.SHAPE_T_SEGMENT)
-        s.SetStart(P(*a))
-        s.SetEnd(P(*b))
-        s.SetLayer(pcbnew.Edge_Cuts)
-        s.SetWidth(mm(0.1))
-        board.Add(s)
+    corners = [(0, 0), (W, 0), (W, H), (0, H)]  # contorno de las zonas; KiCad las recorta al borde
+    r, k = radio, radio * (1 - 0.5 ** 0.5)
+
+    def edge(*pts):
+        e = pcbnew.PCB_SHAPE(board, pcbnew.SHAPE_T_ARC if len(pts) == 3 else pcbnew.SHAPE_T_SEGMENT)
+        if len(pts) == 3:
+            e.SetArcGeometry(*(P(*p) for p in pts))
+        else:
+            e.SetStart(P(*pts[0]))
+            e.SetEnd(P(*pts[1]))
+        e.SetLayer(pcbnew.Edge_Cuts)
+        e.SetWidth(mm(0.1))
+        board.Add(e)
+
+    edge((r, 0), (W - r, 0))
+    edge((W, r), (W, H - r))
+    edge((W - r, H), (r, H))
+    edge((0, H - r), (0, r))
+    if r:
+        edge((W - r, 0), (W - k, k), (W, r))
+        edge((W, H - r), (W - k, H - k), (W - r, H))
+        edge((r, H), (k, H - k), (0, H - r))
+        edge((0, r), (k, k), (r, 0))
     for txt, x, y in texts:
         t = pcbnew.PCB_TEXT(board)
         t.SetText(txt)

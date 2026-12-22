@@ -42,4 +42,4 @@ texts = [("USB", 12.6, 2), ("TECSPACE", 36.5, 34), ("OBCC revA", 36.5, 36), ("AN
          ("RST", 27.5, 25), ("DIO0", 27.8, 29.5), ("915 MHz", 32.5, 2.8)]
 
 build(os.path.join(os.path.dirname(os.path.abspath(__file__)), "obcc"), "obcc", (44, 44),
-      parts, texts, ["+3V3", "+5V", "XIAO_5V", "GND", "ANT"], chaflan=3)
+      parts, texts, ["+3V3", "+5V", "XIAO_5V", "GND", "ANT"], radio=4)
