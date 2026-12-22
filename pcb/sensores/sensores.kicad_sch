@@ -2287,6 +2287,319 @@
 			)
 		)
 		(embedded_fonts no)
+	) (symbol "Transistor_FET:AO3401A"
+		(pin_names
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "Q"
+			(at 5.08 1.905 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "TP0610T"
+			(at 5.08 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+			(at 5.08 -1.905 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+					(italic yes)
+				)
+				(justify left)
+			)
+		)
+		(property "Datasheet" "http://www.vishay.com/docs/70209/70209.pdf"
+			(at 5.08 -3.81 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Description" "-0.18A Id, -60V Vds, P-Channel MOSFET, SOT-23"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "P-Channel MOSFET"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "SOT?23*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "AO3401A_0_1"
+			(polyline
+				(pts
+					(xy 0.254 1.905) (xy 0.254 -1.905)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 0) (xy -2.54 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 2.286) (xy 0.762 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 1.778) (xy 3.302 1.778) (xy 3.302 -1.778) (xy 0.762 -1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 0.508) (xy 0.762 -0.508)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -1.27) (xy 0.762 -2.286)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 1.651 0)
+				(radius 2.794)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.286 0) (xy 1.27 0.381) (xy 1.27 -0.381) (xy 2.286 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54) (xy 2.54 1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 1.778)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 -1.778)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54) (xy 2.54 0) (xy 0.762 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.508) (xy 2.921 -0.381) (xy 3.683 -0.381) (xy 3.81 -0.254)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.302 -0.381) (xy 2.921 0.254) (xy 3.683 0.254) (xy 3.302 -0.381)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "AO3401A_1_1"
+			(pin input line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -5.08 90)
+				(length 2.54)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 5.08 270)
+				(length 2.54)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
 	) (symbol "Connector:TestPoint"
 		(pin_numbers
 			(hide yes)
@@ -2534,7 +2847,7 @@
 (global_label "SDA" (shape passive) (at 35.56 43.18 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "bb074361-5978-50f5-8858-e2e4e865d259"))
 (no_connect (at 48.26 43.18) (uuid "d03a0b32-85c6-5e65-8fcb-87e6945dd264"))
 (global_label "SCL" (shape passive) (at 35.56 45.72 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "aeeee2f4-fb6e-5b2a-ad89-bcef2d0f43f2"))
-(no_connect (at 48.26 45.72) (uuid "c7a8be42-9761-517b-bade-08f050597f87"))
+(global_label "+5V" (shape passive) (at 48.26 45.72 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "c7a8be42-9761-517b-bade-08f050597f87"))
 (global_label "GND" (shape passive) (at 35.56 48.26 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "e2fbe96e-7af4-5d06-be1a-47497fa8b5db"))
 (global_label "+3V3" (shape passive) (at 48.26 48.26 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "3e6cddb4-56e1-5dcd-817a-755cb13e1bf7"))
 (symbol (lib_id "Connector_Generic:Conn_01x06") (at 91.44 40.64 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "36c3f2d1-e422-5c2f-8434-8d077dd05daa")(property "Reference" "J2" (at 91.44 27.94 0) (effects (font (size 1.27 1.27))))(property "Value" "GPS JST PH 6" (at 91.44 53.34 0) (effects (font (size 1.27 1.27))))(property "Footprint" "Connector_JST:JST_PH_S6B-PH-K_1x06_P2.00mm_Horizontal" (at 91.44 40.64 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "sensores" (path "/ed395fd5-d6c5-5077-9b83-efa10d7d1977" (reference "J2") (unit 1)))))
@@ -2542,7 +2855,7 @@
 (global_label "GND" (shape passive) (at 86.36 38.1 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "485fbbc1-a95b-58c6-bddd-2e2ddccfcdb6"))
 (global_label "OBC_TX" (shape passive) (at 86.36 40.64 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "8d65efd9-dbfa-5b5a-ac1e-fb035e05d11b"))
 (global_label "GPS_TX" (shape passive) (at 86.36 43.18 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "8578c5fa-10cb-5636-bd62-fea3e3081584"))
-(global_label "+3V3" (shape passive) (at 86.36 45.72 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "2833286d-f089-5f7f-a0df-aa518a23e9ad"))
+(global_label "GPS_5V" (shape passive) (at 86.36 45.72 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "2833286d-f089-5f7f-a0df-aa518a23e9ad"))
 (global_label "PPS" (shape passive) (at 86.36 48.26 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "952d6064-9cd9-5ec0-8b88-ab9066d70ff5"))
 (symbol (lib_id "Sensor:BME280") (at 142.24 40.64 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "e7e980c3-9bc6-51b2-a451-b0c259f703ed")(property "Reference" "U1" (at 142.24 27.94 0) (effects (font (size 1.27 1.27))))(property "Value" "BME280" (at 142.24 53.34 0) (effects (font (size 1.27 1.27))))(property "Footprint" "Package_LGA:Bosch_LGA-8_2.5x2.5mm_P0.65mm_ClockwisePinNumbering" (at 142.24 40.64 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "sensores" (path "/ed395fd5-d6c5-5077-9b83-efa10d7d1977" (reference "U1") (unit 1)))))
 (global_label "GND" (shape passive) (at 139.7 55.88 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "d60f9ef6-eb65-5734-a6c5-ba3f81bd5dc0"))
@@ -2622,22 +2935,41 @@
 (symbol (lib_id "Device:R") (at 91.44 132.07999999999998 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "9a3df20a-4a25-5149-86de-48514d23eae6")(property "Reference" "R2" (at 91.44 119.38 0) (effects (font (size 1.27 1.27))))(property "Value" "4k7" (at 91.44 144.78 0) (effects (font (size 1.27 1.27))))(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 91.44 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "sensores" (path "/ed395fd5-d6c5-5077-9b83-efa10d7d1977" (reference "R2") (unit 1)))))
 (global_label "+1V8" (shape passive) (at 91.44 128.27 90) (effects (font (size 1.27 1.27)) (justify left)) (uuid "f68a1a18-e801-5add-b53f-3ef1c19a51f7"))
 (global_label "SDA_18" (shape passive) (at 91.44 135.89 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "a9687d39-cb19-5121-aa11-ae9c71f706dd"))
-(symbol (lib_id "Connector:TestPoint") (at 142.24 132.07999999999998 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "08d9157e-5c6a-5c5b-9147-41550b60f279")(property "Reference" "TP0" (at 142.24 119.38 0) (effects (font (size 1.27 1.27))))(property "Value" "+3V3" (at 142.24 144.78 0) (effects (font (size 1.27 1.27))))(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm" (at 142.24 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "sensores" (path "/ed395fd5-d6c5-5077-9b83-efa10d7d1977" (reference "TP0") (unit 1)))))
-(global_label "+3V3" (shape passive) (at 142.24 132.08 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "a6b6086f-48ed-5e48-8cd0-af52a8dc1d64"))
-(symbol (lib_id "Connector:TestPoint") (at 193.03999999999996 132.07999999999998 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "6a8fc853-9eca-56c2-8e90-2a93724c7037")(property "Reference" "TP1" (at 193.03999999999996 119.38 0) (effects (font (size 1.27 1.27))))(property "Value" "GND" (at 193.03999999999996 144.78 0) (effects (font (size 1.27 1.27))))(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm" (at 193.03999999999996 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "sensores" (path "/ed395fd5-d6c5-5077-9b83-efa10d7d1977" (reference "TP1") (unit 1)))))
-(global_label "GND" (shape passive) (at 193.04 132.08 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "d2006efd-dda9-5b3b-ad46-39104ba0dc90"))
-(symbol (lib_id "Connector:TestPoint") (at 243.83999999999997 132.07999999999998 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "dc7763e1-3ce2-5807-88e2-d5692df6e71f")(property "Reference" "TP2" (at 243.83999999999997 119.38 0) (effects (font (size 1.27 1.27))))(property "Value" "+1V8" (at 243.83999999999997 144.78 0) (effects (font (size 1.27 1.27))))(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm" (at 243.83999999999997 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "sensores" (path "/ed395fd5-d6c5-5077-9b83-efa10d7d1977" (reference "TP2") (unit 1)))))
-(global_label "+1V8" (shape passive) (at 243.84 132.08 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "de524500-afa1-5fea-b307-9bfa7dc5ce2e"))
-(symbol (lib_id "Connector:TestPoint") (at 40.64 162.56 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "e52ea173-55d3-5b05-989f-9a020cb9f406")(property "Reference" "TP3" (at 40.64 149.86 0) (effects (font (size 1.27 1.27))))(property "Value" "SCL" (at 40.64 175.26 0) (effects (font (size 1.27 1.27))))(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm" (at 40.64 162.56 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "sensores" (path "/ed395fd5-d6c5-5077-9b83-efa10d7d1977" (reference "TP3") (unit 1)))))
-(global_label "SCL" (shape passive) (at 40.64 162.56 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "479fb23a-9e80-526b-bc20-80f8c437f0db"))
-(symbol (lib_id "Connector:TestPoint") (at 91.44 162.56 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "08d0fde1-35c1-5a67-bed1-0547ec7bd76e")(property "Reference" "TP4" (at 91.44 149.86 0) (effects (font (size 1.27 1.27))))(property "Value" "SDA" (at 91.44 175.26 0) (effects (font (size 1.27 1.27))))(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm" (at 91.44 162.56 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "sensores" (path "/ed395fd5-d6c5-5077-9b83-efa10d7d1977" (reference "TP4") (unit 1)))))
-(global_label "SDA" (shape passive) (at 91.44 162.56 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "cf99ff9f-701c-531a-96d0-2c436fce2e42"))
-(symbol (lib_id "Connector:TestPoint") (at 142.24 162.56 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "7d493601-8602-5175-8ab8-7ece54e980c8")(property "Reference" "TP5" (at 142.24 149.86 0) (effects (font (size 1.27 1.27))))(property "Value" "PPS" (at 142.24 175.26 0) (effects (font (size 1.27 1.27))))(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm" (at 142.24 162.56 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "sensores" (path "/ed395fd5-d6c5-5077-9b83-efa10d7d1977" (reference "TP5") (unit 1)))))
-(global_label "PPS" (shape passive) (at 142.24 162.56 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "6a09b22a-d01d-5485-aa95-5703c12bff84"))
-(symbol (lib_id "Connector:TestPoint") (at 193.03999999999996 162.56 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "83430bb4-b1d0-5971-bbe6-699582844801")(property "Reference" "TP6" (at 193.03999999999996 149.86 0) (effects (font (size 1.27 1.27))))(property "Value" "INT" (at 193.03999999999996 175.26 0) (effects (font (size 1.27 1.27))))(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm" (at 193.03999999999996 162.56 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "sensores" (path "/ed395fd5-d6c5-5077-9b83-efa10d7d1977" (reference "TP6") (unit 1)))))
-(global_label "INT" (shape passive) (at 193.04 162.56 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "66079b49-24a3-5aa7-9623-ee424649738d"))
-(symbol (lib_id "power:PWR_FLAG") (at 243.83999999999997 162.56 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "be513a9f-7e62-50ad-95cc-169a4e3d447f")(property "Reference" "#FLG1" (at 243.83999999999997 149.86 0) (effects (font (size 1.27 1.27))))(property "Value" "PWR_FLAG" (at 243.83999999999997 175.26 0) (effects (font (size 1.27 1.27))))(property "Footprint" "" (at 243.83999999999997 162.56 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "sensores" (path "/ed395fd5-d6c5-5077-9b83-efa10d7d1977" (reference "#FLG1") (unit 1)))))
-(global_label "+3V3" (shape passive) (at 243.84 162.56 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "b9d6057c-6758-506e-a0ed-62e26a7e89ae"))
-(symbol (lib_id "power:PWR_FLAG") (at 40.64 193.04000000000002 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "76094baf-8998-506c-b3f6-16fca9569532")(property "Reference" "#FLG2" (at 40.64 180.34 0) (effects (font (size 1.27 1.27))))(property "Value" "PWR_FLAG" (at 40.64 205.74 0) (effects (font (size 1.27 1.27))))(property "Footprint" "" (at 40.64 193.04 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "sensores" (path "/ed395fd5-d6c5-5077-9b83-efa10d7d1977" (reference "#FLG2") (unit 1)))))
-(global_label "GND" (shape passive) (at 40.64 193.04 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "93790192-6f3b-5b52-9649-bbfccd29b168"))
+(symbol (lib_id "Transistor_FET:AO3401A") (at 142.24 132.07999999999998 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "114f6523-f7ae-5992-9de3-6e266615dc0d")(property "Reference" "Q3" (at 142.24 119.38 0) (effects (font (size 1.27 1.27))))(property "Value" "AO3401A" (at 142.24 144.78 0) (effects (font (size 1.27 1.27))))(property "Footprint" "Package_TO_SOT_SMD:SOT-23" (at 142.24 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "sensores" (path "/ed395fd5-d6c5-5077-9b83-efa10d7d1977" (reference "Q3") (unit 1)))))
+(global_label "PGATE" (shape passive) (at 137.16 132.08 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "da117703-a28f-5ed3-af3c-68a24374505a"))
+(global_label "+5V" (shape passive) (at 144.78 137.16 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "2421f5b2-0776-53d3-9a06-c5009533e9da"))
+(global_label "GPS_5V" (shape passive) (at 144.78 127.0 90) (effects (font (size 1.27 1.27)) (justify left)) (uuid "5b71ba9a-0fb7-5f37-8dd6-ce14636dd164"))
+(symbol (lib_id "Transistor_FET:BSS138") (at 193.03999999999996 132.07999999999998 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "77ae8b7e-88e1-57fc-bda6-c14c8f768311")(property "Reference" "Q4" (at 193.03999999999996 119.38 0) (effects (font (size 1.27 1.27))))(property "Value" "BSS138" (at 193.03999999999996 144.78 0) (effects (font (size 1.27 1.27))))(property "Footprint" "Package_TO_SOT_SMD:SOT-23" (at 193.03999999999996 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "sensores" (path "/ed395fd5-d6c5-5077-9b83-efa10d7d1977" (reference "Q4") (unit 1)))))
+(global_label "GPS_EN" (shape passive) (at 187.96 132.08 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "c5327185-8b42-56b1-88d1-948836cae791"))
+(global_label "GND" (shape passive) (at 195.58 137.16 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "1a3d125f-225f-5f9e-acdf-d38fc71b853c"))
+(global_label "PGATE" (shape passive) (at 195.58 127.0 90) (effects (font (size 1.27 1.27)) (justify left)) (uuid "31f77fd0-7602-53eb-a840-7b5922ec5719"))
+(symbol (lib_id "Device:R") (at 243.83999999999997 132.07999999999998 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "63cd76bf-7915-5e90-b859-17544130ad56")(property "Reference" "R3" (at 243.83999999999997 119.38 0) (effects (font (size 1.27 1.27))))(property "Value" "100k" (at 243.83999999999997 144.78 0) (effects (font (size 1.27 1.27))))(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 243.83999999999997 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "sensores" (path "/ed395fd5-d6c5-5077-9b83-efa10d7d1977" (reference "R3") (unit 1)))))
+(global_label "+5V" (shape passive) (at 243.84 128.27 90) (effects (font (size 1.27 1.27)) (justify left)) (uuid "fe5a7435-c8b1-56ae-aa5e-830ae803421c"))
+(global_label "PGATE" (shape passive) (at 243.84 135.89 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "8bd35330-d532-5ae4-a7a9-bb04f4543985"))
+(symbol (lib_id "Device:R") (at 40.64 162.56 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "415e6e1f-e5bd-55ea-b2c3-57ad0d4b6ed8")(property "Reference" "R4" (at 40.64 149.86 0) (effects (font (size 1.27 1.27))))(property "Value" "100k" (at 40.64 175.26 0) (effects (font (size 1.27 1.27))))(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 40.64 162.56 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "sensores" (path "/ed395fd5-d6c5-5077-9b83-efa10d7d1977" (reference "R4") (unit 1)))))
+(global_label "+3V3" (shape passive) (at 40.64 158.75 90) (effects (font (size 1.27 1.27)) (justify left)) (uuid "6d964406-4bce-5e1a-938e-3c66e86c2097"))
+(global_label "GPS_EN" (shape passive) (at 40.64 166.37 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "4b40b659-9ed9-5156-8108-a7b59231adda"))
+(symbol (lib_id "Device:C") (at 91.44 162.56 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "a3b0b97d-60f5-5735-9782-c37194176d58")(property "Reference" "C9" (at 91.44 149.86 0) (effects (font (size 1.27 1.27))))(property "Value" "10u" (at 91.44 175.26 0) (effects (font (size 1.27 1.27))))(property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 91.44 162.56 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "sensores" (path "/ed395fd5-d6c5-5077-9b83-efa10d7d1977" (reference "C9") (unit 1)))))
+(global_label "GPS_5V" (shape passive) (at 91.44 158.75 90) (effects (font (size 1.27 1.27)) (justify left)) (uuid "3742a7b5-a731-54a0-a7ac-161d2542b2d8"))
+(global_label "GND" (shape passive) (at 91.44 166.37 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "4757e191-e89f-5df9-a989-5cc61bea95c1"))
+(symbol (lib_id "Connector:TestPoint") (at 142.24 162.56 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "08d9157e-5c6a-5c5b-9147-41550b60f279")(property "Reference" "TP0" (at 142.24 149.86 0) (effects (font (size 1.27 1.27))))(property "Value" "+3V3" (at 142.24 175.26 0) (effects (font (size 1.27 1.27))))(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm" (at 142.24 162.56 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "sensores" (path "/ed395fd5-d6c5-5077-9b83-efa10d7d1977" (reference "TP0") (unit 1)))))
+(global_label "+3V3" (shape passive) (at 142.24 162.56 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "a6b6086f-48ed-5e48-8cd0-af52a8dc1d64"))
+(symbol (lib_id "Connector:TestPoint") (at 193.03999999999996 162.56 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "6a8fc853-9eca-56c2-8e90-2a93724c7037")(property "Reference" "TP1" (at 193.03999999999996 149.86 0) (effects (font (size 1.27 1.27))))(property "Value" "GND" (at 193.03999999999996 175.26 0) (effects (font (size 1.27 1.27))))(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm" (at 193.03999999999996 162.56 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "sensores" (path "/ed395fd5-d6c5-5077-9b83-efa10d7d1977" (reference "TP1") (unit 1)))))
+(global_label "GND" (shape passive) (at 193.04 162.56 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "d2006efd-dda9-5b3b-ad46-39104ba0dc90"))
+(symbol (lib_id "Connector:TestPoint") (at 243.83999999999997 162.56 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "dc7763e1-3ce2-5807-88e2-d5692df6e71f")(property "Reference" "TP2" (at 243.83999999999997 149.86 0) (effects (font (size 1.27 1.27))))(property "Value" "+1V8" (at 243.83999999999997 175.26 0) (effects (font (size 1.27 1.27))))(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm" (at 243.83999999999997 162.56 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "sensores" (path "/ed395fd5-d6c5-5077-9b83-efa10d7d1977" (reference "TP2") (unit 1)))))
+(global_label "+1V8" (shape passive) (at 243.84 162.56 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "de524500-afa1-5fea-b307-9bfa7dc5ce2e"))
+(symbol (lib_id "Connector:TestPoint") (at 40.64 193.04000000000002 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "e52ea173-55d3-5b05-989f-9a020cb9f406")(property "Reference" "TP3" (at 40.64 180.34 0) (effects (font (size 1.27 1.27))))(property "Value" "SCL" (at 40.64 205.74 0) (effects (font (size 1.27 1.27))))(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm" (at 40.64 193.04 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "sensores" (path "/ed395fd5-d6c5-5077-9b83-efa10d7d1977" (reference "TP3") (unit 1)))))
+(global_label "SCL" (shape passive) (at 40.64 193.04 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "479fb23a-9e80-526b-bc20-80f8c437f0db"))
+(symbol (lib_id "Connector:TestPoint") (at 91.44 193.04000000000002 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "08d0fde1-35c1-5a67-bed1-0547ec7bd76e")(property "Reference" "TP4" (at 91.44 180.34 0) (effects (font (size 1.27 1.27))))(property "Value" "SDA" (at 91.44 205.74 0) (effects (font (size 1.27 1.27))))(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm" (at 91.44 193.04 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "sensores" (path "/ed395fd5-d6c5-5077-9b83-efa10d7d1977" (reference "TP4") (unit 1)))))
+(global_label "SDA" (shape passive) (at 91.44 193.04 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "cf99ff9f-701c-531a-96d0-2c436fce2e42"))
+(symbol (lib_id "Connector:TestPoint") (at 142.24 193.04000000000002 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "7d493601-8602-5175-8ab8-7ece54e980c8")(property "Reference" "TP5" (at 142.24 180.34 0) (effects (font (size 1.27 1.27))))(property "Value" "PPS" (at 142.24 205.74 0) (effects (font (size 1.27 1.27))))(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm" (at 142.24 193.04 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "sensores" (path "/ed395fd5-d6c5-5077-9b83-efa10d7d1977" (reference "TP5") (unit 1)))))
+(global_label "PPS" (shape passive) (at 142.24 193.04 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "6a09b22a-d01d-5485-aa95-5703c12bff84"))
+(symbol (lib_id "Connector:TestPoint") (at 193.03999999999996 193.04000000000002 0) (unit 1) (in_bom no) (on_board yes) (dnp no) (uuid "83430bb4-b1d0-5971-bbe6-699582844801")(property "Reference" "TP6" (at 193.03999999999996 180.34 0) (effects (font (size 1.27 1.27))))(property "Value" "INT" (at 193.03999999999996 205.74 0) (effects (font (size 1.27 1.27))))(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm" (at 193.03999999999996 193.04 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "sensores" (path "/ed395fd5-d6c5-5077-9b83-efa10d7d1977" (reference "TP6") (unit 1)))))
+(global_label "INT" (shape passive) (at 193.04 193.04 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "66079b49-24a3-5aa7-9623-ee424649738d"))
+(symbol (lib_id "power:PWR_FLAG") (at 243.83999999999997 193.04000000000002 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "be513a9f-7e62-50ad-95cc-169a4e3d447f")(property "Reference" "#FLG1" (at 243.83999999999997 180.34 0) (effects (font (size 1.27 1.27))))(property "Value" "PWR_FLAG" (at 243.83999999999997 205.74 0) (effects (font (size 1.27 1.27))))(property "Footprint" "" (at 243.83999999999997 193.04 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "sensores" (path "/ed395fd5-d6c5-5077-9b83-efa10d7d1977" (reference "#FLG1") (unit 1)))))
+(global_label "+3V3" (shape passive) (at 243.84 193.04 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "b9d6057c-6758-506e-a0ed-62e26a7e89ae"))
+(symbol (lib_id "power:PWR_FLAG") (at 40.64 223.51999999999998 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "76094baf-8998-506c-b3f6-16fca9569532")(property "Reference" "#FLG2" (at 40.64 210.82 0) (effects (font (size 1.27 1.27))))(property "Value" "PWR_FLAG" (at 40.64 236.22 0) (effects (font (size 1.27 1.27))))(property "Footprint" "" (at 40.64 223.52 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "sensores" (path "/ed395fd5-d6c5-5077-9b83-efa10d7d1977" (reference "#FLG2") (unit 1)))))
+(global_label "GND" (shape passive) (at 40.64 223.52 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "93790192-6f3b-5b52-9649-bbfccd29b168"))
+(symbol (lib_id "power:PWR_FLAG") (at 91.44 223.51999999999998 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "c0698dc7-843c-5b1e-bdaf-1b47d9516175")(property "Reference" "#FLG3" (at 91.44 210.82 0) (effects (font (size 1.27 1.27))))(property "Value" "PWR_FLAG" (at 91.44 236.22 0) (effects (font (size 1.27 1.27))))(property "Footprint" "" (at 91.44 223.52 0) (hide yes) (effects (font (size 1.27 1.27))))(instances (project "sensores" (path "/ed395fd5-d6c5-5077-9b83-efa10d7d1977" (reference "#FLG3") (unit 1)))))
+(global_label "+5V" (shape passive) (at 91.44 223.52 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "8918c7dd-12c5-57fe-89af-88b1677619ce"))
 (sheet_instances (path "/" (page "1"))))
