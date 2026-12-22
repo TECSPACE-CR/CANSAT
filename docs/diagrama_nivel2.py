@@ -121,26 +121,22 @@ text(1715, 433, "DIO0", 15, True, C["dig"])
 chip(1940, 340, 140, 100, "Antena", "81,4 mm")
 line("rf", (1875, 390), (1940, 390)); arrow("rf", 1940, 390, 1, 0)
 
-# ADS
-board(1470, 690, 420, 330, "PCB ADS · 44 × 44", "#e8f5e9", "#1b5e20")
+# Sensores (ADS + AMS)
+board(1470, 690, 420, 550, "PCB Sensores · 44 × 44", "#e8f5e9", "#1b5e20")
 chip(1700, 750, 170, 110, "ICM-20948", "breakout · 0x68")
 chip(1700, 890, 170, 110, "Conector GPS", "JST PH 6 vías")
+chip(1700, 1080, 170, 110, "BME280", "breakout · 0x76")
 for net, y, to in [("3V3", 740, 0), ("GND", 770, 0), ("SCL", 800, 1), ("SDA", 835, 1),
                    ("OBC_TX", 915, 1), ("GPS_TX", 960, 1)]:
     port(net, y, 1470)
     if to:
         line(K[net], (1550, y), (1700, y))
 arrow("uart", 1700, 915, 1, 0)
+for x, y, by in [(1660, 800, 1115), (1630, 835, 1155)]:
+    line("i2c", (x, y), (x, by), (1700, by))
+    dot("i2c", x, y)
 chip(1940, 890, 140, 110, "GPS", "UBX-G7020")
 line("uart", (1870, 945), (1940, 945))
-
-# AMS
-board(1470, 1060, 420, 180, "PCB AMS · 44 × 44", "#e0f7fa", "#006064")
-chip(1700, 1105, 170, 115, "BME280", "breakout · 0x76")
-for net, y, to in [("3V3", 1105, 0), ("GND", 1135, 0), ("SCL", 1170, 1), ("SDA", 1205, 1)]:
-    port(net, y, 1470)
-    if to:
-        line(K[net], (1550, y), (1700, y))
 
 for i, (name, k) in enumerate([("potencia", "pot"), ("tierra", "gnd"), ("I²C", "i2c"), ("UART", "uart"),
                                ("digital / PWM", "dig"), ("SPI", "spi"), ("RF", "rf")]):
