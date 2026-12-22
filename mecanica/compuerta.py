@@ -32,7 +32,7 @@ turno = 0
 def me_toca():
     global turno
     turno += 1
-    return PARTE != "dibujo" and turno % PARTES == int(PARTE)
+    return PARTE.isdigit() and turno % PARTES == int(PARTE)
 
 GIRO = 178.0                                 # giro del servo entre cerrado y abierto
 P0, P1 = 0, 180                              # la puerta cerrada (90 = frente)
@@ -234,7 +234,7 @@ for g in (0, GIRO):
     traba(f"a {g:.0f}° el perno traba la puerta", [(b.Pos(*en(90 + g, 1.5), 0) * abre(g, PTA), NAR)], G["cuna"])
 traba("el cojinete recibe la carga lateral a 0,5 mm", [(b.Pos(0, 0.5, 0) * PTA, NAR)], G["cubierta"])
 traba("la palanca arrastra la puerta (5° de desfase)", [(abre(5, HORN), NAR)], G["puerta"])
-if PARTE != "dibujo":
+if PARTE.isdigit():
     print("PRUEBAS", hechas)
     sys.exit()
 
@@ -265,26 +265,30 @@ def panel(lista, foco, cam, escala, corta=()):
     p.close()
     return im
 
-una = lambda *g: [(n, s, col) for n in g for s, col in G[n]]
-sube = lambda d, l: [(n, b.Pos(0, 0, d) * s, k) for n, s, k in l]
-gira = lambda g, l: [(n, abre(g, s), k) for n, s, k in l]
-ver = una("bahia", "cuna", "cubierta", "M3 radiales")
-movil = una("puerta", "palanca", "M2 del eje")
-cam, foco = (0.45, 0.85, 0.5), (0, 0, 88)
-cortes = ("bahia", "cuna", "cubierta", "puerta", "palanca")
-dentro = una("bahia", "cubierta", "cuna", "servo", "palanca", "puerta", "trasera", "M3 radiales", "M3 de la cuna", "insertos radiales", "insertos de la cuna",
-             "M2 de las orejas", "M2 del eje")
-P = [("Abierta", panel(ver + gira(GIRO, movil) + [("cordón", s, k) for s, k in CORDON], foco, (0.3, 0.85, 0.75), 46)),
-     ("Corte", panel(dentro, foco, (1, 0, 0), 46, cortes)), ("Corte del eje, ampliado", panel(dentro, (0, 5, 79), (1, 0, 0), 15, cortes)),
-     ("Montaje, de abajo hacia arriba", panel(sube(-22, una("M2 de las orejas", "M3 de la cuna")) + una("servo") + sube(12, una("cubierta", "insertos radiales")) +
-       sube(32, gira(170, una("puerta"))) + sube(32 + 9, gira(170, una("palanca"))) + sube(32 + 17, una("M2 del eje")) + [(n, b.Pos(-68, 0, 32) * s, k) for n, s, k in una("cuna", "insertos de la cuna")],
-       (-34, 0, 102), (0, 0.9, 0.42), 84)),
-     ("Argolla y nervio, de cerca", panel(una("cuna") + [("cordón", s, k) for s, k in CORDON], (0, 0, 104), (0.75, 0.75, 0.25), 27)),
-     ("Servo atornillado, desde abajo", panel(una("cubierta", "servo", "M2 de las orejas", "M3 de la cuna", "insertos radiales"), (0, 0, 72), (0.5, 0.6, -0.8), 36))]
-im = Image.new("RGB", (2700, 2360), "white")
-dd, ff = ImageDraw.Draw(im), ImageFont.truetype("arialbd.ttf", 38)
-for i, (t, q) in enumerate(P):
-    x, y = i % 3 * 900, i // 3 * 1180
-    im.paste(q, (x, y + 80))
-    dd.text((x + 450, y + 40), t, font=ff, fill="black", anchor="mm")
-im.save(f"{c.AQUI}/compuerta.png")
+def dibuja():
+    una = lambda *g: [(n, s, col) for n in g for s, col in G[n]]
+    sube = lambda d, l: [(n, b.Pos(0, 0, d) * s, k) for n, s, k in l]
+    gira = lambda g, l: [(n, abre(g, s), k) for n, s, k in l]
+    ver = una("bahia", "cuna", "cubierta", "M3 radiales")
+    movil = una("puerta", "palanca", "M2 del eje")
+    cam, foco = (0.45, 0.85, 0.5), (0, 0, 88)
+    cortes = ("bahia", "cuna", "cubierta", "puerta", "palanca")
+    dentro = una("bahia", "cubierta", "cuna", "servo", "palanca", "puerta", "trasera", "M3 radiales", "M3 de la cuna", "insertos radiales", "insertos de la cuna",
+                 "M2 de las orejas", "M2 del eje")
+    P = [("Abierta", panel(ver + gira(GIRO, movil) + [("cordón", s, k) for s, k in CORDON], foco, (0.3, 0.85, 0.75), 46)),
+         ("Corte", panel(dentro, foco, (1, 0, 0), 46, cortes)), ("Corte del eje, ampliado", panel(dentro, (0, 5, 79), (1, 0, 0), 15, cortes)),
+         ("Montaje, de abajo hacia arriba", panel(sube(-22, una("M2 de las orejas", "M3 de la cuna")) + una("servo") + sube(12, una("cubierta", "insertos radiales")) +
+           sube(32, gira(170, una("puerta"))) + sube(32 + 9, gira(170, una("palanca"))) + sube(32 + 17, una("M2 del eje")) + [(n, b.Pos(-68, 0, 32) * s, k) for n, s, k in una("cuna", "insertos de la cuna")],
+           (-34, 0, 102), (0, 0.9, 0.42), 84)),
+         ("Argolla y nervio, de cerca", panel(una("cuna") + [("cordón", s, k) for s, k in CORDON], (0, 0, 104), (0.75, 0.75, 0.25), 27)),
+         ("Servo atornillado, desde abajo", panel(una("cubierta", "servo", "M2 de las orejas", "M3 de la cuna", "insertos radiales"), (0, 0, 72), (0.5, 0.6, -0.8), 36))]
+    im = Image.new("RGB", (2700, 2360), "white")
+    dd, ff = ImageDraw.Draw(im), ImageFont.truetype("arialbd.ttf", 38)
+    for i, (t, q) in enumerate(P):
+        x, y = i % 3 * 900, i // 3 * 1180
+        im.paste(q, (x, y + 80))
+        dd.text((x + 450, y + 40), t, font=ff, fill="black", anchor="mm")
+    im.save(f"{c.AQUI}/compuerta.png")
+
+if PARTE == "dibujo":             # con "piezas" solo construye, para explosion.py
+    dibuja()
