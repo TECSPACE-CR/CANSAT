@@ -131,6 +131,12 @@ def build(folder, name, size, parts, texts, power, radio=0, sin_cobre=(), vias=(
             m.m_Rotation = pcbnew.VECTOR3D(*rot)
             fp.Models().clear()
             fp.Models().push_back(m)
+        for archivo, off, rot in c.get("modelos_extra", ()):  # piezas montadas encima (solo 3D)
+            m = pcbnew.FP_3DMODEL()
+            m.m_Filename = "${KIPRJMOD}/../lib/3d/" + archivo
+            m.m_Offset = pcbnew.VECTOR3D(*off)
+            m.m_Rotation = pcbnew.VECTOR3D(*rot)
+            fp.Models().push_back(m)
         fp.SetPath(pcbnew.KIID_PATH("/" + uid(name, c["ref"])))
         fp.Reference().SetVisible(False)
         board.Add(fp)
@@ -207,6 +213,11 @@ def build(folder, name, size, parts, texts, power, radio=0, sin_cobre=(), vias=(
     clave = hashlib.sha256(json.dumps([size, parts, power, sin_cobre] + ([] if pista == 0.25 else [pista, aislamiento]), sort_keys=True).encode()).hexdigest()
     previa = open(ses + ".clave").read() if os.path.exists(ses + ".clave") else ""
     assert pcbnew.ExportSpecctraDSN(board, dsn)
+    if pista != 0.25:  # pcbnew conserva en memoria la regla anterior: se fija en el DSN
+        texto = open(dsn, encoding="utf-8").read()
+        texto = re.sub(r"\(width [\d.]+\)", f"(width {round(pista * 1000)})", texto)
+        texto = re.sub(r"\(clearance [\d.]+\)", f"(clearance {round(aislamiento * 1000)})", texto)
+        open(dsn, "w", encoding="utf-8").write(texto)
     if clave != previa or not os.path.exists(ses):  # solo rerutea si la placa cambió
         subprocess.run([FREE, "-de", dsn, "-do", ses, "--gui.enabled=false", "--router.automatic_neckdown=false",
                         "-mp", "30"], check=True, capture_output=True, timeout=300)
