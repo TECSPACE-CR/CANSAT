@@ -10,6 +10,7 @@ socket = {str(13 - pin): net for pin, net in BUS.items()}
 
 R = "Resistor_SMD:R_0805_2012Metric"
 C = "Capacitor_SMD:C_0805_2012Metric"
+R06 = "Resistor_SMD:R_0603_1608Metric"
 TP = "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
 XIAO = "Connector_PinSocket_2.54mm:PinSocket_1x07_P2.54mm_Vertical"
 
@@ -26,9 +27,13 @@ parts = [
          modelo=("XIAO-ESP32S3.step", (15.03, 8.70, 0.25), (-90, 0, -90))),
     part("U1", "RFM95W-915S2", "RF_Module:RFM95W-915S2", "RF_Module:HOPERF_RFM9XW_SMD", (22, 14),
          {"1": "GND", "2": "MISO", "3": "MOSI", "4": "SCK", "5": "NSS", "6": "RESET", "8": "GND",
-          "9": "ANT", "10": "GND", "13": "+3V3", "14": "DIO0"}, atras=True, modelo=("RFM95_LoRa_Fusion.step", (-8, 8, 0), (-90, 0, 0))),
-    part("TP1", "Antena de resorte", "Connector:TestPoint", TP, (6, 21), {"1": "ANT"}, atras=True,
+          "9": "ANT_RF", "10": "GND", "13": "+3V3", "14": "DIO0"}, atras=True, modelo=("RFM95_LoRa_Fusion.step", (-8, 8, 0), (-90, 0, 0))),
+    part("TP1", "Antena de resorte", "Connector:TestPoint", TP, (4.8, 21.05), {"1": "ANT"}, atras=True,
          modelo=("antena_resorte.step", (0, 0, 0), (0, 0, 90))),
+    # Red pi de la antena: de fábrica solo el puente R3; R4 y R5 se montan tras medir con VNA.
+    part("R3", "0R", "Device:R", R06, (9.35, 21.05), {"1": "ANT_RF", "2": "ANT"}, atras=True),
+    part("R4", "DNP", "Device:R", R06, (7.1, 20.22), {"1": "ANT", "2": "GND"}, 90, atras=True, dnp=True),
+    part("R5", "DNP", "Device:R", R06, (11.6, 20.22), {"1": "ANT_RF", "2": "GND"}, 90, atras=True, dnp=True),
     part("TP2", "RESET", "Connector:TestPoint", TP, (33, 27), {"1": "RESET"}),
     part("TP3", "DIO0", "Connector:TestPoint", TP, (33, 31), {"1": "DIO0"}),
     part("D1", "SS14", "Device:D_Schottky", "Diode_SMD:D_SMA", (37, 8), {"1": "XIAO_5V", "2": "+5V"}, 90),
@@ -43,5 +48,5 @@ texts = [("USB", 22, 1.3), ("TECSPACE", 36.5, 35), ("OBCC revA", 36.5, 37), ("AN
          ("RST", 36.6, 27), ("DIO0", 36.9, 31)]
 
 build(os.path.join(os.path.dirname(os.path.abspath(__file__)), "obcc"), "obcc", (44, 44),
-      parts, texts, ["+3V3", "+5V", "XIAO_5V", "GND", "ANT"], radio=4,
-      sin_cobre=[(0, 23.5, 10.5, 42)])
+      parts, texts, ["+3V3", "+5V", "XIAO_5V", "GND", "ANT", "ANT_RF"], radio=4,
+      sin_cobre=[(0, 23.5, 10.5, 42)], vias=[(7.1, 18.1), (10.05, 19.45)])

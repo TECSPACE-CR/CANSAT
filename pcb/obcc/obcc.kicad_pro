@@ -336,6 +336,10 @@
       {
         "netclass": "Potencia",
         "pattern": "ANT"
+      },
+      {
+        "netclass": "Potencia",
+        "pattern": "ANT_RF"
       }
     ]
   },
