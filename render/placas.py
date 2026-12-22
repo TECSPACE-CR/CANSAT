@@ -289,16 +289,79 @@ def quita_bote(objs, x0, x1, y0, y1, z0):
         bm.free()
 
 
+def bloque(col, nombre, x, y, z, material, canto=0.12):
+    """Prisma de cantos redondeados entre x=(x0, x1), y, z en mm."""
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1)
+    lo, hi = Vector((x[0], y[0], z[0])) / 10, Vector((x[1], y[1], z[1])) / 10
+    for v in bm.verts:
+        v.co = [(lo[k] + hi[k]) / 2 + v.co[k] * (hi[k] - lo[k]) for k in range(3)]
+    if canto:
+        bmesh.ops.bevel(bm, geom=bm.edges[:], offset=canto / 10, segments=2, profile=0.6, affect="EDGES")
+    me = bpy.data.meshes.new(nombre)
+    bm.to_mesh(me)
+    bm.free()
+    return objeto(nombre, me, col, None, material)
+
+
+def cable_gps(col):
+    """Carcasas JST (PHR-6 en J2, SHR de 4 vías en el BE-180) y los 4 hilos de placas_cable.py."""
+    nailon = mat("nailon_natural", (0.72, 0.69, 0.58), 0.45, var=0.04, bisel=0.006)
+    hueco = mat("hueco_conector", (0.02, 0.017, 0.012), 0.8, bisel=0)
+    d = json.load(open(REC + "/placas_cable.json"))
+    # PHR-6 (catálogo JST PH): 6 vías a 2 mm, 13,8 x 4,5 x 6,35 mm; J2 pin 1 en y=-12 ... pin 6 en y=-22
+    x0 = 33.95
+    bloque(col, "GPS_PHR6", (x0, x0 + 3.7), (-23.9, -10.1), (1.75, 6.25), nailon, 0.18)
+    for y in (-23.55, -10.45):  # nervios guía
+        bloque(col, "GPS_PHR6_nervio", (x0 + 0.5, x0 + 2.2), (y - 0.25, y + 0.25), (6.2, 6.55), nailon, 0.08)
+    for k in range(6):
+        y = -12 - 2 * k
+        bloque(col, "GPS_PHR6_cavidad", (x0 - 0.02, x0 + 0.1), (y - 0.55, y + 0.55), (3.45, 4.55), hueco, 0)
+        bloque(col, "GPS_PHR6_ventana", (x0 + 0.45, x0 + 1.65), (y - 0.5, y + 0.5), (6.15, 6.262), hueco, 0)
+    # SHR-04V-S (supuesto: paso 1 mm), 5,0 x 2,4 mm; asoma 1 mm del conector del módulo (cara en x=27)
+    bloque(col, "GPS_SHR4", (25.6, 28.0), (-18.5, -13.5), (5.55, 7.95), nailon, 0.15)
+    for k in range(4):
+        y = -14.5 - k
+        bloque(col, "GPS_SHR4_cavidad", (27.9, 28.02), (y - 0.3, y + 0.3), (6.4, 7.1), hueco, 0)
+        bloque(col, "GPS_SHR4_ventana", (27.2, 27.75), (y - 0.25, y + 0.25), (7.85, 7.962), hueco, 0)
+    colores = {"negro": (0.012, 0.012, 0.013), "verde": (0.008, 0.17, 0.035), "blanco": (0.68, 0.68, 0.66), "rojo": (0.45, 0.012, 0.01)}
+    for h in d["hilos"]:
+        p = [Vector(q) / 10 for q in h["puntos"]]
+        p = [p[0] - Vector((0.1, 0, 0))] + p + [p[-1] + Vector((0.1, 0, 0))]  # entran en las carcasas
+        cu = bpy.data.curves.new("hilo", "CURVE")
+        cu.dimensions, cu.resolution_u, cu.use_fill_caps = "3D", 2, True
+        cu.bevel_depth, cu.bevel_resolution = d["diametro"] / 20, 4
+        sp = cu.splines.new("BEZIER")
+        sp.bezier_points.add(len(p) - 1)
+        for bp, co in zip(sp.bezier_points, p):
+            bp.co, bp.handle_left_type, bp.handle_right_type = co, "AUTO", "AUTO"
+        tmp = bpy.data.objects.new("tmp", cu)
+        col.objects.link(tmp)
+        me = bpy.data.meshes.new_from_object(tmp.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+        bpy.data.objects.remove(tmp)
+        bpy.data.curves.remove(cu)
+        me.materials.clear()
+        me.materials.append(mat("silicona_" + h["color"], colores[h["color"]], 0.42, var=0.05, bisel=0))
+        me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
+        objeto("GPS_hilo_" + h["senal"], me, col)
+
+
 def modulos(placa, col, comps, hijos):
     """Grabados de los módulos: XIAO, RFM95W y etiqueta del GPS."""
     if placa == "obcc":
         esc = [o for o, n in hijos if n.startswith("Shield")]
         lo, hi = caja(esc)
-        c, giro = (lo + hi) / 2, 0 if (hi - lo).x > (hi - lo).y else math.pi / 2
-        gris = mat("grabado_xiao", (0.012, 0.012, 0.013), 0.7, bisel=0)
-        u, v = Vector((math.cos(giro), math.sin(giro), 0)), Vector((-math.sin(giro), math.cos(giro), 0))
-        for t, alto, dv in (("seeed studio", 0.95, 2.0), ("XIAO ESP32-S3", 0.85, -0.2)):
-            texto(col, t, alto, (*(c + v * dv).xy, hi.z + 0.006), giro, "F", gris, "XIAO_grabado")
+        # etiqueta blanca adhesiva del blindaje (placas_xiao_etiqueta.png), con el texto hacia el USB (+y)
+        et = mat("etiqueta_xiao", (1, 1, 1), 0.5, var=0.08, bisel=0)
+        t = et.node_tree.nodes.new("ShaderNodeTexImage")
+        t.image, t.extension = imagen("placas_xiao_etiqueta.png"), "CLIP"
+        for salida, entrada in (("Color", "Base Color"), ("Alpha", "Alpha")):
+            et.node_tree.links.new(t.outputs[salida], et.node_tree.nodes["Principled BSDF"].inputs[entrada])
+        d, pro = hi - lo, t.image.size[0] / t.image.size[1]
+        ancho = min(d.x - 0.6, (d.y - 0.6) * pro)
+        print("CAJA blindaje XIAO %.2f x %.2f mm, etiqueta %.2f x %.2f" % (d.x, d.y, ancho, ancho / pro))
+        c = (lo + hi) / 2
+        plano(col, "XIAO_etiqueta", ancho, ancho / pro, Matrix.Translation((c.x / 10, c.y / 10, (hi.z + 0.02) / 10)), et)
         qfn = [o for o, n in hijos if n.startswith("QFN")]
         lo, hi = caja(qfn)
         texto(col, "SEMTECH\nSX1276", 0.55, ((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z - 0.006), 0, "B", None, "RFM_chip")
@@ -333,6 +396,7 @@ def modulos(placa, col, comps, hijos):
                     q = (x0 + 1.5 * (k if dy < 0 else k * 1.6), y0 + dy)
                     objeto("GPS_pad", pad, col, Matrix.Translation((q[0] / 10, q[1] / 10, z / 10)))
                     texto(col, t_, 0.6, (q[0], y0 + dy + (1.6 if dy > 0 else -1.6), z + 0.01), math.pi / 2, "F", serig(), "GPS_rotulo")
+        cable_gps(col)
 
 
 # ---------------------------------------------------------------- una placa
@@ -489,19 +553,19 @@ def pruebas(lista):
         esc.collection.objects.link(l)
         luces.append((l, Vector(pos)))
     for item in lista:
-        # placa:cara[:x:y:ancho]  con x, y, ancho en mm de la placa para acercamientos
+        # placa:cara[:x:y:ancho] (cara F, B o T=cenital) con x, y, ancho en mm de la placa para acercamientos
         nombre, cara, *zona = item.split(":")
         W, H = (65, 28) if nombre == "trasera" else (44, 44)
         x, y, ancho = map(float, zona) if zona else (W / 2, H / 2, max(W, H) * 1.24)
         for c in esc.collection.children:
             c.hide_render = c.name != nombre
-        s = 1 if cara == "F" else -1
+        s = -1 if cara == "B" else 1
         base = a_bu(COLOCA[nombre])
         R = base.to_3x3()
         foco = base @ (Vector((x, -y, 1.6 if s > 0 else -0.1)) * 0.1)
         ex, ey, ez = R @ Vector((s, 0, 0)), R @ Vector((0, 1, 0)), R @ Vector((0, 0, s))  # en pantalla: derecha, arriba, hacia la cámara
         dist = ancho * 0.1 * cam.data.lens / cam.data.sensor_width
-        mira = (ez - ey * (0.45 if not zona else 0.75) + ex * 0.12).normalized()
+        mira = ez if cara == "T" else (ez - ey * (0.45 if not zona else 0.75) + ex * 0.12).normalized()  # T: cara F a plomo
         cam.location = foco + mira * dist
         z_ = mira
         x_ = ey.cross(z_).normalized()

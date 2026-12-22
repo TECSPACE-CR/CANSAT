@@ -75,3 +75,38 @@ g.text((75, 815), "M10 · GPS / BDS", font=fuente(105, "SemiBold"), fill=(10, 10
 qr(g, 790, 360, 250, 3)
 qr(g, 1070, 460, 230, 7)
 im.save(f"{AQUI}/placas_gps_etiqueta.png")
+
+# Etiqueta blanca del blindaje del XIAO ESP32-S3 (12,2 x 10 mm), redibujada de la foto y el pinout de Seeed.
+# Solo lo legible en la foto del producto (la del pinout añade además la marca japonesa; no se incluye).
+im = Image.new("RGBA", (1464, 1200), (0, 0, 0, 0))
+g = ImageDraw.Draw(im)
+g.rounded_rectangle([4, 4, 1459, 1195], radius=70, fill=(240, 241, 240, 255))
+tinta = (12, 12, 14, 255)
+gruesa = lambda t: ImageFont.truetype("C:/Windows/Fonts/GOTHICB.TTF", t)
+fina = lambda t: ImageFont.truetype("C:/Windows/Fonts/arial.ttf", t)
+
+def ajustado(y, texto, f, ancho):  # centra el texto con el ancho pedido
+    caja_ = f(200).getbbox(texto)
+    g.text((732, y), texto, font=f(int(200 * ancho / (caja_[2] - caja_[0]))), fill=tinta, anchor="mm", stroke_width=2 if f is gruesa else 0, stroke_fill=tinta)
+
+ajustado(210, "seeed studio", gruesa, 1290)
+ajustado(430, "Model:XIAO-ESP32-S3", fina, 1160)
+ajustado(575, "FCC ID:Z4T-XIAOESP32S3", fina, 1290)
+
+def arco(cx, cy, r, grosor, a, b):
+    g.arc([cx - r, cy - r, cx + r, cy + r], a, b, fill=tinta, width=grosor)
+
+# marca FC: la F y dos C concéntricas
+x0, y0 = 150, 720
+g.rectangle([x0, y0 + 110, x0 + 62, y0 + 370], fill=tinta)
+g.pieslice([x0, y0, x0 + 220, y0 + 220], 180, 270, fill=tinta)
+g.pieslice([x0 + 62, y0 + 62, x0 + 158, y0 + 158], 180, 270, fill=(240, 241, 240, 255))
+g.rectangle([x0 + 110, y0, x0 + 330, y0 + 62], fill=tinta)
+g.rectangle([x0 + 62, y0 + 160, x0 + 190, y0 + 215], fill=tinta)
+arco(x0 + 350, y0 + 190, 185, 58, 48, 312)
+arco(x0 + 360, y0 + 190, 95, 50, 45, 315)
+# marca CE
+for cx in (900, 1190):
+    arco(cx + 70, 910, 180, 62, 90, 270)
+g.rectangle([1090, 882, 1225, 938], fill=tinta)
+im.save(f"{AQUI}/placas_xiao_etiqueta.png")
