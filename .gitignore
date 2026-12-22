@@ -7,3 +7,5 @@ _autosave-*
 *.kicad_prl
 *.lck
 fp-info-cache
+# modelos exportados de Fusion (59 MB)
+mecanica/fusion_step/
