@@ -33,7 +33,8 @@ def block(text, start):
 
 def symbol(lib_id):
     lib, name = lib_id.split(":")
-    text = open(f"{KI}/symbols/{lib}.kicad_sym", encoding="utf-8").read()
+    propio = os.path.join(PROPIAS, lib + ".kicad_sym")
+    text = open(propio if os.path.exists(propio) else f"{KI}/symbols/{lib}.kicad_sym", encoding="utf-8").read()
     s = block(text, text.index(f'(symbol "{name}"'))
     parent = re.search(r'\(extends "([^"]+)"\)', s)
     if parent:  # aplana el símbolo derivado sobre su base
@@ -95,16 +96,16 @@ def schematic(path, name, parts, hoja=None):
     return libs
 
 
-def netclasses(pro, power, pista=0.25, aislamiento=0.22):
+def netclasses(pro, power, pista=0.25, aislamiento=0.22, ancho=1.0):
     d = json.load(open(pro, encoding="utf-8"))
     base = d["net_settings"]["classes"][0]
     base.update(track_width=pista, clearance=aislamiento, via_diameter=0.6, via_drill=0.3)
-    d["net_settings"]["classes"] = [base, {**base, "name": "Potencia", "track_width": 1.0, "priority": 0}]
+    d["net_settings"]["classes"] = [base, {**base, "name": "Potencia", "track_width": ancho, "priority": 0}]
     d["net_settings"]["netclass_patterns"] = [{"netclass": "Potencia", "pattern": p} for p in power]
     json.dump(d, open(pro, "w", encoding="utf-8"), indent=2)
 
 
-def build(folder, name, size, parts, texts, power, radio=0, sin_cobre=(), vias=(), pista=0.25, aislamiento=0.22, hoja=None):
+def build(folder, name, size, parts, texts, power, radio=0, sin_cobre=(), vias=(), pista=0.25, aislamiento=0.22, hoja=None, rutear=True, pistas=(), ancho=1.0):
     shutil.copy(os.path.join(os.path.dirname(folder), "pcbway.kicad_dru"), os.path.join(folder, name + ".kicad_dru"))
     base = os.path.join(folder, name)
     libs = schematic(base + ".kicad_sch", name, parts, hoja)
@@ -112,6 +113,8 @@ def build(folder, name, size, parts, texts, power, radio=0, sin_cobre=(), vias=(
                                    ("fp-lib-table", "fp_lib_table", {c["fp"].split(":")[0] for c in parts if c["fp"]}, ("footprints", ".pretty"))):
         rows = "".join(f'(lib (name "{n}")(type "KiCad")(uri "${{KICAD10_{ext[0][:-1].upper()}_DIR}}/{n}{ext[1]}")(options "")(descr ""))' for n in sorted(items))
         for n in items:
+            if table == "sym-lib-table" and os.path.exists(os.path.join(PROPIAS, n + ".kicad_sym")):
+                rows = rows.replace(f"${{KICAD10_SYMBOL_DIR}}/{n}.kicad_sym", f"${{KIPRJMOD}}/../lib/{n}.kicad_sym")
             if table == "fp-lib-table" and os.path.isdir(os.path.join(PROPIAS, n + ".pretty")):
                 rows = rows.replace(f"${{KICAD10_FOOTPRINT_DIR}}/{n}.pretty", f"${{KIPRJMOD}}/../lib/{n}.pretty")
         open(os.path.join(folder, table), "w", encoding="utf-8").write(f"({key} (version 7){rows})\n")
@@ -162,6 +165,10 @@ def build(folder, name, size, parts, texts, power, radio=0, sin_cobre=(), vias=(
             if pad.GetAttribute() == pcbnew.PAD_ATTRIB_PTH:
                 d, sz = pad.GetDrillSize(), pad.GetSize()
                 pad.SetSize(pcbnew.VECTOR2I(max(sz.x, d.x + mm(0.52)), max(sz.y, d.y + mm(0.52))))
+            if num in c.get("recortar", ()):  # pads casi tocando un agujero: 0,04 mm menos por ese extremo
+                sz, q = pad.GetSize(), pad.GetPosition()
+                pad.SetSize(pcbnew.VECTOR2I(sz.x, sz.y - mm(0.04)))
+                pad.SetPosition(pcbnew.VECTOR2I(q.x, q.y + mm(0.02)))
             if num in c.get("sin_plano", ()):  # ya va unido por pista
                 pad.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_NONE)
             if num in c["nets"]:
@@ -218,12 +225,41 @@ def build(folder, name, size, parts, texts, power, radio=0, sin_cobre=(), vias=(
         for q in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)):
             o.Append(P(*q))
         board.Add(k0)
+    def fijos(tabla):
+        """Pistas de potencia (net, ancho, capa, puntos) y vías (x, y[, net]) trazadas a mano y bloqueadas."""
+        clave_de = lambda t: (t.GetClass(), t.GetStart().x, t.GetStart().y, t.GetEnd().x, t.GetEnd().y, t.GetLayer())
+        hay = {clave_de(t) for t in tabla.GetTracks()}
+        nuevos = []
+        for red, w, capa, puntos in pistas:
+            for a, b in zip(puntos, puntos[1:]):
+                t = pcbnew.PCB_TRACK(tabla)
+                t.SetStart(P(*a))
+                t.SetEnd(P(*b))
+                t.SetWidth(mm(w))
+                t.SetLayer(pcbnew.F_Cu if capa == "F" else pcbnew.B_Cu)
+                t.SetNet(tabla.FindNet(red))
+                nuevos.append(t)
+        for x, y, *red in vias:
+            v = pcbnew.PCB_VIA(tabla)
+            v.SetPosition(P(x, y))
+            v.SetDrill(mm(0.3))
+            v.SetWidth(mm(0.6))
+            v.SetNet(tabla.FindNet(red[0] if red else "GND"))
+            nuevos.append(v)
+        for t in nuevos:
+            if clave_de(t) not in hay:
+                t.SetLocked(True)
+                tabla.Add(t)
+
+    fijos(board)
     pcbnew.SaveBoard(base + ".kicad_pcb", board)
-    netclasses(base + ".kicad_pro", power, pista, aislamiento)
+    netclasses(base + ".kicad_pro", power, pista, aislamiento, ancho)
+    if not rutear:  # solo esquemático y colocación
+        return
 
     board = pcbnew.LoadBoard(base + ".kicad_pcb")
     dsn, ses = base + ".dsn", base + ".ses"
-    clave = hashlib.sha256(json.dumps([size, parts, power, sin_cobre] + ([] if pista == 0.25 else [pista, aislamiento]), sort_keys=True).encode()).hexdigest()
+    clave = hashlib.sha256(json.dumps([size, parts, power, sin_cobre] + ([] if pista == 0.25 else [pista, aislamiento]) + ([] if not pistas else [pistas, vias, ancho]), sort_keys=True).encode()).hexdigest()
     previa = open(ses + ".clave").read() if os.path.exists(ses + ".clave") else ""
     assert pcbnew.ExportSpecctraDSN(board, dsn)
     if pista != 0.25:  # pcbnew conserva en memoria la regla anterior: se fija en el DSN
@@ -238,8 +274,13 @@ def build(folder, name, size, parts, texts, power, radio=0, sin_cobre=(), vias=(
     os.remove(dsn)
     assert pcbnew.ImportSpecctraSES(board, base + ".ses")
     for t in board.GetTracks():  # Freerouting estrecha tramos junto a pads
-        if t.GetClass() == "PCB_TRACK" and t.GetWidth() < mm(min(pista, 0.2)):
+        if t.GetClass() == "PCB_TRACK" and not t.IsLocked() and t.GetWidth() < mm(min(pista, 0.2)):
             t.SetWidth(mm(min(pista, 0.2)))
+    if pistas:  # el ruteador deja a veces un trozo colgando junto a una pista fija
+        board.BuildConnectivity()
+        for t in [t for t in board.GetTracks() if t.GetClass() == "PCB_TRACK" and not t.IsLocked()
+                  and t.GetLength() < mm(1.0) and board.GetConnectivity().TestTrackEndpointDangling(t, False)]:
+            board.Remove(t)
     gnd = board.FindNet("GND")
     for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
         z = pcbnew.ZONE(board)
@@ -253,13 +294,7 @@ def build(folder, name, size, parts, texts, power, radio=0, sin_cobre=(), vias=(
         for c in corners:
             o.Append(P(*c))
         board.Add(z)
-    for x, y in vias:  # vías a tierra puestas a mano (retorno corto de la red de antena)
-        v = pcbnew.PCB_VIA(board)
-        v.SetPosition(P(x, y))
-        v.SetDrill(mm(0.3))
-        v.SetWidth(mm(0.6))
-        v.SetNet(gnd)
-        board.Add(v)
+    fijos(board)  # el import del SES borra lo que no venga en la sesión
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     # vías de costura donde ambas capas tienen cobre de GND con margen
     zones = [z for z in board.Zones() if not z.GetIsRuleArea()]
@@ -282,4 +317,4 @@ def build(folder, name, size, parts, texts, power, radio=0, sin_cobre=(), vias=(
         y += 3
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     pcbnew.SaveBoard(base + ".kicad_pcb", board)
-    netclasses(base + ".kicad_pro", power, pista, aislamiento)
+    netclasses(base + ".kicad_pro", power, pista, aislamiento, ancho)

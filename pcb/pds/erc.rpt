@@ -1,0 +1,15 @@
+ERC report (2026-12-21T23:55:22, Encoding UTF8)
+Report includes: Errors, Warnings, Exclusions
+
+***** Sheet /
+[lib_symbol_mismatch]: El símbolo 'AO3401A' no coincide con la copia en la biblioteca 'Transistor_FET'
+    ; warning
+    @(80.01 mm, 139.70 mm): Symbol Q1 [AO3401A]
+
+ ** ERC messages: 1  Errors 0  Warnings 1
+
+ ** Ignored checks:
+    - Global label only appears once in the schematic
+    - Four connection points are joined together
+    - SPICE model issue
+    - Assigned footprint doesn't match footprint filters
