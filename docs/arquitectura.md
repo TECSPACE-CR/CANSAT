@@ -90,7 +90,7 @@ Consumo y masa por módulo (placa más componentes): OBCC 79 mA y 14 g · PDS 3 
 - Antena vertical, por fuera del borde izquierdo de la OBCC.
 - Carcasa Ø66 × 122 mm (`mecanica/carcasa.py`): base, tubo de 2 mm, mampara y tapa, en PETG sin fibra de carbono.
 - Compartimento del paracaídas: unos 61 mm sobre la mampara, menos el servo y la punta de la trasera. El cordón va a terminales de ojal bajo tornillos M3 del lado de latón.
-- Expulsión del paracaídas: concepto de pistón con resorte en `docs/paracaidas_liberacion.md`, sin integrar.
+- Liberación del paracaídas: dos conceptos en `docs/paracaidas_liberacion.md` (pistón con resorte y compuerta giratoria), sin integrar.
 - `mecanica/ensamble.py` comprueba choques, envolvente, paso de los cables USB y masa (249 g, con supuestos).
 - Resistencia al golpe, ajuste de las piezas impresas y alcance de la antena: sin probar.
 
