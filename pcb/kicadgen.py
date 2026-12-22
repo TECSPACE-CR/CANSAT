@@ -121,6 +121,14 @@ def build(folder, name, size, parts, texts, power, radio=0):
         fp.SetFPID(pcbnew.LIB_ID(lib, fpn))
         fp.SetReference(c["ref"])
         fp.SetValue(c["value"])
+        if "modelo" in c:  # (archivo en lib/3d, desplazamiento, giro)
+            archivo, off, rot = c["modelo"]
+            m = pcbnew.FP_3DMODEL()
+            m.m_Filename = "${KIPRJMOD}/../lib/3d/" + archivo
+            m.m_Offset = pcbnew.VECTOR3D(*off)
+            m.m_Rotation = pcbnew.VECTOR3D(*rot)
+            fp.Models().clear()
+            fp.Models().push_back(m)
         fp.SetPath(pcbnew.KIID_PATH("/" + uid(name, c["ref"])))
         fp.Reference().SetVisible(False)
         board.Add(fp)
