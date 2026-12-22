@@ -55,7 +55,7 @@ text(W / 2, 34, "CanSat v2 · arquitectura por PCB", 32, True)
 # Placa trasera: rieles verticales = nets del conector 2×6
 RAILS = [("5V", "3", "pot"), ("3V3", "1", "pot"), ("GND", "2·11", "gnd"), ("SCL", "4", "i2c"),
          ("SDA", "6", "i2c"), ("OBC_TX", "9", "uart"), ("GPS_TX", "10", "uart"),
-         ("PWM", "8", "dig"), ("PDM_FB", "7", "dig")]
+         ("PWM", "8", "dig"), ("GPS_EN", "7", "dig")]
 X = {name: 790 + i * 70 for i, (name, _, _) in enumerate(RAILS)}
 K = {name: k for name, _, k in RAILS}
 board(740, 80, 660, 1150, "PCB trasera · 100 × 28 mm · conectores 2×6, paso 2 mm", "#eeeeee", "#424242")
@@ -99,19 +99,17 @@ line("pot", (200, 400), (270, 400)); arrow("pot", 270, 400, 1, 0)
 # PDM (en el conector de servo de la placa trasera)
 board(250, 850, 420, 300, "PDM · conector en la trasera", "#fff3e0", "#e65100")
 chip(270, 910, 190, 90, "Servo 180°", "paracaídas ≤ 30 cm")
-chip(270, 1030, 190, 80, "Final de carrera", "apertura confirmada")
 port("5V", 910, 670); line("pot", (460, 930), (520, 930), (520, 910), (600, 910))
 port("GND", 960, 670); line("gnd", (460, 955), (540, 955), (540, 960), (600, 960))
 port("PWM", 1010, 670); line("dig", (600, 1010), (560, 1010), (560, 980), (460, 980))
 arrow("dig", 460, 980, -1, 0)
-port("PDM_FB", 1070, 670); line("dig", (460, 1070), (565, 1070))
 
 # OBCC
 board(1470, 180, 420, 470, "PCB OBCC · 44 × 44", "#e8eaf6", "#283593")
 chip(1560, 240, 130, 390, "XIAO", "ESP32-S3")
 for net, y, lab in [("5V", 260, "5V"), ("3V3", 290, "3V3"), ("GND", 320, "GND"), ("SCL", 360, "SCL D5"),
                     ("SDA", 395, "SDA D4"), ("OBC_TX", 450, "TX D6"), ("GPS_TX", 490, "RX D7"),
-                    ("PWM", 550, "PWM D0"), ("PDM_FB", 595, "FB D1")]:
+                    ("PWM", 550, "PWM D0"), ("GPS_EN", 595, "EN D1")]:
     port(net, y, 1470, lab)
     line(K[net], (1550, y), (1560, y))
 chip(1740, 340, 135, 100, "RFM95W", "915 MHz")
@@ -127,11 +125,12 @@ chip(1700, 750, 170, 110, "ICM-20948", "breakout · 0x68")
 chip(1700, 890, 170, 110, "Conector GPS", "JST PH 6 vías")
 chip(1700, 1080, 170, 110, "BME280", "breakout · 0x76")
 for net, y, to in [("3V3", 740, 0), ("GND", 770, 0), ("SCL", 800, 1), ("SDA", 835, 1),
-                   ("OBC_TX", 915, 1), ("GPS_TX", 960, 1)]:
+                   ("OBC_TX", 915, 1), ("GPS_TX", 960, 1), ("GPS_EN", 1000, 0)]:
     port(net, y, 1470)
     if to:
         line(K[net], (1550, y), (1700, y))
 arrow("uart", 1700, 915, 1, 0)
+line("dig", (1550, 1000), (1700, 1000))
 for x, y, by in [(1660, 800, 1115), (1630, 835, 1155)]:
     line("i2c", (x, y), (x, by), (1700, by))
     dot("i2c", x, y)

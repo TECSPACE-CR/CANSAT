@@ -5,13 +5,12 @@ El script es la fuente: los cambios hechos a mano en KiCad se pierden al regener
 
 ## Verificado (KiCad 10.0.9, reglas oficiales de PCBWay)
 - ERC 0; DRC 0 errores, 0 sin conectar, 0 diferencias con el esquemático.
-- Excepciones (10 avisos): 9 de serigrafía a 0,14 mm (regla 0,15), propios de las huellas de KiCad;
-  pads del JST PH agrandados para cumplir el anillo mínimo de 0,25 mm.
+- Excepciones (9 avisos): 9 de serigrafía a 0,14 mm (regla 0,15), propios de las huellas de KiCad.
 - J1 pin 11 y J3 pin 11 no tocan el plano: van unidos a GND por pista.
 
 ## Pendiente antes de fabricar
 - Revisión por otra persona o agente.
-- Huellas contra datasheet: Samtec TMM-106 (cabecera 2×6) y JST PH.
+- Huellas contra datasheet: Samtec TMM-106 (cabecera 2×6).
 - El zócalo acodado de cada módulo debe casar pin a pin con estas cabeceras.
 - Posición de ranuras, agujeros M2 y altura del condensador en el ensamblaje 3D.
 - Servo en J4: señal, +5 V, GND (orden estándar).

@@ -29,7 +29,7 @@ Reglas de diseño propias: pista de señal 0,25 mm, potencia ≥ 1,0 mm, vía 0,
 | 3 | 5V | potencia | XIAO 5V | **fuente** | — |
 | 4 | SCL | I²C | maestro | INA219 | ICM, BME |
 | 6 | SDA | I²C | maestro | INA219 | ICM, BME |
-| 7 | PDM_FB | digital | entrada | — | — |
+| 7 | GPS_EN | digital | salida | — | entrada |
 | 8 | PWM | PWM 50 Hz | salida | — | — |
 | 9 | OBC_TX → GPS_RX | UART 3V3 | salida | — | entrada |
 | 10 | GPS_TX → OBC_RX | UART 3V3 | entrada | — | salida |
@@ -37,13 +37,12 @@ Reglas de diseño propias: pista de señal 0,25 mm, potencia ≥ 1,0 mm, vía 0,
 
 Cambios respecto a las placas actuales:
 - **Sin cruce en la placa trasera**: TX y RX van rectos y cada módulo nombra el pin según este cuadro. Cualquier ranura sirve para cualquier módulo (bus paralelo).
-- **Pin 7** pasa de GPS_EN a PDM_FB (final de carrera del paracaídas, necesario para `OPEN_CONFIRMED`). El GPS se duerme por comando UBX. [S] comprobar que el módulo lo admite.
 - **Pin 12 (batería cruda) desaparece**: la batería y el INA219 quedan en la PDS.
-- Servo: cabecera de 3 pines (señal, 5V, GND). Final de carrera: JST PH de 2 pines (FB, GND). Ambos en la placa trasera.
+- Servo: cabecera de 3 pines (señal, 5V, GND). En la placa trasera. Sin final de carrera: la apertura no se confirma (el estado queda en `COMMAND_SENT`).
 
 ## 3. Pines del XIAO ESP32-S3
 
-D0 PWM · D1 PDM_FB · D2 LORA_DIO0 · D3 LORA_NSS · D4 SDA · D5 SCL · D6 TX · D7 RX · D8 SCK · D9 MISO · D10 MOSI.
+D0 PWM · D1 GPS_EN · D2 LORA_DIO0 · D3 LORA_NSS · D4 SDA · D5 SCL · D6 TX · D7 RX · D8 SCK · D9 MISO · D10 MOSI.
 
 Los 11 quedan ocupados. RESET del radio se deja sin conectar, con punto de prueba [S: el SX1276 lo permite]. D2 es pin de arranque (GPIO3): verificar. El firmware actual usa D0 a D3 para otra cosa y habla AT: hay que portarlo a SPI (fase 4).
 
