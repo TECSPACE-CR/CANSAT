@@ -26,7 +26,7 @@ for i, n in enumerate(TP):
     parts.append(dict(ref=f"TP{i+1}", value=n, sym="Connector:TestPoint",
                       fp="TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm", at=(x, y), nets={"1": n}))
 parts += m3([(4, 9), (4, 19), (61, 9), (61, 19)])
-texts = [("CanSat TECSPACE  BP revC", 26, 3), ("S1", 13, 6.5), ("S2", 24.6, 6.5), ("S3", 36.2, 6.5),
+texts = [("CanSat  BP revC", 26, 3), ("S1", 13, 6.5), ("S2", 24.6, 6.5), ("S3", 36.2, 6.5),
          ("SERVO", 53, 2.6), ("BAT", 13, 24.7), ("+", 1.3, 24.7), ("-", 9.0, 24.7), ("S", 50.2, 5), ("+", 50.2, 7.54), ("-", 50.2, 10.08)]
 for i, n in enumerate(TP):
     x, y = (42.4, 5.2 + 3.5 * i) if i < 5 else (46.6, 6.9 + 3.5 * (i - 5))
@@ -36,5 +36,6 @@ for i, n in enumerate(TP):
 build(os.path.join(os.path.dirname(os.path.abspath(__file__)), "trasera"), "trasera", (65, 28),
       parts, texts, ["+3V3", "+5V", "GND", "BAT"], vias=[(2, 2), (17.8, 2), (17.8, 26), (29.4, 26), (40, 2), (40, 26), (57, 2), (57, 26), (63, 2), (63, 26)],
       sin_cobre=[(0, 0, 65, 0.5), (0, 27.5, 65, 28)],
+      marca=dict(logo=(24.5, 23.4, 16), autor=(42, 24.2), beta=(52.5, 24.2)),
       pistas=[("BAT", 1.0, "F", [(4.2, 24.7), (4.2, 25.4), (5.1, 26.3), (9.0, 26.3), (10.5, 24.8), (10.5, 21.6), (14, 21.6), (14, 19)]),
               ("BAT", 1.0, "F", [(10.5, 21.6), (10.5, 13), (12, 13)])])

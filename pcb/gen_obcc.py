@@ -46,9 +46,10 @@ parts = [
 parts += [part(f"#FLG{i}", "PWR_FLAG", "power:PWR_FLAG", "", (0, 0), {"1": n}) for i, n in enumerate(("+3V3", "GND"), 1)]
 # La antena sale en vertical por fuera del borde izquierdo, lejos de la trasera.
 parts += m3(ESQUINAS)
-texts = [("USB", 22, 1.3), ("TECSPACE", 37.5, 34), ("OBCC revB", 37.5, 35.6), ("ANT", 3, 24),
-         ("RST", 36.6, 27), ("DIO0", 36.9, 31)]
+texts = [("USB", 22, 1.7), ("OBCC revB", 37.5, 35.6), ("ANT", 3, 24),
+         ("RST", 36.6, 27), ("DIO0", 36.9, 30.6)]
 
 build(os.path.join(os.path.dirname(os.path.abspath(__file__)), "obcc"), "obcc", (44, 44),
       parts, texts, ["+3V3", "+5V", "XIAO_5V", "GND", "ANT", "ANT_RF"], radio=4,
-      sin_relleno=[(0, 12, 5.6, 30)], vias=[(7.1, 18.1), (10.05, 19.45)])
+      sin_relleno=[(0, 12, 5.6, 30)], vias=[(7.1, 18.1), (10.05, 19.45)],
+      marca=dict(logo=(23.7, 26.3, 14), autor=(23.7, 29.3), beta=(23.7, 31.7)))
