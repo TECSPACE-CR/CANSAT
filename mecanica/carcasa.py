@@ -136,6 +136,7 @@ def exportar(piezas, giro, carpeta):
     os.makedirs(f"{AQUI}/{carpeta}", exist_ok=True)
     for n, f in piezas.items():
         s = f()
+        assert len(s.solids()) == 1 and s.is_valid, f"{n}: {len(s.solids())} sólidos; la geometría salió rota"
         k = s.bounding_box()
         print(f"{n:8s} sólidos {len(s.solids())} válido {s.is_valid} volumen {s.volume / 1000:5.1f} cm3  PETG macizo {s.volume * 1.27e-3:5.1f} g  W {k.min.Z:.1f} a {k.max.Z:.1f}")
         b.export_step(s, f"{AQUI}/{carpeta}/{n}.step")

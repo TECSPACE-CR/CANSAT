@@ -1,6 +1,7 @@
-"""Exoesqueleto con rack, Ø66 x 122 mm en PETG con insertos M3. Sin tubo: la celosía es la estructura.
-- cuerpo:  base, espaldar de la trasera, paredes con rieles en C para los bordes laterales y media celosía posterior.
-- puerta:  media celosía delantera; sus montantes muerden las esquinas delanteras de cada placa.
+"""Estructura con rack, Ø66 x 122 mm en PETG con insertos M3. El bloque de la electrónica es cerrado.
+- cuerpo:  base, espaldar de la trasera, paredes con rieles en C para los bordes laterales y pared posterior maciza,
+           con una ranura para medir en los puntos de prueba de la trasera.
+- puerta:  tapa delantera con panal calado y ventanas USB; sus peines muerden las esquinas delanteras de cada placa.
 - bahia:   compartimento cerrado del paracaídas; su piso cierra el rack por arriba.
 - tapa:    la misma de carcasa.py (liga y servo).
 Los módulos entran por el frente y se enchufan a la trasera. Ejes de carcasa.py; ángulos: 0 = U+, 90 = frente."""
@@ -11,7 +12,7 @@ from build123d import make_hull
 from carcasa import caja, cil, radial, PISO, MAMP, R_EXT, INS_D, INS_L, T_BASE, W_TRAS, L_TRAS, V_TRAS, ALTO, T_TAPA
 from rack import riel, U_PARED
 
-R_IN = 30.0                                  # interior de la celosía de 3 mm; las placas llegan a 29,7
+R_IN = 30.0                                  # interior de la pared de 3 mm; las placas llegan a 29,7
 R_DENTRO = 29.8                              # lo que queda por dentro de la puerta
 A0, A1 = -8.0, 188.0                         # la puerta cubre este arco
 JUEGO = 0.2
@@ -41,22 +42,6 @@ def arco(a0, a1, w0, w1, r=60):
 def giro(ang, s):
     return b.Rot(0, 0, ang) * s
 
-def montante(ang, w0, w1, ancho=5.0):
-    return giro(ang, caja(20, 40, -ancho / 2, ancho / 2, w0, w1))
-
-def diagonal(a1, w1, a2, w2, ancho=4.6):
-    """Tirante recto visto de frente, entre dos nudos de la celosía."""
-    am, x = (a1 + a2) / 2, R_EXT * math.sin(math.radians((a2 - a1) / 2))
-    largo, ang = math.hypot(2 * x, w2 - w1), math.degrees(math.atan2(w2 - w1, 2 * x))
-    barra = b.Pos(30, 0, (w1 + w2) / 2) * b.Rot(ang, 0, 0) * b.Box(24, largo + 3, ancho)
-    return giro(am, barra)
-
-def celosia(piezas, w0, w1):
-    s = piezas[0]
-    for p in piezas[1:]:
-        s += p
-    return tubo(R_EXT, R_IN, w0, w1) & s
-
 def agujeros_inserto(angs, w):
     h = None
     for a in angs:
@@ -76,11 +61,25 @@ def paso_refuerzo(ang, w):
     caras = b.make_face(make_hull([b.Edge.make_line(p, q) for p, q in zip(pts, pts[1:])]))
     return b.Pos(0, 0, w - 3.7 - JUEGO) * b.extrude(caras, 7.1 + 2 * JUEGO, dir=(0, 0, 1))
 
+def ranura(u, w, ancho, alto, r, v0, v1):
+    """Prisma de esquinas redondas a lo largo de V, visto de frente."""
+    p = b.extrude(b.Plane(origin=(u, 0, w), x_dir=(1, 0, 0), z_dir=(0, -1, 0)) * b.RectangleRounded(ancho, alto, r), v1 - v0)
+    return b.Pos(0, v1, 0) * p                                   # se extruye hacia V-
+
+RANURA_TP = (0, 51.05, 19, 9.0, 3)           # U, W, ancho, alto y radio: las dos filas de puntos de prueba de la trasera
+
+def ranura_tp():
+    """Paso para las puntas del multímetro, con la boca abierta a 45°."""
+    u, w, a, h, r = RANURA_TP
+    p = ranura(u, w, a, h, r, -40, V_TRAS + 0.5)
+    boca = b.loft([b.Plane(origin=(u, v, w), x_dir=(1, 0, 0), z_dir=(0, -1, 0)) * b.RectangleRounded(a + 2 * q, h + 2 * q, r + q) for v, q in ((-30.6, 0), (-33.6, 3))])
+    return p + boca
+
 def espaldar():
     alto = W_TRAS + L_TRAS
     s = cil(R_EXT, T_BASE, MAMP) + cil(c.R_AJ, T_BASE, alto)
     s &= caja(-17.6, 17.6, -34, V_TRAS - 0.1, 0, alto) + caja(-17.6, -14.3, -34, -22.3, 0, alto) + caja(14.3, 17.6, -34, -22.3, 0, alto)
-    s -= caja(-11.5, 11.5, -34, -22, 15.8, W_TRAS + 57)         # patas soldadas de la trasera
+    s -= caja(-11.5, 11.5, -28.9, -22, 15.8, W_TRAS + 57)       # hueco ciego para las patas soldadas de la trasera
     s -= caja(-12.6, -8.8, -29, -22, 8, 15)                      # y las del conector de la batería
     return s
 
@@ -102,10 +101,7 @@ def cuerpo():
     p += riel(i, PISO["pds"], -17.4, V_RIEL) + riel(d, PISO["pds"], -17.4, 4.3) + riel(d, PISO["pds"], 4.3, V_RIEL, arriba=False)
     p += riel(d, PISO["obcc"], -17.4, V_RIEL) + riel(i, PISO["obcc"], -17.4, -3) + riel(i, PISO["obcc"], -3, V_RIEL, arriba=False)
     p += riel(i, PISO["sensores"], -17.4, -3) + riel(d, PISO["sensores"], -17.4, -3)
-    # Media celosía posterior: aros, bordes y tirantes hacia el espaldar
-    fondo = [tubo(40, 20, T_BASE, 12), tubo(40, 20, 45, MAMP), montante(A0 - 5, 0, 60), montante(A1 + 5, 0, 60),
-             diagonal(-53, 14, A0 - 5, 46), diagonal(A1 + 5, 46, 233, 14)]
-    p += celosia(fondo, T_BASE, MAMP) & arco(A1, 360 + A0, 0, 60)
+    p += tubo(R_EXT, R_IN, T_BASE, MAMP) & arco(A1, 360 + A0, 0, 60)   # pared posterior cerrada
     # Tacos de los tornillos: abajo la puerta, arriba la bahía (con apoyo a 45°)
     for ang in TORN_ABAJO:
         p += giro(ang, caja(22.0, 34, -4.5, 4.5, T_BASE, 13)) & cil(R_DENTRO, T_BASE, 13)
@@ -120,7 +116,8 @@ def cuerpo():
     p -= caja(20, 34, 4.6, 12.4, PISO["pds"] + 1.0, PISO["pds"] + 5.0)
     p -= b.Pos(26, -12.1, PISO["pds"] + 2.9) * b.Rot(0, 90, 0) * b.Cylinder(1.2, 20)  # luz del LED
     for uu, ww in c.TORN_TRAS:
-        p -= b.Pos(uu, -30, ww) * b.Rot(90, 0, 0) * b.Cylinder(INS_D / 2, 14)
+        p -= b.Pos(uu, -28, ww) * b.Rot(90, 0, 0) * b.Cylinder(INS_D / 2, 6)
+    p -= ranura_tp()
     for ang in TORN_ABAJO:
         p -= paso_refuerzo(ang, W_ABA)
     p -= agujeros_inserto(TORN_ABAJO, W_ABA)
@@ -134,11 +131,56 @@ def bisel(h=0.0):
     return cil(r, MAMP - 1, W_CIMA + 3.2) + b.Pos(0, 0, W_CIMA - h + (R_EXT - R_DENTRO) / 2) * b.Cone(R_DENTRO, R_EXT, R_EXT - R_DENTRO) \
         + cil(R_EXT + 1, W_CIMA + R_EXT - R_DENTRO - h, W_CIMA + 12)
 
+# Ventanas USB: hueco para cuerpos de cable de hasta 12,4 x 6,6 mm con 0,5 de juego por lado
+USB_A, USB_H, USB_R, V_PLANO = 13.4, 7.6, 1.6, 31.2
+SW_V, SW_W = 8.5, PISO["pds"] + 2.6          # interruptor de la PDS
+
+def panel_usb(p):
+    """Cara plana con dos ventanas biseladas y un túnel hasta la boca de cada conector."""
+    p += (caja(-11, 9.5, 28.2, 32, 10.2, 40.6) & cil(R_EXT, 0, 60))
+    p -= caja(-11, 9.5, V_PLANO, 40, 10.2, 40.6)
+    for u, w in c.VENTANAS.values():
+        p += ranura(u, w, USB_A + 2.8, USB_H + 2.8, USB_R + 1.4, 23.2, 30)
+    for u, w in c.VENTANAS.values():
+        p -= ranura(u, w, USB_A, USB_H, USB_R, 20, 40)
+        p -= b.loft([b.Plane(origin=(u, v, w), x_dir=(1, 0, 0), z_dir=(0, -1, 0)) * b.RectangleRounded(USB_A + 2 * q, USB_H + 2 * q, USB_R + q)
+                     for v, q in ((V_PLANO + 0.2, 1.2), (V_PLANO - 1.0, 0))])
+    for texto, u, w in (("CARGA", c.VENTANAS["usb_pds"][0], 12.2), ("DATOS", c.VENTANAS["usb_xiao"][0], 38.4)):
+        p -= b.extrude(b.Plane(origin=(u, V_PLANO, w), x_dir=(-1, 0, 0), z_dir=(0, 1, 0)) * b.Text(texto, 3.4, font="Arial", font_style=b.FontStyle.BOLD), -0.6)
+    return p
+
+def panal(lado=4.6, nervio=1.5, hondo=1.0):
+    """Hexágonos de punta hacia arriba (sin soportes). Calados en la pared libre; en bajorrelieve sobre los peines."""
+    paso_w = (lado + nervio) * math.sqrt(3) / 2
+    paso_a = math.degrees((lado + nervio) / R_EXT)
+    m, alto = math.degrees(lado / 2 / R_EXT), lado / math.sqrt(3)
+    hexa = b.Rot(0, 90, 0) * b.extrude(b.RegularPolygon(lado / 2, 6, major_radius=False, rotation=0), 8)
+    r = []
+    for fila in range(8):
+        w = 10.6 + fila * paso_w
+        for k in range(-9, 10):
+            a = 90 + (k + (fila % 2) / 2) * paso_a
+            u = R_EXT * math.cos(math.radians(a))
+            if not A0 + 3.5 + m < a < A1 - 3.5 - m or w + alto > 49.5:
+                continue
+            if 45 < a < 135 and u - lado / 2 < 10.6 and u + lado / 2 > -12.1 and w - alto < 41.8:      # panel USB
+                continue
+            if any(abs(a - q) < 7.5 + m and w - alto < 13.8 for q in TORN_ABAJO):                      # tornillos
+                continue
+            if a - m < 27.5 and a + m > 3 and w - alto < SW_W + 5.2 and w + alto > SW_W - 5.2:         # interruptor
+                continue
+            ciego = any(abs(a - q) < 8.6 + m for q in (45, 135)) or w - alto < 13.4 or w + alto > 46.2
+            r.append(giro(a, b.Pos(R_EXT - hondo if ciego else 28, 0, w) * hexa))
+    return r
+
 def puerta():
     w0, w1 = T_BASE + 0.1, W_CIMA + 3
-    s = [tubo(40, 20, w0, 13), tubo(40, 20, 46.5, w1), montante(A0 + 4.5, 0, 70), montante(A1 - 4.5, 0, 70), montante(45, 0, 70), montante(135, 0, 70)]
-    s += [diagonal(90, 49, 45, 13), diagonal(90, 49, 135, 13), diagonal(0, 49, 45, 13), diagonal(180, 49, 135, 13)]
-    p = celosia(s, w0, w1) & arco(A0 + 0.4, A1 - 0.4, 0, 80)
+    p = tubo(R_EXT, R_IN, w0, w1) & arco(A0 + 0.4, A1 - 0.4, 0, 80)
+    p = panel_usb(p)
+    # Interruptor: ranura hundida para accionarlo con una punta, no por accidente
+    sw = b.Plane(origin=(26, SW_V, SW_W), x_dir=(0, 1, 0), z_dir=(1, 0, 0))
+    p -= b.extrude(sw * b.RectangleRounded(9.4, 4.4, 2), 12)
+    p -= b.loft([b.Plane(origin=(q, SW_V, SW_W), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * b.RectangleRounded(9.4 + 2 * e, 4.4 + 2 * e, 2 + e) for q, e in ((30.0, 0), (33.4, 2.0))])
     # Peines: ranuras que muerden las esquinas delanteras de las tres placas
     for ang in (45, 135):
         peine = giro(ang, caja(26.6, 31, -4.5, 4.5, 13.2, 46.5)) & cil(31, 0, 60)
@@ -150,6 +192,10 @@ def puerta():
         p += refuerzo(ang, w)
         p -= radial(1.7, 25, 36, ang, w)
         p -= radial(CAB_D / 2 + 0.25, R_ASIENTO, 36, ang, w)
+    for h in panal():                        # uno por uno: el corte en bloque falla sin avisar
+        antes, q = p.volume, p - h
+        assert len(q.solids()) == 1 and 0 < antes - q.volume < 90, "corte del panal fallido"
+        p = q
     return p
 
 def bahia():
@@ -160,6 +206,7 @@ def bahia():
     for ang in TORN_ARRIBA:                                      # taco del inserto y sitio del refuerzo de la puerta
         p += giro(ang, caja(22.0, 26, -4.5, 4.5, MAMP, W_ARR + 4))
         p -= paso_refuerzo(ang, W_ARR)
+    p -= ranura_tp()
     p -= agujeros_inserto(TORN_ARRIBA, W_ARR)
     for u, v in TORN_BAHIA:
         p -= cil(1.7, MAMP - 1, W_PISO + 1, u, v) + cil(3.4, W_PISO, W_CIMA + 12, u, v)

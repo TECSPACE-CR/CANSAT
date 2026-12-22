@@ -1,5 +1,5 @@
 ** Drc report for trasera.kicad_pcb **
-** Created on 2026-12-22T09:24:25 **
+** Created on 2026-12-22T09:55:27 **
 ** Report includes: Errors, Warnings, Exclusions **
 
 ** Found 10 DRC violations **
@@ -12,12 +12,12 @@
     @(92.4000 mm, 60.5000 mm): PTH pad 1 [+5V] of TP2
 [silk_overlap]: Margen de serigrafía (regla 'Pad to Silkscreen' margen 0,1500 mm; real 0,1400 mm)
     Rule: Pad to Silkscreen; warning
-    @(92.4000 mm, 67.5000 mm): Circle of TP4 on F.Silkscreen
-    @(92.4000 mm, 67.5000 mm): PTH pad 1 [SCL] of TP4
-[silk_overlap]: Margen de serigrafía (regla 'Pad to Silkscreen' margen 0,1500 mm; real 0,1400 mm)
-    Rule: Pad to Silkscreen; warning
     @(92.4000 mm, 64.0000 mm): Circle of TP3 on F.Silkscreen
     @(92.4000 mm, 64.0000 mm): PTH pad 1 [GND] of TP3
+[silk_overlap]: Margen de serigrafía (regla 'Pad to Silkscreen' margen 0,1500 mm; real 0,1400 mm)
+    Rule: Pad to Silkscreen; warning
+    @(92.4000 mm, 67.5000 mm): Circle of TP4 on F.Silkscreen
+    @(92.4000 mm, 67.5000 mm): PTH pad 1 [SCL] of TP4
 [silk_overlap]: Margen de serigrafía (regla 'Pad to Silkscreen' margen 0,1500 mm; real 0,1400 mm)
     Rule: Pad to Silkscreen; warning
     @(96.6000 mm, 65.7500 mm): Circle of TP8 on F.Silkscreen

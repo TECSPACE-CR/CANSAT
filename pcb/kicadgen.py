@@ -210,11 +210,12 @@ def build(folder, name, size, parts, texts, power, radio=0, sin_cobre=(), vias=(
         edge((W, H - r), (W - k, H - k), (W - r, H))
         edge((r, H), (k, H - k), (0, H - r))
         edge((0, r), (k, k), (r, 0))
-    for txt, x, y in texts:
+    for txt, x, y, *cara in texts:  # cara = "B" para la serigrafía posterior
         t = pcbnew.PCB_TEXT(board)
         t.SetText(txt)
         t.SetPosition(P(x, y))
-        t.SetLayer(pcbnew.F_SilkS)
+        t.SetLayer(pcbnew.B_SilkS if cara else pcbnew.F_SilkS)
+        t.SetMirrored(bool(cara))
         t.SetTextSize(pcbnew.VECTOR2I(mm(1), mm(1)))
         t.SetTextThickness(mm(0.15))
         board.Add(t)

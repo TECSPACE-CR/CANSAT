@@ -90,17 +90,21 @@ Consumo y masa por módulo (placa más componentes): OBCC 79 mA y 14 g · PDS 3 
 - Antena vertical, por fuera del borde izquierdo de la OBCC.
 - Carcasa Ø66 × 122 mm (`mecanica/carcasa.py`): base, tubo de 2 mm, mampara y tapa, en PETG sin fibra de carbono.
 - Compartimento del paracaídas: unos 61 mm sobre la mampara, menos el servo y la punta de la trasera. El cordón va a terminales de ojal bajo tornillos M3 del lado de latón.
-- Tapa sujeta con liga que suelta el servo: mecanismo por detallar.
+- Expulsión del paracaídas: concepto de pistón con resorte en `docs/paracaidas_liberacion.md`, sin integrar.
 - `mecanica/ensamble.py` comprueba choques, envolvente, paso de los cables USB y masa (249 g, con supuestos).
 - Resistencia al golpe, ajuste de las piezas impresas y alcance de la antena: sin probar.
 
 > La torre y la variante rack quedaron con la batería enchufada a la PDS (revB): no se actualizaron a la trasera revC.
 
-### Exoesqueleto con rack: estructura elegida (`mecanica/exo.py`, `ensamble_exo.py`)
+### Estructura elegida: rack en bloque cerrado (`mecanica/exo.py`, `ensamble_exo.py`)
 
 ![Exoesqueleto](../mecanica/ensamble_exo.png)
 
-- Sin tubo: cuerpo, puerta, bahía y tapa. Mismas placas que las otras variantes. Conceptos previos en `docs/estructura_conceptos/`.
+- Bloque inferior cerrado: pared maciza atrás y, delante, una tapa atornillada con panal (`mecanica/tapa_frontal.png`), calado donde no hay refuerzos. Los hexágonos van de punta para imprimir sin soportes.
+- USB en una cara plana rotulada DATOS y CARGA: ventanas de 13,4 × 7,6 mm con bisel y túnel hasta el conector (cable supuesto de hasta 12,4 × 6,6 mm).
+- Atrás, ranura de 19 × 9 mm para medir en los nueve puntos de prueba de la trasera, con sus nombres en la serigrafía posterior. Los de PDS, OBCC y Sensores solo se alcanzan sacando el módulo.
+- El interruptor queda hundido y se acciona con una punta.
+- Piezas: cuerpo, puerta, bahía y tapa. Mismas placas que las otras variantes. Conceptos previos en `docs/estructura_conceptos/`.
 - Los módulos entran por el frente. Rieles en C abrazan 1,2 mm de sus bordes laterales y dos peines de la puerta muerden las esquinas delanteras.
 - Riel completo (32 mm por lado) en la PDS, salvo el labio superior derecho junto al interruptor. En la OBCC falta el labio superior izquierdo por la antena. En Sensores solo hay 14 mm por lado, por la antena y el conector del GPS; el resto lo sujetan los peines y el zócalo.
 - 12 tornillos iguales, M3 × 6 de cabeza cilíndrica ISO 4762, hundidos en la puerta (cortes en `mecanica/tornillos_M3.png`) con insertos de 3 o 4 mm de largo (modelos y origen en `mecanica/modelos/FUENTES.md`): cinco en la puerta, tres del piso de la bahía al cuerpo y cuatro en la trasera.

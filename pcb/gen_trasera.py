@@ -31,6 +31,7 @@ texts = [("CanSat TECSPACE  BP revC", 26, 3), ("S1", 13, 6.5), ("S2", 24.6, 6.5)
 for i, n in enumerate(TP):
     x, y = (42.4, 5.2 + 3.5 * i) if i < 5 else (46.6, 6.9 + 3.5 * (i - 5))
     texts.append((n.replace("OBC_", "").replace("GPS_TX", "RX").replace("GPS_EN", "EN"), x, y))
+    texts.append((*texts[-1], "B"))  # se leen desde atrás, por la ranura de la carcasa
 
 build(os.path.join(os.path.dirname(os.path.abspath(__file__)), "trasera"), "trasera", (65, 28),
       parts, texts, ["+3V3", "+5V", "GND", "BAT"], vias=[(2, 2), (17.8, 2), (17.8, 26), (29.4, 26), (40, 2), (40, 26), (57, 2), (57, 26), (63, 2), (63, 26)],
