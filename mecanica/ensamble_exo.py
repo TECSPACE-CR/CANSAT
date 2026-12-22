@@ -6,6 +6,7 @@ import pyvista as pv
 from PIL import Image, ImageDraw, ImageFont
 import carcasa as c
 import exo
+import modelos
 
 AQUI = c.AQUI
 NARANJA, GRIS = (0.95, 0.5, 0.12), (0.30, 0.32, 0.35)
@@ -26,9 +27,8 @@ lee = lambda n: hojas(b.import_step(f"{AQUI}/pasos/{n}.step"))
 G = {n: [(b.Pos(-22, 22.4, w) * s, k) for s, k in lee(n)] for n, w in c.PISO.items()}
 plano = b.Plane(origin=(14, c.V_TRAS, c.W_TRAS), x_dir=(0, 0, 1), z_dir=(0, 1, 0)).location
 G["trasera"] = [(s.moved(plano), k) for s, k in lee("trasera")]
-u, v, a, l, h = c.BATERIA
-G["bateria"] = [(c.caja(u - a / 2, u + a / 2, v - l / 2, v + l / 2, c.T_BASE, c.T_BASE + h), (0.75, 0.76, 0.8))]
-G["servo"] = [(c.caja(-16, 16, 0, 12, exo.W_PISO, exo.W_PISO + 23), (0.2, 0.35, 0.75))]
+G["bateria"] = modelos.bateria()
+G["servo"] = modelos.servo(exo.W_PISO)
 G["fijos"] = exo.tornilleria()
 G["cabezas"] = exo.avellanados()
 for n, col in (("cuerpo", GRIS), ("puerta", NARANJA), ("bahia", GRIS)):
@@ -127,6 +127,11 @@ imp, otros = sum(vol.values()) * 1.27e-3, dict(pcb=22, componentes=32, bateria=1
 print("piezas (PETG macizo):", ", ".join(f"{n} {x * 1.27e-3:.0f} g" for n, x in vol.items()))
 print(f"masa: impreso {imp:.0f} g + resto supuesto {sum(otros.values())} g = {imp + sum(otros.values()):.0f} g (límite 350)")
 print("FALLOS:", fallos)
+
+# En las vistas y el STEP va el inserto real; en los choques, su agujero (el moleteado se clava en el plástico a propósito)
+G["fijos"] = [(s, k) for s, k in G["fijos"] if k != c.LATON]
+G["insertos"] = modelos.insertos(exo.sitios_insertos())
+M["fijos"], M["insertos"] = ([(malla(s), k) for s, k in G[g]] for g in ("fijos", "insertos"))
 
 def vista(nombre, direccion, quita=(), mueve=None, corte=False, foco=60, dist=330):
     p = pv.Plotter(off_screen=True, window_size=(900, 1200))

@@ -100,7 +100,7 @@ Consumo y masa por módulo (placa más componentes): OBCC 79 mA y 14 g · PDS 3 
 - Sin tubo: cuerpo, puerta, bahía y tapa. Mismas placas que las otras variantes. Conceptos previos en `docs/estructura_conceptos/`.
 - Los módulos entran por el frente. Rieles en C abrazan 1,2 mm de sus bordes laterales y dos peines de la puerta muerden las esquinas delanteras.
 - Riel completo (32 mm por lado) en la PDS, salvo el labio superior derecho junto al interruptor. En la OBCC falta el labio superior izquierdo por la antena. En Sensores solo hay 14 mm por lado, por la antena y el conector del GPS; el resto lo sujetan los peines y el zócalo.
-- 12 tornillos M3 con insertos de 4 mm: cinco en la puerta, tres del piso de la bahía al cuerpo y cuatro en la trasera.
+- 12 tornillos M3 con insertos de 3 o 4 mm de largo (modelos y origen en `mecanica/modelos/FUENTES.md`): cinco en la puerta, tres del piso de la bahía al cuerpo y cuatro en la trasera.
 - El GPS va pegado a la placa con espuma. El cordón del paracaídas se ata a terminales bajo los tornillos del piso de la bahía.
 - Sin probar: ajuste impreso, golpe y mecanismo de la tapa.
 
