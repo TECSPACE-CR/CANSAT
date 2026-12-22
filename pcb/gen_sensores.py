@@ -24,7 +24,7 @@ parts = [
     # Acodado THT en la cara F, boca hacia el GPS (solo 3D), centrado en (16, 17).
     part("J2", "GPS JST PH 6", "Connector_Generic:Conn_01x06", "Connector_JST:JST_PH_S6B-PH-K_1x06_P2.00mm_Horizontal",
          (42.2, 12), sin_plano=("2",), nets={"1": "GPS_EN", "2": "GND", "3": "OBC_TX", "4": "GPS_TX", "5": "+3V3", "6": "PPS"}, rot=270,
-         modelos_extra=[("GPS_28x28.step", (5, -26.2, 3.9), (180, 0, 0))]),
+         modelos_extra=[("GPS_28x28.step", (5, -26.2, 4.7), (0, 0, 0))]),
     b("U1", "BME280", "Sensor:BME280", "Package_LGA:Bosch_LGA-8_2.5x2.5mm_P0.65mm_ClockwisePinNumbering", (7, 8),
       {"1": "GND", "2": "+3V3", "3": "SDA", "4": "SCL", "5": "GND", "6": "+3V3", "7": "GND", "8": "+3V3"}),
     b("C1", "100n", "Device:C", C, (7, 4.8), {"1": "+3V3", "2": "GND"}),
