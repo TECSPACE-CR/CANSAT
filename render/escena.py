@@ -802,4 +802,5 @@ def main():
         print("prueba", r.filepath)
 
 
-main()
+if __name__ == "__main__":
+    main()
