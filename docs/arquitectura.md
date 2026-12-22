@@ -85,6 +85,7 @@ Consumo y masa por módulo (placa más componentes): OBCC 79 mA y 14 g · PDS 3 
 - Separadores de nailon del lado de la antena y de latón en el otro.
 - Placa trasera 65 × 28 mm (el encargo pide 100 × 28; se acortó para ganar espacio), atornillada al espaldar de la base.
 - El zócalo de cada módulo sobresale 1 mm del borde para librar el plástico del macho de la trasera.
+- Insertos térmicos M3 en las piezas impresas (agujero de 4,0 mm): 4 mm de largo; los cuatro de la trasera, de 3 mm. El de cada unión queda tapado por la pieza atornillada.
 - Antena vertical, por fuera del borde izquierdo de la OBCC.
 - Carcasa Ø66 × 122 mm (`mecanica/carcasa.py`): base, tubo de 2 mm, mampara y tapa, en PETG sin fibra de carbono.
 - Compartimento del paracaídas: unos 61 mm sobre la mampara, menos el servo y la punta de la trasera. El cordón va a terminales de ojal bajo tornillos M3 del lado de latón.
@@ -96,7 +97,7 @@ Consumo y masa por módulo (placa más componentes): OBCC 79 mA y 14 g · PDS 3 
 
 - Mismas placas, tubo y tapa. Los módulos entran por el frente en rieles impresos y se enchufan a la trasera; sin separadores.
 - Para sacar un módulo: quitar el tubo (3 tornillos), un tornillo del marco frontal y tirar de la placa.
-- Tres varillas M3 unen base y mampara; la izquierda en nailon por la antena. El cordón del paracaídas va a las dos de acero.
+- La mampara va con tres tornillos a insertos M3 en lo alto de las paredes; el cordón del paracaídas, a los dos de la derecha.
 - Los rieles solo abrazan 1,2 mm del borde, y se interrumpen por la antena, el interruptor y el conector del GPS.
 - El GPS se pega a la placa con espuma adhesiva y sale con ella.
 - Sin probar: ajuste de los rieles y resistencia al golpe (los módulos no van atornillados).
