@@ -17,6 +17,7 @@ Desde la raíz del proyecto (`blender` = Blender 5.2):
 ```sh
 venv/Scripts/python.exe render/mecanica_export.py      # mallas desde el CAD
 blender -b --python render/mecanica.py                 # build/mecanica.blend
+# las placas necesitan antes un GLB de kicad-cli por placa: orden exacta al inicio de placas.py
 blender -b --python render/placas.py                   # build/placas.blend
 blender -b --factory-startup --python render/escena.py # build/cansat.blend y anclas.json
 # En Colab con GPU: subir cansat.blend y colab_render.py

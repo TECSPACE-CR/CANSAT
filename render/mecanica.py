@@ -85,7 +85,7 @@ def relieve(t, p, altura, distancia, fuerza=1.0, sobre=None):
 def petg(nombre, color):
     """FDM: cordones de 0,2 mm a lo largo de W, trama a 45° en las caras horizontales, costura y brillo satinado."""
     m, t, p = nuevo(f"petg_{nombre}", IOR=1.57, Anisotropic=0.55, Coat_Weight=0.12, Coat_Roughness=0.18,
-                    Subsurface_Weight=0.25, Subsurface_Scale=0.06)
+                    Subsurface_Weight=0.25 if max(color[:3]) > 0.3 else 0.0, Subsurface_Scale=0.06)  # el pigmento oscuro no es translúcido
     co = nodo(t, "ShaderNodeTexCoord").outputs["Object"]
     s = nodo(t, "ShaderNodeSeparateXYZ")
     une(t, co, s.inputs[0])

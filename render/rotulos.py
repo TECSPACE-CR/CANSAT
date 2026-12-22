@@ -190,11 +190,12 @@ def rotular(im, grupos):
                         largo = lambda q: ((q[0] - ini[0]) ** 2 + (q[1] - ini[1]) ** 2) ** 0.5
                         fin = min(destinos, key=lambda q: largo(q) + 500 * u * cruces(q))    # el tornillo más limpio
                         muestra, cruza = guia(fin), cruces(fin)
+                        propio = sum(x - 6 * u < q[0] < x + w + 6 * u and y - 6 * u < q[1] < y + h + 6 * u for q in muestra)
                         tapa = sum(any(o[0] < q[0] < o[2] and o[1] < q[1] < o[3] for q in muestra) for o in ocupado)
                         cortes = sum(any((q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2 < (14 * u) ** 2 for q in muestra for p in l)
                                      for l in lineas_puestas)
                         nota = largo(fin) / u + abs(corr) * 0.6 \
-                            + (0 if lado == columna.get(g, lado) else 160) + 500 * cruza + 5000 * tapa + 250 * cortes \
+                            + (0 if lado == columna.get(g, lado) else 160) + 500 * cruza + 5000 * (tapa + (propio > 0)) + 250 * cortes \
                             + (len(lineas) - 1) * 40 + (60 if lado in "bs" else 0)
                         if mejor is None or nota < mejor[0]:
                             mejor = (nota, g, lado, lineas, x, y, w, ini, fin, c, muestra, cruza)

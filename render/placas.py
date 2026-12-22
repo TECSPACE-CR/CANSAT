@@ -86,8 +86,8 @@ oro = lambda: mat("oro_pines", (0.95, 0.66, 0.24), 0.2, 1)
 epoxi = lambda: mat("epoxi_negro", (0.012, 0.012, 0.013), 0.46, var=0.035, escala=160, bisel=0)
 plastico = lambda: mat("plastico_negro", (0.016, 0.016, 0.017), 0.38, var=0.03, escala=160)
 marfil = lambda: mat("plastico_marfil", (0.74, 0.69, 0.54), 0.42, Subsurface_Weight=0.0)
-inox = lambda: mat("acero_inox", (0.56, 0.55, 0.53), 0.27, 1, var=0.025, escala=6, bisel=0.003)
-blindaje = lambda: mat("blindaje", (0.60, 0.61, 0.62), 0.36, 1, var=0.025, escala=6)
+inox = lambda: mat("acero_inox", (0.56, 0.55, 0.53), 0.30, 1, var=0.008, escala=6, bisel=0.003)
+blindaje = lambda: mat("blindaje", (0.66, 0.67, 0.68), 0.50, 1, var=0.008, escala=6)
 ceramica = lambda: mat("ceramica_blanca", (0.78, 0.77, 0.72), 0.5)
 mlcc = lambda c=(0.23, 0.13, 0.055): mat("mlcc_%.2f_%.2f" % c[:2], c, 0.42)
 marca = lambda: mat("marca_laser", (0.22, 0.22, 0.22), 0.6, bisel=0)
@@ -295,7 +295,7 @@ def modulos(placa, col, comps, hijos):
         esc = [o for o, n in hijos if n.startswith("Shield")]
         lo, hi = caja(esc)
         c, giro = (lo + hi) / 2, 0 if (hi - lo).x > (hi - lo).y else math.pi / 2
-        gris = mat("grabado_xiao", (0.09, 0.09, 0.095), 0.55, 0.6, bisel=0)
+        gris = mat("grabado_xiao", (0.012, 0.012, 0.013), 0.7, bisel=0)
         u, v = Vector((math.cos(giro), math.sin(giro), 0)), Vector((-math.sin(giro), math.cos(giro), 0))
         for t, alto, dv in (("seeed studio", 0.95, 2.0), ("XIAO ESP32-S3", 0.85, -0.2)):
             texto(col, t, alto, (*(c + v * dv).xy, hi.z + 0.006), giro, "F", gris, "XIAO_grabado")
