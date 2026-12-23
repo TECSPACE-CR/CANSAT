@@ -1,13 +1,19 @@
-[
- {"toma": "t01", "seg": 5.0, "texto": "En cinco segundos, esto tiene que abrir un paracaídas. O se estrella."},
- {"toma": "t02", "seg": 7.0, "texto": "Es un CanSat: un satélite de práctica del tamaño de una lata. Esta es su misión.", "voz": "Es un Cansat: un satélite de práctica, del tamaño de una lata. Esta es su misión."},
- {"toma": "t03", "seg": 11.0, "texto": "Todo empieza con la energía. Una batería, dos voltajes: 3,3 para pensar y 5 para mover. Y un sensor vigila cuánto se gasta.", "voz": "Todo empieza con la energía. Una batería, dos voltajes: tres coma tres para pensar, y cinco para mover. Y un sensor vigila cuánto se gasta."},
- {"toma": "t04", "seg": 6.0, "texto": "El dron lo sube. En tierra, una antena espera."},
- {"toma": "t05", "seg": 11.0, "texto": "Se suelta. ¿Cómo sabe hacia dónde está inclinado? Un chip de 3 milímetros mide cada giro, como el de tu teléfono.", "voz": "Se suelta. ¿Cómo sabe hacia dónde está inclinado? Un chip de tres milímetros mide cada giro, como el de tu teléfono."},
- {"toma": "t06", "seg": 8.0, "texto": "Otro mide temperatura y presión. Con la presión calcula a qué altura va."},
- {"toma": "t07", "seg": 6.5, "texto": "Y todo eso viaja por radio, sin internet. La onda sale hacia todos lados:"},
- {"toma": "t08", "seg": 5.5, "texto": "aunque gire, en tierra lo escuchan.", "voz": "Aunque gire, en tierra lo escuchan."},
- {"toma": "t09", "seg": 11.0, "texto": "Ahora sí. Un motor gira la puerta. El paracaídas sale. Y frena.", "pausas": [["Ahora sí. Un motor gira la puerta.", 0.6], ["El paracaídas sale.", 4.2], ["Y frena.", 7.4]]},
- {"toma": "t10", "seg": 5.0, "texto": "Una lata, tres placas y una sola oportunidad."},
- {"toma": "t11", "seg": 4.0, "texto": "Todavía no ha volado. ¿Qué parte harías vos?"}
-]
+{"tomas": [["t01", 4.0], ["t02", 4.5], ["t03", 7.0], ["t04", 4.0], ["t05", 1.75], ["t06", 3.0], ["t07", 4.0], ["t08", 5.25], ["t09", 5.0], ["t10", 4.0], ["t11", 7.5], ["t12", 4.0], ["t13", 5.25]],
+ "frases": [
+  {"toma": "t01", "ini": 0.15, "max": 3.8, "texto": "En cinco segundos, esto abre un paracaídas. O se estrella.", "tono": "suspenso y urgencia"},
+  {"toma": "t02", "ini": 0.2, "max": 4.3, "texto": "Es un CanSat: un satélite de práctica que cabe en una lata.", "voz": "Es un Cansat: un satélite de práctica que cabe en una lata."},
+  {"toma": "t03", "ini": 0.3, "max": 6.6, "texto": "Una batería lo alimenta todo: 3,3 voltios para pensar, 5 para mover. Y un sensor vigila el consumo.", "voz": "Una batería lo alimenta todo: tres coma tres voltios para pensar, cinco para mover. Y un sensor vigila el consumo."},
+  {"toma": "t04", "ini": 0.25, "max": 3.7, "texto": "Un dron lo sube. En tierra, la antena lo sigue."},
+  {"toma": "t05", "ini": 0.1, "max": 1.4, "texto": "¡Y se suelta!"},
+  {"toma": "t06", "ini": 0.15, "max": 2.8, "texto": "Este chip, de 3 milímetros,", "voz": "Este chip, de tres milímetros..."},
+  {"toma": "t07", "ini": 0.05, "max": 3.8, "texto": "siente cada giro, igual que el de tu teléfono.", "voz": "Siente cada giro, igual que el de tu teléfono."},
+  {"toma": "t08", "ini": 0.3, "max": 4.8, "texto": "Otro mide temperatura y presión. Con la presión, calcula a qué altura va."},
+  {"toma": "t09", "ini": 0.4, "max": 4.5, "texto": "Y todo viaja por radio, sin internet: así se propaga su señal.", "voz": "Y todo viaja por radio, sin internet. ¡Así se propaga su señal!"},
+  {"toma": "t10", "ini": 0.1, "max": 3.8, "texto": "Sale hacia todos lados, para que lo escuchen aunque gire."},
+  {"toma": "t11", "ini": 0.15, "max": 2.4, "texto": "Ahora sí: el motor gira la puerta."},
+  {"toma": "t11", "ini": 2.6, "max": 1.3, "texto": "¡Sale el paracaídas!"},
+  {"toma": "t11", "ini": 4.6, "max": 1.6, "texto": "Y frena."},
+  {"toma": "t12", "ini": 0.3, "max": 3.6, "texto": "Una lata, tres placas y una sola oportunidad."},
+  {"toma": "t13", "ini": 0.3, "max": 2.4, "texto": "Todavía no ha volado."},
+  {"toma": "t13", "ini": 3.1, "max": 2.0, "texto": "¿Qué parte harías vos?"}
+ ]}

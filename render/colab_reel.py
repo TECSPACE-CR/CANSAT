@@ -29,6 +29,7 @@ def dentro():
         c.use_denoising, c.denoiser, c.denoising_use_gpu = True, "OPENIMAGEDENOISE", True
         c.max_bounces, c.transparent_max_bounces, c.volume_bounces = 4, 24, 0
         r.use_persistent_data = True
+        r.use_motion_blur, r.motion_blur_shutter, r.motion_blur_position = True, 0.5, "START"
         r.resolution_percentage = round(int(val("--alto", 960)) / 19.2)
         r.image_settings.file_format, r.image_settings.color_mode = "PNG", "RGB"
         for k in fijos or range(1, sc.frame_end + 1, int(val("--paso", 1))):

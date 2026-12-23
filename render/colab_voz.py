@@ -1,4 +1,4 @@
-"""Narración en Colab con Qwen3-TTS (Apache 2.0): diseña una voz por descripción, sin imitar a nadie, y lee narracion.json -> voz/*.wav
+"""Narración en Colab con Qwen3-TTS (Apache 2.0): diseña voces por descripción, sin imitar a nadie, y lee narracion.json -> voz_<nombre>/NN.wav
   pip install -U qwen-tts ; python colab_voz.py"""
 import gc
 import json
@@ -7,23 +7,32 @@ import soundfile as sf
 import torch
 from qwen_tts import Qwen3TTSModel
 
-VOZ = ("Voz masculina joven, de unos 27 años, español latinoamericano neutro, cálida y cercana. Narrador de un video corto de tecnología: "
-       "curioso, con energía contenida, dicción clara y ritmo ágil, como si le contara algo increíble a un amigo.")
-MUESTRA = "¿Y si te digo que un satélite cabe en una lata? Lo soltamos desde el aire, y mientras cae, nos cuenta todo lo que siente."
+VOCES = {"el": "Hombre joven de 25 años, español latinoamericano, voz cálida y brillante. Locutor de reels de ciencia: muy expresivo, emocionado y con intriga, sonríe al hablar, ritmo rápido, sube y baja la entonación con ganas, nada monótono.",
+         "ella": "Mujer joven de 25 años, español latinoamericano, voz clara y cálida. Locutora de reels de ciencia: muy expresiva, emocionada y con intriga, sonríe al hablar, ritmo rápido, sube y baja la entonación con ganas, nada monótona."}
+MUESTRA = "¿Y si te digo que un satélite cabe en una lata? ¡Mira esto! Lo soltamos desde el aire y, mientras cae... ¡nos cuenta todo lo que siente!"
 abre = lambda n: Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-" + n, device_map="cuda:0", dtype=torch.float16, attn_implementation="sdpa")
-os.makedirs("voz", exist_ok=True)
-torch.manual_seed(7)
-m = abre("VoiceDesign")
-print(m.get_supported_languages())
-w, sr = m.generate_voice_design(text=MUESTRA, language="Spanish", instruct=VOZ)
-sf.write("voz/muestra.wav", w[0], sr)
+m, guias = abre("VoiceDesign"), {}
+for n, d in VOCES.items():
+    os.makedirs(f"voz_{n}", exist_ok=True)
+    torch.manual_seed(11)
+    w, sr = m.generate_voice_design(text=MUESTRA, language="Spanish", instruct=d)
+    guias[n] = (w[0], sr)
 del m
 gc.collect()
 torch.cuda.empty_cache()
 m = abre("Base")
-guia = m.create_voice_clone_prompt(ref_audio=(w[0], sr), ref_text=MUESTRA, x_vector_only_mode=False)
-for x in json.load(open("narracion.json", encoding="utf-8")):
-    for i, (t, _) in enumerate(x.get("pausas", [[x.get("voz", x["texto"]), 0]])):
-        a, sr = m.generate_voice_clone(text=t, language="Spanish", voice_clone_prompt=guia)
-        sf.write(f"voz/{x['toma']}_{i}.wav", a[0], sr)
-        print(f"{x['toma']}_{i}: {len(a[0]) / sr:.2f} s de {x['seg']}", flush=True)
+for n, g in guias.items():
+    guia = m.create_voice_clone_prompt(ref_audio=g, ref_text=MUESTRA, x_vector_only_mode=False)
+    for i, x in enumerate(json.load(open("narracion.json", encoding="utf-8"))["frases"]):
+        mejor = None
+        for intento in range(3):                                            # se queda con la toma que mejor cabe
+            torch.manual_seed(100 * intento + i)
+            a, sr = m.generate_voice_clone(text=x.get("voz", x["texto"]), language="Spanish", voice_clone_prompt=guia)
+            d = len(a[0]) / sr
+            falta = max(0, d - x["max"]) + max(0, 0.45 * x["max"] - d)
+            if mejor is None or falta < mejor[0]:
+                mejor = (falta, a[0], d)
+            if falta == 0:
+                break
+        sf.write(f"voz_{n}/{i:02d}.wav", mejor[1], sr)
+        print(f"{n} {i:02d} {x['toma']}: {mejor[2]:.2f} s de {x['max']}", flush=True)
