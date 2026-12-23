@@ -6,6 +6,8 @@ import pcbnew
 KI = r"C:\Program Files\KiCad\10.0\share\kicad"
 os.environ.setdefault("KICAD10_FOOTPRINT_DIR", KI + r"\footprints")
 PROPIAS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib")  # huellas fuera de KiCad
+LOGO = os.path.join(os.path.dirname(PROPIAS), "..", "render", "recursos", "placas_logo.json")
+TIPO = "Bahnschrift"  # sans técnica de Windows (DIN 1451); en negrita el trazo pasa de 0,15 mm a 1 mm de alto
 FREE = os.path.expandvars(r"%LOCALAPPDATA%\freerouting\freerouting.exe")
 mm = pcbnew.FromMM
 uid = lambda *k: str(uuid.uuid5(uuid.NAMESPACE_URL, "/".join(map(str, k))))
@@ -114,7 +116,66 @@ def m3(puntos):
 ESQUINAS = [(4, 4), (40, 4), (4, 40), (40, 40)]  # iguales en los tres módulos: se apilan con separadores
 
 
-def build(folder, name, size, parts, texts, power, radio=0, sin_cobre=(), vias=(), pista=0.25, aislamiento=0.22, hoja=None, rutear=True, pistas=(), ancho=1.0, sin_relleno=()):
+def poligono(board, ps, cara):
+    s = pcbnew.PCB_SHAPE(board, pcbnew.SHAPE_T_POLY)
+    s.SetPolyShape(ps)
+    s.SetFilled(True)
+    s.SetWidth(0)
+    s.SetLayer(pcbnew.B_SilkS if cara == "B" else pcbnew.F_SilkS)
+    board.Add(s)
+
+
+def serigrafia(board, P, txt, x, y, cara="F", alto=1.0, calado=False):
+    """Rótulo en TIPO convertido a polígonos: la fuente es variable, sus contornos se solapan y el DRC
+    de KiCad da falsos «trazo insuficiente» sobre el texto TrueType. Fuste de 0,19 mm a 1 mm de alto."""
+    t = pcbnew.PCB_TEXT(board)
+    t.SetText(txt)
+    t.SetPosition(P(x, y))
+    t.SetLayer(pcbnew.B_SilkS if cara == "B" else pcbnew.F_SilkS)
+    t.SetMirrored(cara == "B")
+    t.SetTextSize(pcbnew.VECTOR2I(mm(alto), mm(alto)))
+    t.SetTextThickness(mm(0.15))
+    t.SetUnresolvedFontName(TIPO)
+    t.ResolveFont(None)
+    t.SetBold(True)
+    ps = pcbnew.SHAPE_POLY_SET()
+    t.TransformTextToPolySet(ps, 0, mm(0.002), pcbnew.ERROR_INSIDE)
+    ps.Simplify()
+    if calado:  # letras huecas sobre un rectángulo de tinta
+        k = ps.BBox()
+        k.Inflate(mm(0.22))
+        fondo = pcbnew.SHAPE_POLY_SET()
+        fondo.NewOutline()
+        for px, py in ((k.GetLeft(), k.GetTop()), (k.GetRight(), k.GetTop()), (k.GetRight(), k.GetBottom()), (k.GetLeft(), k.GetBottom())):
+            fondo.Append(px, py)
+        fondo.BooleanSubtract(ps)
+        ps = fondo
+    ps.Fracture()
+    for i in range(ps.OutlineCount()):
+        una = pcbnew.SHAPE_POLY_SET()
+        una.AddOutline(ps.Outline(i))
+        poligono(board, una, cara)
+
+
+def logo(board, P, x, y, ancho, cara="F"):
+    """Logo TECSPACE como polígonos de serigrafía, centrado en (x, y)."""
+    signo = -1 if cara == "B" else 1
+    for poli in json.load(open(LOGO)):
+        ps = pcbnew.SHAPE_POLY_SET()
+        ps.NewOutline()
+        for u, v in poli["borde"]:
+            q = P(x + signo * u * ancho, y + v * ancho)
+            ps.Append(q.x, q.y)
+        for hueco in poli["huecos"]:
+            h = ps.NewHole()
+            for u, v in hueco:
+                q = P(x + signo * u * ancho, y + v * ancho)
+                ps.Append(q.x, q.y, 0, h)
+        ps.Fracture()
+        poligono(board, ps, cara)
+
+
+def build(folder, name, size, parts, texts, power, radio=0, sin_cobre=(), vias=(), pista=0.25, aislamiento=0.22, hoja=None, rutear=True, pistas=(), ancho=1.0, sin_relleno=(), marca=None):
     rutear = rutear and not os.environ.get("SIN_RUTEAR")
     shutil.copy(os.path.join(os.path.dirname(folder), "pcbway.kicad_dru"), os.path.join(folder, name + ".kicad_dru"))
     base = os.path.join(folder, name)
@@ -211,14 +272,11 @@ def build(folder, name, size, parts, texts, power, radio=0, sin_cobre=(), vias=(
         edge((r, H), (k, H - k), (0, H - r))
         edge((0, r), (k, k), (r, 0))
     for txt, x, y, *cara in texts:  # cara = "B" para la serigrafía posterior
-        t = pcbnew.PCB_TEXT(board)
-        t.SetText(txt)
-        t.SetPosition(P(x, y))
-        t.SetLayer(pcbnew.B_SilkS if cara else pcbnew.F_SilkS)
-        t.SetMirrored(bool(cara))
-        t.SetTextSize(pcbnew.VECTOR2I(mm(1), mm(1)))
-        t.SetTextThickness(mm(0.15))
-        board.Add(t)
+        serigrafia(board, P, txt, x, y, *cara)
+    if marca:  # dict(logo=(x, y, ancho), autor=(x, y), beta=(x, y)), todo en la cara F
+        logo(board, P, *marca["logo"])
+        serigrafia(board, P, "Aarón Salas · Claude", *marca["autor"], alto=1.1)
+        serigrafia(board, P, "BETA", *marca["beta"], calado=True)
     # (polígono, pistas prohibidas, relleno prohibido): sin_cobre = nada; sin_relleno = pistas sí, plano y vías no;
     # alrededor de cada M3 pasa el plano pero no pistas ni vías, porque la cabeza del tornillo pisa la máscara.
     rect = lambda x0, y0, x1, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]

@@ -62,7 +62,7 @@ parts += [part(f"TP{i}", n, "Connector:TestPoint", TP, (6 + 4 * i, 41.3), {"1": 
           for i, n in enumerate(("VBUS", "BAT_P", "VSYS", "+3V3", "+5V", "GND", "EN"), 1)]
 parts += [part(f"#FLG{i}", "PWR_FLAG", "power:PWR_FLAG", "", (0, 0), {"1": n}) for i, n in enumerate(("GND", "VBUS", "VSYS"), 1)]
 parts += m3(ESQUINAS)
-texts = [("TECSPACE", 8, 29), ("PDS revC", 8, 31.5), ("ON", 37, 9.5)]
+texts = [("PDS revC", 8, 31.8), ("ON", 37, 9.5)]
 
 POS = {"J2": (50, 62), "R1": (90, 55), "R2": (112, 55),
        "C1": (150, 62), "U3": (182, 62), "R3": (214, 62), "C2": (238, 62), "R4": (265, 50), "D1": (265, 82),
@@ -114,4 +114,5 @@ PISTAS += [(red, 0.6, capa, pts) for capa in "FB" for red, pts in (("+3V3", [(24
 
 build(os.path.join(os.path.dirname(os.path.abspath(__file__)), "pds"), "pds", (44, 44),
       parts, texts, ["VBUS"], radio=4, hoja=HOJA, pistas=PISTAS, vias=VIAS, ancho=0.5,
-      pista=0.2, aislamiento=0.2)
+      pista=0.2, aislamiento=0.2,
+      marca=dict(logo=(11, 26, 18), autor=(9.5, 29.4), beta=(16.5, 32.5)))

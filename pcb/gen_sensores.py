@@ -59,7 +59,7 @@ parts += [b(f"TP{i}", n, "Connector:TestPoint", TP, (10 + 4 * i, 39.5), {"1": n}
           for i, n in enumerate(("+3V3", "GND", "+1V8", "SCL", "SDA", "PPS", "INT"))]
 parts += [part(f"#FLG{i}", "PWR_FLAG", "power:PWR_FLAG", "", (0, 0), {"1": n}) for i, n in enumerate(("+3V3", "GND", "+5V"), 1)]
 parts += m3(ESQUINAS)
-texts = [("GPS BE-180", 18, 16), ("TECSPACE", 18, 27), ("SENSORES revB", 18, 29)]
+texts = [("GPS BE-180", 18, 16), ("SENSORES revB", 19, 32.4)]
 
 HOJA = dict(titulo="Sensores: IMU, presión y GPS", bloques=[
     ("Bus a la trasera", 25, 30), ("Regulador 1,8 V", 110, 30), ("Traductor I2C 3V3 / 1V8", 212, 30),
@@ -74,4 +74,5 @@ HOJA = dict(titulo="Sensores: IMU, presión y GPS", bloques=[
          "R4": (45, 232), "Q4": (85, 232), "R3": (130, 222), "Q3": (170, 232), "C9": (210, 232), "J2": (262, 232), **{f"H{i}": (300 + 20 * i, 232) for i in range(1, 5)}})
 
 build(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sensores"), "sensores", (44, 44),
-      parts, texts, [], radio=4, hoja=HOJA, sin_relleno=[(0, 12, 3, 30)], vias=[(2, 10), (34, 2.5), (3, 33), (41, 33)], pista=0.15, aislamiento=0.205)
+      parts, texts, [], radio=4, hoja=HOJA, sin_relleno=[(0, 12, 3, 30)], vias=[(2, 10), (34, 2.5), (3, 33), (41, 33)], pista=0.15, aislamiento=0.205,
+      marca=dict(logo=(22, 27.4, 18), autor=(22, 30.4), beta=(30, 32.4)))
