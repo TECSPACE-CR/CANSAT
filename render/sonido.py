@@ -3,6 +3,7 @@ import os
 import numpy as np
 
 SR = 48000
+MUSICA = 0.035                                                              # nivel de la música generada; la voz ronda 0,15
 rng = np.random.default_rng(1)
 t_ = lambda d: np.arange(int(d * SR)) / SR
 
@@ -112,7 +113,7 @@ def mezcla(datos, voz):
         mus[:] = 0
         n = min(len(x), N)
         nivel = np.interp(np.arange(n) / SR, [0, ini["t02"] - .13, ini["t02"] - .12, ini["t02"], ini["t02"] + .01, ini["t05"], ini["t05"] + .4, ini["t09"] - .3, ini["t09"], abre, abre + .3, cierra - .25, cierra - .2, cierra, cierra + .02, T], [.7, .7, 0, 0, 1, 1, .7, .7, 1, 1, .5, .5, 0, 0, 1.15, 1.15])
-        mus[:n] = x[:n] / np.sqrt((x ** 2).mean()) * 0.10 * nivel[:, None]
+        mus[:n] = x[:n] / np.sqrt((x ** 2).mean()) * MUSICA * nivel[:, None]
     # efectos
     for n in ("t02", "t03", "t04", "t09", "t13"):
         pone(efx, barrido(0.36), ini[n] - 0.22, 0.20)
