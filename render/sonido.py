@@ -1,4 +1,5 @@
 """Banda sonora propia, sintetizada con numpy (sin muestras de terceros): música y efectos sincronizados con las tomas.  mezcla(datos, voz) -> estéreo"""
+import os
 import numpy as np
 
 SR = 48000
@@ -104,6 +105,14 @@ def mezcla(datos, voz):
         k += 1
     for n in (45, 57, 60, 64, 71):                                          # acorde final con caída larga
         pone(mus, tono(nota(n), 2.2, .9, (1, .3, .1)), fin, 0.07)
+    if os.path.exists("musica.wav"):                                        # música de ACE-Step: niveles según la misión
+        import soundfile as sf
+        x, sr = sf.read("musica.wav")
+        assert sr == SR
+        mus[:] = 0
+        n = min(len(x), N)
+        nivel = np.interp(np.arange(n) / SR, [0, ini["t02"] - .13, ini["t02"] - .12, ini["t02"], ini["t02"] + .01, ini["t05"], ini["t05"] + .4, ini["t09"] - .3, ini["t09"], abre, abre + .3, cierra - .25, cierra - .2, cierra, cierra + .02, T], [.7, .7, 0, 0, 1, 1, .7, .7, 1, 1, .5, .5, 0, 0, 1.15, 1.15])
+        mus[:n] = x[:n] / np.sqrt((x ** 2).mean()) * 0.10 * nivel[:, None]
     # efectos
     for n in ("t02", "t03", "t04", "t09", "t13"):
         pone(efx, barrido(0.36), ini[n] - 0.22, 0.20)
@@ -130,13 +139,13 @@ def mezcla(datos, voz):
         n = 2 ** int(np.ceil(np.log2(len(x) + len(cola))))
         q = np.fft.irfft(np.fft.rfft(x, n, axis=0) * np.fft.rfft(cola / np.sqrt((cola ** 2).sum(0)), n, axis=0), n, axis=0)[:len(x)]
         return x + g * np.stack([filtra(q[:, c], 250, 5000) for c in (0, 1)], 1)
-    mus, efx = sala(mus, 1.3, 0.30), sala(efx, 0.9, 0.22)
+    mus, efx = mus if os.path.exists("musica.wav") else sala(mus, 1.3, 0.30), sala(efx, 0.9, 0.22)
     # con voz, la música baja y deja libre la zona de 1 a 4 kHz
     v = np.pad(voz, (0, len(mus) - len(voz)))
     env = np.sqrt(np.maximum(0, np.convolve(v ** 2, np.ones(4800) / 4800, "same")))
     hay = np.clip(np.convolve(env, np.ones(9600) / 9600, "same") / 0.05, 0, 1)[:, None]
     media = np.stack([filtra(mus[:, c], 1200, 3800) for c in (0, 1)], 1)
-    y = (mus - 0.45 * hay * media) * (1 - 0.45 * hay) * 1.05 + efx * (1 - 0.50 * hay) * 0.80 + v[:, None]
+    y = (mus - 0.45 * hay * media) * (1 - 0.45 * hay) * 1.05 + efx * (1 - 0.60 * hay) * 0.70 + v[:, None]
     y = np.tanh(y[:N] * 1.05)
     y[-int(.3 * SR):] *= np.linspace(1, 0, int(.3 * SR))[:, None]
     return y / np.abs(y).max() * 0.92

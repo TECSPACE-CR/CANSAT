@@ -55,6 +55,9 @@ for i, x in enumerate(datos["frases"]):
     palabras += [(z, z[0][1], min(z[-1][2] + 0.12, t + d + 0.25)) for z in grupo]
 
 
+palabras = [(g, a, min(b, sig[1])) for (g, a, b), sig in zip(palabras, palabras[1:] + [(0, 1e9)])]   # nunca dos grupos a la vez
+
+
 def subtitulo(capa, s):
     """Tipografía cinética: el grupo entra con rebote y la palabra que suena se pinta de naranja y crece."""
     for g, t0, t1 in palabras:
@@ -63,17 +66,17 @@ def subtitulo(capa, s):
             esc = 1 + 0.22 * np.exp(-u * 16) * np.cos(u * 32) if u < 0.4 else 1.0
             h = H * 0.040 * esc
             f = letra(h)
-            esp = f.getlength(" ")
+            esp = f.getlength(" ") * 1.75
             ancho = sum(f.getlength(q[0]) for q in g) + esp * (len(g) - 1)
             if ancho > W * 0.90:
                 f = letra(h * W * 0.90 / ancho)
-                esp = f.getlength(" ")
+                esp = f.getlength(" ") * 1.75
                 ancho = sum(f.getlength(q[0]) for q in g) + esp * (len(g) - 1)
             d, x, y = ImageDraw.Draw(capa), (W - ancho) / 2, H * 0.795
             for q, a, b in g:
                 viva = a <= s < b
                 w = f.getlength(q)
-                f2 = letra(f.size * 1.10) if viva else f
+                f2 = letra(f.size * 1.06) if viva else f
                 d.text((x + w / 2 + H * .002, y + H * .003), q, font=f2, fill=(0, 0, 0, 150), anchor="mm", stroke_width=round(H * 0.0045), stroke_fill=(0, 0, 0, 150))
                 d.text((x + w / 2, y), q, font=f2, fill=(255, 132, 38) if viva else "white", anchor="mm", stroke_width=round(H * 0.0028), stroke_fill=(8, 10, 16))
                 x += w + esp
