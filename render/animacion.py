@@ -769,11 +769,11 @@ def t02():                                                                  # qu
     clave(c, "rotation_euler", 0, (0, 0, -0.9))
     clave(c, "rotation_euler", 1.0, (0, 0, -0.1))
     clave(c, "rotation_euler", 4.5, (0, 0, 0.35))
-    foco.location = (-0.6, 0, 6.0)
+    foco.location = (-1.7, 0, 6.0)
     clave(cam, "location", 0, (-22, 84, 30))
     clave(cam, "location", 0.7, (-7, 57, 15))
     clave(cam, "location", 4.5, (6, 52, 11))
-    cota(sc, (-8.3, 0, 0), (-8.3, 0, 12.2), "122 mm", 1.5, cam, 1.25, (-0.55, 0, 0), r=0.07)
+    cota(sc, (-8.3, 0, 0), (-8.3, 0, 12.2), "122 mm", 1.5, cam, 1.25, (-2.1, 0, 0), r=0.07)
     cota(sc, (-7.7, 0, 13.0), (-1.1, 0, 13.0), "66 mm", 1.9, cam, 1.25, (0, 0, 0.65), r=0.07)
     temblor(cam, 0, 4.5, 0.05, 0.5)
     latigo(sc, cam, foco, 1, 1)
@@ -973,7 +973,7 @@ def t09():                                                                  # la
         a.attribute_name = "density"
         w, e, d = (nt.nodes.new("ShaderNodeMath") for _ in range(3))
         w.operation, e.operation, d.operation = "POWER", "MULTIPLY", "MULTIPLY"
-        w.inputs[1].default_value, e.inputs[1].default_value, d.inputs[1].default_value = 1.5, 0.060, 0.045
+        w.inputs[1].default_value, e.inputs[1].default_value, d.inputs[1].default_value = 2.3, 0.085, 0.055
         nt.links.new(a.outputs["Fac"], w.inputs[0])
         nt.links.new(w.outputs[0], e.inputs[0])
         nt.links.new(w.outputs[0], d.inputs[0])
@@ -1002,11 +1002,11 @@ def t09():                                                                  # la
 
 def cascaron(nombre, color):
     """Esfera de la que solo se ve el contorno."""
-    m = plano(nombre, color, 0.5, 1.3)
+    m = plano(nombre, color, 0.5, 2.2)
     nt = m.node_tree
     if not nt.nodes.get("Layer Weight"):
         l, p = nt.nodes.new("ShaderNodeLayerWeight"), nt.nodes.new("ShaderNodeMath")
-        p.operation, p.inputs[1].default_value = "POWER", 22
+        p.operation, p.inputs[1].default_value = "POWER", 9
         nt.links.new(l.outputs["Facing"], p.inputs[0])
         nt.links.new(p.outputs[0], next(n for n in nt.nodes if n.type == "MIX_SHADER").inputs[0])
     return m
