@@ -153,16 +153,14 @@ def escala(E):
 
 
 def lejana(base, z, M, lente, Er, Ei, fase, g, r1):
-    """Onda lejana: corte vertical que mira a la camara y corte horizontal. Calido: Ez > 0; azul: Ez < 0. Brillo compensado con la distancia."""
+    """Onda lejana en el plano horizontal de la antena. Calido: Ez > 0; azul: Ez < 0. Brillo compensado con la distancia."""
     foc = lente / 36 * AN
     X, Y = jnp.meshgrid(jnp.arange(AN) + 0.5, jnp.arange(AL) + 0.5)
     w = jnp.stack([(X - AN / 2) / foc, -(Y - AL / 2) / foc, -jnp.ones_like(X)], -1) @ M[:3, :3].T
     o, c = M[:3, 3], jnp.array([-1.7, 0.13, 3.7])
-    nv = (o - c) * jnp.array([1.0, 1.0, 0.0])
-    nv = nv / jnp.linalg.norm(nv)
     h = g[1] - g[0]
     luz = jnp.zeros((AL, AN, 3))
-    for nor, peso in ((nv, 1.0), (jnp.array([0.0, 0.0, 1.0]), 0.55)):
+    for nor, peso in ((jnp.array([0.0, 0.0, 1.0]), 1.0),):
         t = ((c - o) @ nor) / (w @ nor)
         p = o + t[..., None] * w
         q = (p / 100 - g[0]) / h                               # BU -> m
@@ -176,10 +174,11 @@ def lejana(base, z, M, lente, Er, Ei, fase, g, r1):
                     e = e + jnp.abs(1 - a - f[..., 0]) * jnp.abs(1 - b - f[..., 1]) * jnp.abs(1 - d - f[..., 2]) * (Er[k] * jnp.cos(fase) - Ei[k] * jnp.sin(fase))
         ra = jnp.linalg.norm(p - c, axis=-1)
         s = jnp.clip(e * jnp.maximum(ra, 6) * 1.0, -1.2, 1.2)
-        dentro = jnp.clip((r1 - ra) / 4, 0, 1) * jnp.clip((ra - 3) / 5, 0, 1) * jnp.clip((49 - jnp.max(jnp.abs(p), -1)) / 12, 0, 1) * (t > 0)
+        dentro = jnp.clip((r1 - ra) / 4, 0, 1) * jnp.clip((ra - 7) / 6, 0, 1) ** 2 * jnp.clip((47 - ra) / 14, 0, 1) * (t > 0)
         tapa = jnp.where(t < z, 1.0, 0.15)
         cal, fri = jnp.array([1.0, 0.45, 0.12]), jnp.array([0.10, 0.50, 1.0])
-        luz = luz + ((jnp.clip(s, 0, 2) ** 1.7)[..., None] * cal + (jnp.clip(-s, 0, 2) ** 1.7)[..., None] * fri) * (dentro * tapa * peso)[..., None]
+        cresta = lambda v: 0.55 * jnp.clip(v, 0, 1.2) ** 1.6 + 1.3 * jnp.clip(v, 0, 1.2) ** 7      # cuerpo suave y cresta nitida
+        luz = luz + (cresta(s)[..., None] * cal + cresta(-s)[..., None] * fri) * (dentro * tapa * peso)[..., None]
     return base + 0.9 * luz
 
 
