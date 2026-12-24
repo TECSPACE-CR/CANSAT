@@ -48,7 +48,8 @@ def helice():
     return np.r_[pie, brazo, hel]
 
 
-def construye(datos, con_antena=True):
+def construye(datos, con_antena=True, ajuste=False):
+    """ajuste: quita el puente R3 y deja libres los huecos de R3 (serie) y R5 (paralelo, lado del radio)."""
     D = json.load(open(datos))
     ejes = [eje(*c) for c in CAJA]
     X, Y, Z = (e[0] for e in ejes)
@@ -62,11 +63,11 @@ def construye(datos, con_antena=True):
     for cara, k in (("B", kB), ("F", kF)):
         grupos = {}
         for p in D["capas"][cara]:
-            grupos.setdefault("ANT" if p["red"] in ("ANT", "ANT_RF") else p["red"], []).append(p)
-        if cara == "B":
+            grupos.setdefault("ANT" if p["red"] == "ANT_RF" and not ajuste else p["red"], []).append(p)
+        if cara == "B" and not ajuste:
             grupos["ANT"].append(puente)
         nodo = np.zeros(N[:2], int)
-        orden = sorted(grupos, key=lambda r: (r == "ANT", r != "GND"))       # la antena manda sobre lo demas
+        orden = sorted(grupos, key=lambda r: (r in ("ANT", "ANT_RF"), r != "GND"))       # la antena manda sobre lo demas
         for i, r in enumerate(orden, 1):
             f = pinta(grupos[r])
             nodo[f(gx, gy)] = i
@@ -78,7 +79,7 @@ def construye(datos, con_antena=True):
         redes[cara] = (nodo, {r: i for i, r in enumerate(orden, 1)})
     nv = 0
     for x, y, d, r in D["vias"] + [[p[3], p[4], p[5], p[2]] for p in D["pads"] if p[5] > 0 and p[6] and p[7]]:
-        r = "ANT" if r in ("ANT", "ANT_RF") else r
+        r = "ANT" if r == "ANT_RF" and not ajuste else r
         i, j = np.argmin(abs(X - x)), np.argmin(abs(Y - y))
         if all(redes[c][0][i, j] == redes[c][1].get(r, -1) for c in "BF"):
             pec[2][i, j, kB:kF] = True
@@ -98,15 +99,29 @@ def construye(datos, con_antena=True):
     borde = pinta(D["borde"])
     # puerto: hueco entre el pad 9 (ANT_RF) y el pad 10 (GND) del radio, en la cara B
     nodo, idx = redes["B"]
-    i = int(np.argmin(abs(X - 14.475)))
-    j1 = int(np.argmin(abs(Y - 21.0)))
-    while nodo[i, j1 - 1] == idx["ANT"]:
-        j1 -= 1
-    j0 = j1 - 1
-    while nodo[i, j0] != idx["GND"]:
-        j0 -= 1
+    rf = idx["ANT_RF" if ajuste else "ANT"]
+
+    def hueco_y(x, y):                                       # bordes en y entre la pista del radio y tierra
+        i, j1 = int(np.argmin(abs(X - x))), int(np.argmin(abs(Y - y)))
+        while nodo[i, j1 - 1] == rf:
+            j1 -= 1
+        j0 = j1 - 1
+        while nodo[i, j0] != idx["GND"]:
+            j0 -= 1
+        return i, j0, j1, kB
+    i, j0, j1, _ = hueco_y(14.475, 21.0)
+    extra = {}
+    if ajuste:
+        j = int(np.argmin(abs(Y - 21.05)))
+        a = int(np.argmin(abs(X - 8.525)))
+        while nodo[a + 1, j] == idx["ANT"]:
+            a += 1
+        b = a + 1
+        while nodo[b, j] != rf:
+            b += 1
+        extra = dict(R3=(a, b, j, kB), R5=hueco_y(11.6, 21.045))
     return dict(X=X, Y=Y, Z=Z, N=N, kB=kB, kF=kF, pec=pec, nucleo=[(e[1], e[2]) for e in ejes], borde=borde, redes=redes,
-                puerto=(i, j0, j1, kB), vias=nv, datos=D)
+                puerto=(i, j0, j1, kB), vias=nv, datos=D, **extra)
 
 
 def componentes(m):

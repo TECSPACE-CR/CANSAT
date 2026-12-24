@@ -13,7 +13,8 @@ ER, TAND, R0 = 4.3, 0.02, 50.0                    # FR4 supuesto
 VS = 2 * np.sqrt(2 * R0 * 0.05)                   # +17 dBm (50 mW) disponibles
 
 
-def prepara(m):
+def prepara(m, L=0.0, RL=0.0, C=0.0):
+    """L y RL (serie) van en R3 y C (paralelo) en R5; solo con construye(..., ajuste=True)."""
     ejes = [m[k] * 1e-3 for k in "XYZ"]
     N = m["N"]
     dp = [np.r_[np.diff(a), a[-1] - a[-2]] for a in ejes]                      # paso primal (borde i a i+1)
@@ -34,6 +35,10 @@ def prepara(m):
         f = dentro[:, :, None] * w[None, None]
         eps.append(E0 * (1 + (ER - 1) * f))
         sig.append(2 * np.pi * F0 * E0 * ER * TAND * f)
+    if C:
+        i, j0, j1, k = m["R5"]
+        js = np.arange(j0, j1)
+        eps[1][i, js, k] += C * len(js) * dp[1][js] / (dd[0][i] * dd[2][k])
     Ca = [(1 - s * DT / (2 * e)) / (1 + s * DT / (2 * e)) for e, s in zip(eps, sig)]
     Cb = [DT / e / (1 + s * DT / (2 * e)) for e, s in zip(eps, sig)]
     for c in range(3):
@@ -47,6 +52,14 @@ def prepara(m):
     be = DT * dy / (2 * (R0 / n) * e * A)
     Ca[1][i, js, k], Cb[1][i, js, k] = (1 - be) / (1 + be), DT / e / (1 + be)
     fuente = DT / ((R0 / n) * e * A) / (1 + be) / n
+
+    ind = None
+    if L:                                                                      # bobina: L di/dt + R i = v, repartida en los bordes del hueco
+        a, b, j, k = m["R3"]
+        is_ = np.arange(a, b)
+        l, r = L / len(is_), RL / len(is_)
+        ind = dict(ij=(is_, j, k), a=(l / DT - r / 2) / (l / DT + r / 2), b=jnp.asarray(dp[0][is_] / (l / DT + r / 2), jnp.float32),
+                   c=jnp.asarray(Cb[0][is_, j, k] / (dd[1][j] * dd[2][k]), jnp.float32))
 
     def cpml(q):
         a, L = ejes[q], len(ejes[q])
@@ -64,7 +77,7 @@ def prepara(m):
     forma = lambda d, q: jnp.asarray(1 / d, jnp.float32).reshape([-1 if t == q else 1 for t in range(3)])
     J = lambda L: [jnp.asarray(x, jnp.float32) for x in L]
     return dict(N=N, Ca=J(Ca), Cb=J(Cb), ip=[forma(dp[q], q) for q in range(3)], id=[forma(dd[q], q) for q in range(3)], pml=[cpml(q) for q in range(3)],
-                puerto=(i, js, k), fuente=jnp.asarray(fuente, jnp.float32), dy=jnp.asarray(dy, jnp.float32))
+                puerto=(i, js, k), fuente=jnp.asarray(fuente, jnp.float32), dy=jnp.asarray(dy, jnp.float32), ind=ind)
 
 
 def adel(a, q):
@@ -83,7 +96,7 @@ PARES = [(0, 1, 2), (1, 2, 0), (2, 0, 1)]         # rot_c = d_a(F_b) - d_b(F_a)
 
 
 def paso(S, est, v):
-    E, H, pE, pH = est
+    E, H, pE, pH, iL = est
     Hn, pHn, En, pEn = [], [], [], []
     for c, a, b in PARES:
         u = adel(E[b], a) * S["ip"][a]; w = adel(E[a], b) * S["ip"][b]
@@ -93,15 +106,19 @@ def paso(S, est, v):
         u = atras(Hn[b], a) * S["id"][a]; w = atras(Hn[a], b) * S["id"][b]
         p1 = S["pml"][a][0] * pE[c][0] + S["pml"][a][1] * u; p2 = S["pml"][b][0] * pE[c][1] + S["pml"][b][1] * w
         En.append(S["Ca"][c] * E[c] + S["Cb"][c] * (u + p1 - w - p2)); pEn.append((p1, p2))
+    if S["ind"]:
+        q = S["ind"]
+        iL = q["a"] * iL + q["b"] * E[0][q["ij"]]
+        En[0] = En[0].at[q["ij"]].add(-q["c"] * iL)
     i, js, k = S["puerto"]
     En[1] = En[1].at[i, js, k].add(-S["fuente"] * v)                           # + en la antena, - en tierra
     V = -(En[1][i, js, k] * S["dy"]).sum()
-    return (En, Hn, pEn, pHn), V
+    return (En, Hn, pEn, pHn, iL), (V, iL.mean())
 
 
-def cero(N):
+def cero(N, ni=1):
     z = lambda: jnp.zeros(N, jnp.float32)
-    return [z() for _ in range(3)], [z() for _ in range(3)], [(z(), z()) for _ in range(3)], [(z(), z()) for _ in range(3)]
+    return [z() for _ in range(3)], [z() for _ in range(3)], [(z(), z()) for _ in range(3)], [(z(), z()) for _ in range(3)], jnp.zeros(ni, jnp.float32)
 
 
 def corre(m, S, v, planos=None, por_bloque=PPF):
@@ -120,22 +137,23 @@ def corre(m, S, v, planos=None, por_bloque=PPF):
 
     @jax.jit
     def bloque(S, est, vb):
-        est, V = jax.lax.scan(lambda e, x: paso(S, e, x), est, vb)
+        est, V = jax.lax.scan(lambda e, x: paso({**S, **fijo}, e, x), est, vb)
         return est, V, {k: corte(est[0], *p) for k, p in planos.items()}
     D = {k: S[k] for k in ("Ca", "Cb", "ip", "id", "pml", "fuente", "dy")}
-    D["puerto"] = S["puerto"]
-    est, Vs, cu = cero(m["N"]), [], {k: [] for k in planos}
+    fijo = {"puerto": S["puerto"], "ind": S["ind"]}
+    est, Vs, Is, cu = cero(m["N"], len(S["ind"]["ij"][0]) if S["ind"] else 1), [], [], {k: [] for k in planos}
     t0 = time.time()
     nb = len(v) // por_bloque
     for b in range(nb):
-        est, V, c = bloque(D, est, jnp.asarray(v[b * por_bloque:(b + 1) * por_bloque], jnp.float32))
-        Vs.append(np.asarray(V))
+        est, (V, I), c = bloque(D, est, jnp.asarray(v[b * por_bloque:(b + 1) * por_bloque], jnp.float32))
+        Vs.append(np.asarray(V)); Is.append(np.asarray(I))
         for k in c:
             cu[k].append(np.asarray(c[k], np.float32))
         if b in (0, nb // 4, nb // 2, nb - 1):
             print(f"bloque {b + 1}/{nb}, {time.time() - t0:.0f} s", flush=True)
     V = np.concatenate(Vs)
     assert np.isfinite(V).all(), "la simulacion diverge"
+    corre.corriente = np.concatenate(Is)                                       # corriente en la bobina
     return V, {k: np.stack(x) for k, x in cu.items()}
 
 
