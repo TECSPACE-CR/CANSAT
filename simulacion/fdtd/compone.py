@@ -58,7 +58,7 @@ SEM = semillas()
 LP, SUB = 120, 8                                              # pasos de 0,5 mm a cada lado; submuestras al dibujar
 
 
-def cuadro(V, base, z, M, lo, hi, t, lente, sensor, cy0, alto):
+def cuadro(V, base, z, M, lo, hi, t, lente, sensor, brillo, cy0, alto):
     """base: imagen lineal; z: profundidad de camara (BU); M: matriz de camara; cy0: primera fila del recorte."""
     foc = lente / sensor * AN
     X, Y = jnp.meshgrid(jnp.arange(AN) + 0.5, jnp.arange(alto) + 0.5 + cy0)
@@ -124,7 +124,7 @@ def cuadro(V, base, z, M, lo, hi, t, lente, sensor, cy0, alto):
         A = jax.lax.conv_general_dilated(A, k[None, None, None, :], (1, 1), "SAME")
         return jnp.moveaxis(A[:, 0], 0, -1)
     lin = gau(1 - jnp.exp(-1.1 * I[..., None]), 0.8) * jnp.array([0.72, 0.93, 1.0]) * 1.1
-    luz = C + lin
+    luz = (C + lin) * brillo
     m = jax.image.resize(luz, (alto // 4, AN // 4, 3), "linear")
     halo = jax.image.resize(0.20 * gau(m, 3) + 0.14 * gau(m, 11), luz.shape, "linear")
     x = base * T[..., None] + luz + halo
@@ -176,7 +176,7 @@ def lejana(base, z, M, lente, Er, Ei, fase, g, r1):
         dentro = jnp.clip((r1 - ra) / 4, 0, 1) * jnp.clip((ra - 7) / 6, 0, 1) ** 2 * jnp.clip((47 - ra) / 14, 0, 1) * (t > 0)
         tapa = jnp.where(t < z, 1.0, 0.15)
         cal, fri = jnp.array([1.0, 0.45, 0.12]), jnp.array([0.10, 0.50, 1.0])
-        cresta = lambda v: 0.55 * jnp.clip(v, 0, 1.2) ** 1.6 + 1.3 * jnp.clip(v, 0, 1.2) ** 7      # cuerpo suave y cresta nitida
+        cresta = lambda v: 0.22 * jnp.clip(v, 0, 1.2) ** 2 + 1.7 * jnp.clip(v, 0, 1.05) ** 10      # cuerpo suave y cresta nitida
         luz = luz + (cresta(s)[..., None] * cal + cresta(-s)[..., None] * fri) * (dentro * tapa * peso)[..., None]
     return base + 0.9 * luz
 
@@ -248,7 +248,7 @@ class Reel:
         fase = 2 * np.pi * i / 36                              # un ciclo de 915 MHz cada 1,2 s
         inst = lambda E: jnp.real(E * jnp.exp(1j * fase)).astype(jnp.float32)
         sube = lambda a, b: float(np.clip((u - a) / (b - a), 0, 1)) ** 2 * (3 - 2 * float(np.clip((u - a) / (b - a), 0, 1)))
-        dib = lambda E, g, y0=0, al=AL: CUADRO(inst(E) * max(g, 1e-6), jnp.asarray(col[y0:y0 + al]), jnp.asarray(z[y0:y0 + al]), M, s.lo, s.hi, i / 30, le, 36, cy0=y0, alto=al)
+        dib = lambda E, g, y0=0, al=AL, br=0.5: CUADRO(inst(E) * max(g, 1e-6), jnp.asarray(col[y0:y0 + al]), jnp.asarray(z[y0:y0 + al]), M, s.lo, s.hi, i / 30, le, 36, br, cy0=y0, alto=al)
         if k == 3:
             y0 = AL // 4
             im = jnp.concatenate([dib(E, 1.0, y0, AL // 2) for E in (s.sin, s.con)])
@@ -259,7 +259,7 @@ class Reel:
                 col = np.asarray(LEJANA(jnp.asarray(col), jnp.asarray(z), M, le, s.Er * lejos, s.Ei * lejos, fase, s.g, 8 + 70 * sube(0.4, 0.85)))
             im = dib(s.con, cerca)
         else:
-            im = dib(*{0: (s.sin, 0.0), 1: (s.sin, sube(0.40, 0.55)), 2: (s.con, sube(0.42, 0.55)), 5: (s.con, 0.6)}[k])
+            im = dib(*{0: (s.sin, 0.0), 1: (s.sin, sube(0.40, 0.55)), 2: (s.con, sube(0.42, 0.55)), 5: (s.con, 0.6)}[k], br=0.07 if k == 2 else 0.5)      # en el macro, tenue: no tapa el pi
         if k == 1:
             im = jnp.asarray(pulso(np.asarray(im), i, M, le, u))
         j = i + 1 if i + 1 < tomas.NF and tomas.toma(i + 1)[0] == k else i - 1
