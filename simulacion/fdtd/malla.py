@@ -49,7 +49,7 @@ def helice():
 
 
 def construye(datos, con_antena=True, ajuste=False):
-    """ajuste: quita el puente R3 y deja libres los huecos de R3 (serie) y R5 (paralelo, lado del radio)."""
+    """ajuste: quita el puente R3 y deja libres los huecos de R3 (serie), R5 (paralelo, lado del radio) y R4 (paralelo, lado de la antena)."""
     D = json.load(open(datos))
     ejes = [eje(*c) for c in CAJA]
     X, Y, Z = (e[0] for e in ejes)
@@ -101,9 +101,9 @@ def construye(datos, con_antena=True, ajuste=False):
     nodo, idx = redes["B"]
     rf = idx["ANT_RF" if ajuste else "ANT"]
 
-    def hueco_y(x, y):                                       # bordes en y entre la pista del radio y tierra
+    def hueco_y(x, y, red=rf):                                       # bordes en y entre la pista del radio y tierra
         i, j1 = int(np.argmin(abs(X - x))), int(np.argmin(abs(Y - y)))
-        while nodo[i, j1 - 1] == rf:
+        while nodo[i, j1 - 1] == red:
             j1 -= 1
         j0 = j1 - 1
         while nodo[i, j0] != idx["GND"]:
@@ -119,7 +119,7 @@ def construye(datos, con_antena=True, ajuste=False):
         b = a + 1
         while nodo[b, j] != rf:
             b += 1
-        extra = dict(R3=(a, b, j, kB), R5=hueco_y(11.6, 21.045))
+        extra = dict(R3=(a, b, j, kB), R5=hueco_y(11.6, 21.045), R4=hueco_y(7.1, 21.045, idx["ANT"]))
     return dict(X=X, Y=Y, Z=Z, N=N, kB=kB, kF=kF, pec=pec, nucleo=[(e[1], e[2]) for e in ejes], borde=borde, redes=redes,
                 puerto=(i, j0, j1, kB), vias=nv, datos=D, **extra)
 

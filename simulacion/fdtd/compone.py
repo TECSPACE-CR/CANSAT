@@ -5,7 +5,8 @@ import numpy as np
 import jax
 import jax.numpy as jnp
 import OpenEXR
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
+import tomas
 from campo_vivo import G0, G1, HG, DIM
 from malla import RES, NZ_PCB, H
 
@@ -144,50 +145,142 @@ def lee(ruta):
     return col.astype(np.float32), np.minimum(z.astype(np.float32), 1e4)
 
 
-def escala(archivo):
-    """Limites comunes (log10 V/m), tomados del ultimo ciclo del caso con ajuste y lejos del cobre."""
-    A = np.load(archivo, mmap_mode="r")
-    z = [int(round((v - G0[2]) / HG)) for v in (4, 24)]
-    x = [int(round((v - G0[0]) / HG)) for v in (-14, 6)]
-    y = [int(round((v - G0[1]) / HG)) for v in (11, 31)]
-    e = np.linalg.norm(np.asarray(A[-30::3, x[0]:x[1], y[0]:y[1], z[0]:z[1]], np.float32), axis=-1)
-    hi = float(np.log10(np.percentile(e, 98)))
+def escala(E):
+    """Limites comunes (log10 V/m), tomados del caso con ajuste cerca del resorte."""
+    q = [slice(*(int(round((v - G0[k]) / HG)) for v in lim)) for k, lim in enumerate(((-14, 6), (11, 31), (4, 24)))]
+    hi = float(np.log10(np.percentile(np.linalg.norm(np.abs(E[tuple(q)]), axis=-1), 98)))
     return hi - 2.1, hi
 
 
-def fuente(t):
-    return ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", t)
+def lejana(base, z, M, lente, Er, Ei, fase, g, r1):
+    """Onda lejana: corte vertical que mira a la camara y corte horizontal. Calido: Ez > 0; azul: Ez < 0. Brillo compensado con la distancia."""
+    foc = lente / 36 * AN
+    X, Y = jnp.meshgrid(jnp.arange(AN) + 0.5, jnp.arange(AL) + 0.5)
+    w = jnp.stack([(X - AN / 2) / foc, -(Y - AL / 2) / foc, -jnp.ones_like(X)], -1) @ M[:3, :3].T
+    o, c = M[:3, 3], jnp.array([-1.7, 0.13, 3.7])
+    nv = (o - c) * jnp.array([1.0, 1.0, 0.0])
+    nv = nv / jnp.linalg.norm(nv)
+    h = g[1] - g[0]
+    luz = jnp.zeros((AL, AN, 3))
+    for nor, peso in ((nv, 1.0), (jnp.array([0.0, 0.0, 1.0]), 0.55)):
+        t = ((c - o) @ nor) / (w @ nor)
+        p = o + t[..., None] * w
+        q = (p / 100 - g[0]) / h                               # BU -> m
+        i = jnp.clip(jnp.floor(q).astype(int), 0, len(g) - 2)
+        f = jnp.clip(q - i, 0, 1)
+        e = 0
+        for a in (0, 1):
+            for b in (0, 1):
+                for d in (0, 1):
+                    k = (i[..., 0] + a, i[..., 1] + b, i[..., 2] + d)
+                    e = e + jnp.abs(1 - a - f[..., 0]) * jnp.abs(1 - b - f[..., 1]) * jnp.abs(1 - d - f[..., 2]) * (Er[k] * jnp.cos(fase) - Ei[k] * jnp.sin(fase))
+        ra = jnp.linalg.norm(p - c, axis=-1)
+        s = jnp.clip(e * jnp.maximum(ra, 6) * 1.0, -1.2, 1.2)
+        dentro = jnp.clip((r1 - ra) / 4, 0, 1) * jnp.clip((ra - 3) / 5, 0, 1) * jnp.clip((49 - jnp.max(jnp.abs(p), -1)) / 12, 0, 1) * (t > 0)
+        tapa = jnp.where(t < z, 1.0, 0.15)
+        cal, fri = jnp.array([1.0, 0.45, 0.12]), jnp.array([0.10, 0.50, 1.0])
+        luz = luz + ((jnp.clip(s, 0, 2) ** 1.7)[..., None] * cal + (jnp.clip(-s, 0, 2) ** 1.7)[..., None] * fri) * (dentro * tapa * peso)[..., None]
+    return base + 0.9 * luz
 
 
-def texto(im, xy, s, t, col=(255, 255, 255)):
-    ImageDraw.Draw(im).text(xy, s, font=fuente(t), fill=col, stroke_width=max(2, t // 11), stroke_fill=(0, 0, 0))
+LEJANA = jax.jit(lejana)
+CAMINO = np.array([[14.475, 21.0], [11.6, 21.05], [3.0, 21.05]])                      # salida del radio -> pi -> antena (cara B)
 
 
-def video(modo, datos, sal, cuadros=None, dir_="placa", lim=None, fps=30):
-    """modo 'doble': sin y con ajuste, mitad y mitad. modo 'uno': pantalla completa. datos: [(archivo, rotulo, color)]"""
-    A = [np.load(d[0], mmap_mode="r") for d in datos]
-    cam = json.load(open(f"{dir_}/camara.json"))
-    lo, hi = lim or escala(datos[-1][0])
-    alto = AL // len(datos)
-    cy0 = (AL - alto) // 2
-    n = len(A[0])
-    pipe = None if cuadros else subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{AN}x{AL}", "-r", str(fps), "-i", "-", "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-pix_fmt", "yuv420p", "-movflags", "+faststart", sal], stdin=subprocess.PIPE)
-    for i in cuadros or range(n):
-        col, z = lee(f"{dir_}/p{i:04d}.exr")
-        M = jnp.asarray(cam["matriz"][str(i)], jnp.float32)
-        r = [np.asarray(CUADRO(jnp.asarray(a[i], jnp.float32), jnp.asarray(col[cy0:cy0 + alto]), jnp.asarray(z[cy0:cy0 + alto]), M, lo, hi, i / fps, cam["lente"], cam["sensor"], cy0=cy0, alto=alto)) for a in A]
-        im = Image.fromarray(np.concatenate(r))
-        if len(r) > 1:
-            ImageDraw.Draw(im).line([(0, alto), (AN, alto)], fill=(70, 78, 92), width=3)
-        for k, (_, rot, c) in enumerate(datos):
-            texto(im, (180, (225 if k == 0 else alto + 40)), rot, 40, c)
-        texto(im, (180, 1385), "Valores calculados, no medidos", 24, (205, 212, 222))
-        if pipe:
-            pipe.stdin.write(im.tobytes())
+def pulso(im, i, M, lente, u):
+    """Paquete luminoso que recorre la pista real hasta la antena y vuelve: ilustra la onda reflejada."""
+    foc = lente / 36 * AN
+    L = np.r_[0, np.cumsum(np.hypot(*np.diff(CAMINO, axis=0).T))]
+    q = np.linspace(0, 1, 160)
+    ca = np.stack([np.interp(q * L[-1], L, CAMINO[:, 0]), np.interp(q * L[-1], L, CAMINO[:, 1]), np.full(160, -0.25)], 1)
+    P = np.stack([(ca[:, 0] - 22) / 10, (22.4 - ca[:, 1]) / 10, (ca[:, 2] + 27.6) / 10], 1)
+    pc = (P - np.asarray(M)[:3, 3]) @ np.asarray(M)[:3, :3]
+    xy = np.stack([pc[:, 0] / -pc[:, 2] * foc + AN / 2, pc[:, 1] / pc[:, 2] * foc + AL / 2], 1)
+    capa = Image.new("RGB", (AN // 2, AL // 2))
+    d = ImageDraw.Draw(capa)
+    for a, b, sg, col in ((0.12, 0.46, 1, (90, 225, 255)), (0.52, 0.86, -1, (255, 96, 70))):
+        if a <= u <= b + 0.08:
+            x = (u - a) / (b - a)
+            c = x if sg > 0 else 1 - x
+            for k in range(159):
+                g = np.exp(-(((q[k] - c) * (1 if (q[k] - c) * sg > 0 else 0.35)) / 0.07) ** 2)
+                if g > 0.03:
+                    d.line([tuple(xy[k] / 2), tuple(xy[k + 1] / 2)], fill=tuple(int(v * g) for v in col), width=max(3, int(5 * foc / -pc[k, 2] / 200)))
+    b = np.asarray(capa.resize((AN // 8, AL // 8), Image.BILINEAR).resize((AN, AL), Image.BICUBIC), np.float32)
+    n = np.asarray(capa.resize((AN, AL), Image.BILINEAR), np.float32)
+    return np.clip(im + n * 1.0 + b * 0.8, 0, 255).astype(np.uint8)
+
+
+def barrido(im, z, Ma, Mb, la, lb):
+    """Desenfoque de movimiento: cada pixel se promedia a lo largo de su trayecto entre dos posiciones de camara (180 grados de obturador)."""
+    X, Y = jnp.meshgrid(jnp.arange(AN) + 0.5, jnp.arange(AL) + 0.5)
+    fa, fb = la / 36 * AN, lb / 36 * AN
+    zz = jnp.minimum(z, 60.0)
+    p = jnp.stack([(X - AN / 2) / fa * zz, -(Y - AL / 2) / fa * zz, -zz], -1) @ Ma[:3, :3].T + Ma[:3, 3]
+    q = (p - Mb[:3, 3]) @ Mb[:3, :3]
+    v = jnp.stack([q[..., 0] / -q[..., 2] * fb + AN / 2 - X, q[..., 1] / q[..., 2] * fb + AL / 2 - Y], -1) * 0.5
+    v = v * jnp.minimum(1, 160 / (jnp.linalg.norm(v, axis=-1, keepdims=True) + 1e-6))
+    im = im.astype(jnp.float32)
+    s = 0
+    for k in np.linspace(-0.5, 0.5, 13):
+        s = s + im[jnp.clip(Y + k * v[..., 1], 0, AL - 1).astype(int), jnp.clip(X + k * v[..., 0], 0, AN - 1).astype(int)]
+    return (s / 13 + 0.5).astype(jnp.uint8)
+
+
+BARRIDO = jax.jit(barrido)
+LATIGO = 5                                                     # cuadros del barrido rapido al entrar a la toma 2
+
+
+class Reel:
+    def __init__(s, dir_="placa"):
+        s.dir, s.cam = dir_, json.load(open(f"{dir_}/camara.json"))
+        s.sin, s.con = jnp.asarray(np.load("sin.npy")), jnp.asarray(np.load("con.npy"))
+        s.lo, s.hi = escala(np.load("con.npy"))
+        l = np.load("lejos.npz")
+        X = np.stack(np.meshgrid(l["g"], l["g"], l["g"], indexing="ij"), -1)
+        r = np.linalg.norm(X, axis=-1)
+        E = l["E"].astype(np.float32)[..., 2]
+        n = np.abs((E[0] + 1j * E[1]) * r * 100)[(r > 0.25) & (r < 0.45)].max()
+        s.Er, s.Ei, s.g = jnp.asarray(E[0] / n), jnp.asarray(E[1] / n), jnp.asarray(l["g"], jnp.float32)
+
+    def cuadro(s, i):
+        k, seg, u = tomas.toma(i)
+        col, z = lee(f"{s.dir}/p{i:04d}.exr")
+        M, le = jnp.asarray(s.cam["matriz"][str(i)], jnp.float32), s.cam["lente"][str(i)]
+        fase = 2 * np.pi * i / 36                              # un ciclo de 915 MHz cada 1,2 s
+        inst = lambda E: jnp.real(E * jnp.exp(1j * fase)).astype(jnp.float32)
+        sube = lambda a, b: float(np.clip((u - a) / (b - a), 0, 1)) ** 2 * (3 - 2 * float(np.clip((u - a) / (b - a), 0, 1)))
+        dib = lambda E, g, y0=0, al=AL: CUADRO(inst(E) * max(g, 1e-6), jnp.asarray(col[y0:y0 + al]), jnp.asarray(z[y0:y0 + al]), M, s.lo, s.hi, i / 30, le, 36, cy0=y0, alto=al)
+        if k == 3:
+            y0 = AL // 4
+            im = jnp.concatenate([dib(E, 1.0, y0, AL // 2) for E in (s.sin, s.con)])
+            return np.asarray(im)
+        if k == 4:
+            cerca, lejos = 1 - sube(0.38, 0.6), sube(0.40, 0.62)
+            if lejos > 0:
+                col = np.asarray(LEJANA(jnp.asarray(col), jnp.asarray(z), M, le, s.Er * lejos, s.Ei * lejos, fase, s.g, 8 + 70 * sube(0.4, 0.85)))
+            im = dib(s.con, cerca)
         else:
-            im.save(f"{sal}_{i:04d}.png")
-        if i % 60 == 0:
-            print(sal, i, flush=True)
-    if pipe:
-        pipe.stdin.close()
-        assert pipe.wait() == 0
+            im = dib(*{0: (s.sin, 0.0), 1: (s.sin, sube(0.40, 0.55)), 2: (s.con, sube(0.42, 0.55)), 5: (s.con, 0.6)}[k])
+        if k == 1:
+            im = jnp.asarray(pulso(np.asarray(im), i, M, le, u))
+        j = i + 1 if i + 1 < tomas.NF and tomas.toma(i + 1)[0] == k else i - 1
+        im = np.asarray(BARRIDO(im, jnp.asarray(z), M, jnp.asarray(s.cam["matriz"][str(j)], jnp.float32), le, s.cam["lente"][str(j)]))
+        q = round(seg * 30)
+        if k == 2 and q < LATIGO:                              # la imagen entra corrida y borrosa, y frena
+            d = int(AN * 0.9 * (1 - q / LATIGO) ** 2)
+            anc = max(1, int(d * 0.5))
+            a = np.concatenate([im, im[:, ::-1]], 1).astype(np.float32)
+            c = np.cumsum(np.concatenate([a, a[:, :anc]], 1), 1)
+            a = (c[:, anc:] - c[:, :-anc]) / anc
+            im = np.roll(a, -d, 1)[:, :AN].clip(0, 255).astype(np.uint8)
+        return im
+
+    def video(s, sal="limpio.mp4"):
+        p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{AN}x{AL}", "-r", "30", "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "15", "-pix_fmt", "yuv420p", "-movflags", "+faststart", sal], stdin=subprocess.PIPE)
+        for i in range(tomas.NF):
+            p.stdin.write(s.cuadro(i).tobytes())
+            if i % 75 == 0:
+                print("cuadro", i, flush=True)
+        p.stdin.close()
+        assert p.wait() == 0
