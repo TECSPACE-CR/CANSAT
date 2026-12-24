@@ -19,6 +19,9 @@ def camara(cam, i):
     p, f, le = tomas.camara(i)
     cam.location, cam.data.lens = p, le
     cam.rotation_euler = (Vector(f) - Vector(p)).to_track_quat("-Z", "Y").to_euler()
+    d = (Vector(f) - Vector(p)).length
+    cam.data.dof.use_dof, cam.data.dof.focus_distance = True, d
+    cam.data.dof.aperture_fstop = {2: 0.35}.get(tomas.toma(i)[0], 0.8) * max(1, d / 10)      # fondo suave en el primer plano
 
 
 def luz(sc, nombre, pos, mira, tam, fuerza, color):
@@ -89,8 +92,8 @@ def main():
     r.engine = "CYCLES"
     r.resolution_x, r.resolution_y, r.resolution_percentage = int(val("--ancho", 1080)), int(val("--alto", 960)), 100
     r.use_persistent_data = True
-    cy.samples, cy.use_adaptive_sampling, cy.adaptive_threshold, cy.use_denoising, cy.max_bounces = int(val("--muestras", 48)), True, 0.03, True, 5
-    cy.denoiser = "OPENIMAGEDENOISE"
+    cy.samples, cy.use_adaptive_sampling, cy.adaptive_threshold, cy.use_denoising, cy.max_bounces = int(val("--muestras", 128)), True, 0.012, True, 8
+    cy.denoiser, cy.denoising_input_passes, cy.denoising_prefilter = "OPENIMAGEDENOISE", "RGB_ALBEDO_NORMAL", "ACCURATE"
     if "--cpu" not in ARG:
         p = bpy.context.preferences.addons["cycles"].preferences
         p.compute_device_type = "OPTIX"

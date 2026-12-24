@@ -165,10 +165,10 @@ def smith(f, Z, p, sal="smith.png"):
             g = gam(R0 * (np.r_[np.linspace(0, 5, 800), np.geomspace(5, 5000, 800)] + 1j * s * r)); e.plot(g.real, g.imag, color="#39424f", lw=1)
     for x, c, n in zip(ru, ("#c79bff", "#ffb366", "#5cf0ff"), (f"R4: {p[2] * 1e12:.1f} pF", f"R3: {p[0] * 1e9:.1f} nH", f"R5: {p[1] * 1e12:.1f} pF")):
         e.plot(x.real, x.imag, color=c, lw=4, label=n)
-    e.plot(ru[0][0].real, ru[0][0].imag, "o", color="#ff5a4d", ms=14, label="sin ajuste"); e.plot(ru[2][-1].real, ru[2][-1].imag, "o", color="#5dff9b", ms=14, label="con ajuste")
+    e.plot(ru[0][0].real, ru[0][0].imag, "o", color="#ff5a4d", ms=14, label="sin acople"); e.plot(ru[2][-1].real, ru[2][-1].imag, "o", color="#5dff9b", ms=14, label="con acople")
     e.set_aspect("equal"); e.axis("off"); e.legend(loc="lower center", ncol=3, frameon=False, labelcolor="w", fontsize=13, bbox_to_anchor=(0.5, -0.12)); e.set_title("Carta de Smith a 915 MHz", color="w", fontsize=17)
     b.set_facecolor("#0b0f16")
-    for a, q, n in (((0, 0, 0), "#ff5a4d", "sin ajuste"), (p, "#5dff9b", "con ajuste")):
+    for a, q, n in (((0, 0, 0), "#ff5a4d", "sin acople"), (p, "#5dff9b", "con acople")):
         b.plot(f / 1e6, [100 * abs(gam(circuito(z, 2 * np.pi * y, *a)["z"])) ** 2 for z, y in zip(Z, f)], color=q, lw=3, label=n)
     b.axvline(915, color="w", ls=":"); b.set_xlabel("MHz", color="w"); b.set_ylabel("potencia reflejada (%)", color="w"); b.tick_params(colors="w"); b.legend(frameon=False, labelcolor="w", fontsize=13); b.set_title("Reflexión según la frecuencia (calculada)", color="w", fontsize=17)
     fig.savefig(sal, dpi=80, facecolor=fig.get_facecolor(), bbox_inches="tight"); plt.close(fig)
