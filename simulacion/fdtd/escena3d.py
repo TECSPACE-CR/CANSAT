@@ -93,7 +93,7 @@ def main():
     r.resolution_x, r.resolution_y, r.resolution_percentage = int(val("--ancho", 1080)), int(val("--alto", 960)), 100
     r.use_persistent_data = True
     cy.samples, cy.use_adaptive_sampling, cy.adaptive_threshold, cy.use_denoising, cy.max_bounces = int(val("--muestras", 128)), True, 0.012, True, 8
-    cy.denoiser, cy.denoising_input_passes, cy.denoising_prefilter = "OPENIMAGEDENOISE", "RGB_ALBEDO_NORMAL", "ACCURATE"
+    cy.denoiser, cy.denoising_input_passes, cy.denoising_prefilter = "OPENIMAGEDENOISE", "RGB_ALBEDO_NORMAL", "FAST" if "--rapido" in ARG else "ACCURATE"
     if "--cpu" not in ARG:
         p = bpy.context.preferences.addons["cycles"].preferences
         p.compute_device_type = "OPTIX"
@@ -110,7 +110,7 @@ def main():
     else:
         if hasattr(f, "media_type"):
             f.media_type = "MULTI_LAYER_IMAGE"
-        f.file_format, f.color_depth, f.exr_codec = "OPEN_EXR_MULTILAYER", "16", "ZIP"
+        f.file_format, f.color_depth, f.exr_codec = "OPEN_EXR_MULTILAYER", "16", "NONE" if "--rapido" in ARG else "ZIP"
         f.color_depth = "32"                                     # la profundidad necesita 32 bits
     a = val("--cuadros", f"0:{N}")
     cuadros = range(*map(int, a.split(":"))) if ":" in a else [int(x) for x in a.split(",")]
