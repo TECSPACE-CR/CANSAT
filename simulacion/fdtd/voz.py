@@ -1,4 +1,6 @@
 """Narracion con Qwen3-TTS clonando la voz «Documental» ya usada (ref.wav, creada con IA). Deja v0..v6.wav y la mejor de 4 tomas por frase."""
+import os
+
 import librosa
 import numpy as np
 import soundfile as sf
@@ -11,6 +13,8 @@ FR = ["LoRa es una comunicación por radio de largo alcance y bajo consumo.", "S
 m = Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-Base", device_map="cuda:0", dtype=torch.float16, attn_implementation="sdpa")
 g = m.create_voice_clone_prompt(ref_audio="ref.wav", x_vector_only_mode=True)
 for i, x in enumerate(FR):
+    if os.path.exists(f"v{i}.wav"):
+        continue
     mejor = None
     for k in range(4):
         torch.manual_seed(100 * k + i)
