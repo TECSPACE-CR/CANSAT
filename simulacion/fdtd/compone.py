@@ -137,11 +137,10 @@ CUADRO = jax.jit(cuadro, static_argnames=("alto", "cy0"))
 
 
 def lee(ruta):
-    c = OpenEXR.File(ruta, separate_channels=True).channels()
-    bus = lambda f: next(c[k].pixels for k in c if k.endswith(f))
-    k = [q for q in c if "Combined" in q]
-    col = np.stack([next(c[q].pixels for q in k if q.endswith("." + s)) for s in "RGB"], -1) if k else np.stack([bus(s) for s in "RGB"], -1)
-    z = next(c[q].pixels for q in c if "Depth" in q or q.endswith(".Z"))
+    """Color lineal y profundidad de camara; Blender 5 guarda cada pase en una parte distinta del EXR."""
+    c = {k: v.pixels for p in OpenEXR.File(ruta, separate_channels=True).parts for k, v in p.channels.items()}
+    col = np.stack([next(v for k, v in c.items() if k.endswith("Combined." + s)) for s in "RGB"], -1)
+    z = next(v for k, v in c.items() if k.endswith("Depth.Z"))
     return col.astype(np.float32), np.minimum(z.astype(np.float32), 1e4)
 
 
