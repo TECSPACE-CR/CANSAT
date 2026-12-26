@@ -75,4 +75,4 @@ HOJA = dict(titulo="Sensores: IMU, presión y GPS", bloques=[
 
 build(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sensores"), "sensores", (44, 44),
       parts, texts, [], radio=4, hoja=HOJA, sin_relleno=[(0, 12, 3, 30)], vias=[(2, 10), (34, 2.5), (3, 33), (41, 33)], pista=0.15, aislamiento=0.205,
-      marca=dict(logo=(22, 27.4, 18), autor=(22, 30.4), beta=(30, 32.4)))
+      marca=dict(logo=(22, 27.4, 18), beta=(30, 32.4)))

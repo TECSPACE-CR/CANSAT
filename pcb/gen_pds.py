@@ -115,4 +115,4 @@ PISTAS += [(red, 0.6, capa, pts) for capa in "FB" for red, pts in (("+3V3", [(24
 build(os.path.join(os.path.dirname(os.path.abspath(__file__)), "pds"), "pds", (44, 44),
       parts, texts, ["VBUS"], radio=4, hoja=HOJA, pistas=PISTAS, vias=VIAS, ancho=0.5,
       pista=0.2, aislamiento=0.2,
-      marca=dict(logo=(11, 26, 18), autor=(9.5, 29.4), beta=(16.5, 32.5)))
+      marca=dict(logo=(11, 26, 18), beta=(16.5, 32.5)))

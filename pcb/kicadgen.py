@@ -273,9 +273,8 @@ def build(folder, name, size, parts, texts, power, radio=0, sin_cobre=(), vias=(
         edge((0, r), (k, k), (r, 0))
     for txt, x, y, *cara in texts:  # cara = "B" para la serigrafía posterior
         serigrafia(board, P, txt, x, y, *cara)
-    if marca:  # dict(logo=(x, y, ancho), autor=(x, y), beta=(x, y)), todo en la cara F
+    if marca:  # dict(logo=(x, y, ancho), beta=(x, y)), todo en la cara F
         logo(board, P, *marca["logo"])
-        serigrafia(board, P, "Aarón Salas · Claude", *marca["autor"], alto=1.1)
         serigrafia(board, P, "BETA", *marca["beta"], calado=True)
     # (polígono, pistas prohibidas, relleno prohibido): sin_cobre = nada; sin_relleno = pistas sí, plano y vías no;
     # alrededor de cada M3 pasa el plano pero no pistas ni vías, porque la cabeza del tornillo pisa la máscara.
